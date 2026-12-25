@@ -1,5 +1,5 @@
-**نبراس** مكتب كتابة أدبية على جهازك، بالعربية والإنجليزية: مشاريع وفصول، حواشٍ وملاحظات، Canvas، حفظ تلقائي، وتصدير إلى PDF و Word.
+**Nibras** — a quiet space for your words.
 
-**Nibras** is a calm, local-first desk for literary writing.
+A desktop writing application for literary writing and long-form projects, in Arabic and English.
 
-للتثبيت على ويندوز نزّل ملف `Nibras-Setup` بالأسفل.
+To install on Windows, download the `Nibras-Setup` file below.
