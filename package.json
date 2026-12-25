@@ -1,0 +1,76 @@
+{
+  "name": "nibras",
+  "productName": "Nibras",
+  "version": "0.2.0",
+  "private": true,
+  "description": "A local-first literary writing desk",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "start": "npm run build && electron .",
+    "dev": "node scripts/dev.mjs",
+    "test": "node --test tests/*.test.cjs",
+    "dist": "npm run build && electron-builder --publish never"
+  },
+  "dependencies": {
+    "@fontsource/amiri": "^5.3.1",
+    "@fontsource/eb-garamond": "^5.3.1",
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/literata": "^5.3.1",
+    "@fontsource/lora": "^5.3.1",
+    "docx": "^9.19.0",
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/extension-highlight": "^3.35.3",
+    "@tiptap/extension-horizontal-rule": "^3.35.3",
+    "@tiptap/extension-image": "^3.35.3",
+    "@tiptap/extension-text-align": "^3.35.3",
+    "@tiptap/extension-text-style": "^3.35.3",
+    "@tiptap/extensions": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@xyflow/react": "^12.12.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  },
+  "author": "Nibras",
+  "build": {
+    "appId": "app.nibras.desk",
+    "productName": "Nibras",
+    "directories": {
+      "output": "release",
+      "buildResources": "assets"
+    },
+    "files": [
+      "electron/**",
+      "dist/**",
+      "src/content.css",
+      "assets/**",
+      "package.json",
+      "node_modules/@fontsource/*/files/*.woff2"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "createDesktopShortcut": "always",
+      "artifactName": "Nibras-Setup-${version}.${ext}"
+    },
+    "publish": {
+      "provider": "github",
+      "releaseType": "release"
+    }
+  }
+}

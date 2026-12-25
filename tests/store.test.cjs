@@ -1,0 +1,198 @@
+const test = require('node:test')
+const assert = require('node:assert')
+const fs = require('node:fs')
+const os = require('node:os')
+const path = require('node:path')
+const { openStore, countText } = require('../electron/store.cjs')
+
+const para = (text) => ({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] })
+const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'mihbar-'))
+const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
+
+test('content survives closing and reopening the library', () => {
+  const root = temp()
+  let store = openStore(root)
+  const p = store.createProject('Book')
+  const d = store.createDocument({ projectId: p.id })
+  store.saveDocument(d.id, { title: 'One', content: para('The tide came in. عاد المدّ ليلاً') })
+  store.close()
+  store = openStore(root)
+  const back = store.getDocument(d.id)
+  assert.equal(back.title, 'One')
+  assert.equal(back.wordCount, 7)
+  assert.match(JSON.stringify(back.content), /tide/)
+  store.close()
+})
+
+test('a partial save leaves other fields alone, and bad content is refused', () => {
+  const store = openStore(temp())
+  const p = store.createProject()
+  const d = store.createDocument({ projectId: p.id })
+  store.saveDocument(d.id, { content: para('keep me') })
+  store.saveDocument(d.id, { status: 'Final' })
+  assert.throws(() => store.saveDocument(d.id, { content: {} }))
+  assert.match(JSON.stringify(store.getDocument(d.id).content), /keep me/)
+  store.close()
+})
+
+test('deleting a section hides its chapters and can be undone', () => {
+  const store = openStore(temp())
+  const p = store.createProject()
+  const s = store.createDocument({ projectId: p.id, kind: 'section' })
+  const d = store.createDocument({ projectId: p.id, parentId: s.id })
+  const ids = store.deleteDocument(s.id)
+  assert.equal(store.listDocuments(p.id).length, 0)
+  store.restoreDocuments([d.id])
+  assert.equal(store.listDocuments(p.id)[0].parentId, null)
+  store.restoreDocuments(ids)
+  assert.equal(store.listDocuments(p.id).length, 2)
+  store.close()
+})
+
+test('ordering, drafts and references', () => {
+  const root = temp()
+  const store = openStore(root)
+  const p = store.createProject()
+  const a = store.createDocument({ projectId: p.id, title: 'A' })
+  const b = store.createDocument({ projectId: p.id, title: 'B' })
+  store.moveDocument(b.id, -1)
+  assert.deepEqual(store.listDocuments(p.id).map((d) => d.title), ['B', 'A'])
+  assert.equal(store.duplicateDocument(a.id).title, 'A (new draft)')
+  const asset = store.importAsset({ projectId: p.id, bytes: png, name: 'x.png', width: 1, height: 1, reference: true })
+  assert.ok(fs.existsSync(store.getAsset(asset.id).path))
+  store.updateReference(asset.id, { inReference: false })
+  assert.equal(store.listReferences(p.id).length, 0)
+  assert.ok(fs.existsSync(store.getAsset(asset.id).path), 'file is kept for pages that use it')
+  assert.throws(() => store.importAsset({ projectId: p.id, bytes: Buffer.from('<svg/>') }))
+  store.close()
+})
+
+test('earlier versions are snapshotted and a daily backup is readable', () => {
+  const root = temp()
+  let time = new Date('2026-01-01T10:00:00Z')
+  const store = openStore(root, { now: () => time })
+  const p = store.createProject()
+  const d = store.createDocument({ projectId: p.id })
+  store.saveDocument(d.id, { content: para('first') })
+  time = new Date('2026-01-01T10:20:00Z')
+  store.saveDocument(d.id, { content: para('second') })
+  store.backup()
+  store.close()
+  const { DatabaseSync } = require('node:sqlite')
+  const copy = new DatabaseSync(path.join(root, 'backups', 'library-2026-01-01.sqlite'))
+  assert.equal(copy.prepare('SELECT COUNT(*) AS n FROM revisions').get().n, 2)
+  copy.close()
+})
+
+test('autosave keeps a failed change and newer edits win on retry', async () => {
+  const { createSaver } = await import('../src/lib/saver.js')
+  const written = []
+  let fail = true
+  const states = []
+  const saver = createSaver({
+    delay: 10000, maxWait: 10000, retry: 10000,
+    onState: (s) => states.push(s),
+    save: async (id, patch) => { if (fail) throw new Error('disk full'); written.push([id, patch]) },
+  })
+  const log = console.error
+  console.error = () => {}
+  saver.change('a', { content: () => 'old', title: 'T' })
+  assert.equal(await saver.flush(), false)
+  console.error = log
+  assert.ok(saver.isDirty())
+  assert.equal(states.at(-1), 'error')
+  saver.change('a', { content: 'new' })
+  fail = false
+  assert.equal(await saver.flush(), true)
+  assert.deepEqual(written, [['a', { content: 'new', title: 'T' }]])
+  assert.equal(saver.isDirty(), false)
+})
+
+test('word count handles Arabic diacritics and apostrophes', () => {
+  assert.equal(countText(para("don't stop — كَتَبَ الوَلَدُ")).words, 4)
+})
+
+test('an existing library upgrades without losing anything, and Home reflects it', () => {
+  const root = temp()
+  let store = openStore(root)
+  const p = store.createProject('Old Book')
+  const d = store.createDocument({ projectId: p.id, title: 'Kept', content: para('still here') })
+  store.close()
+  // Rewind the file to the first schema, as an earlier version left it.
+  const { DatabaseSync } = require('node:sqlite')
+  const raw = new DatabaseSync(path.join(root, 'library.sqlite'))
+  raw.exec('ALTER TABLE projects DROP COLUMN cover_asset_id; DROP TABLE boards; DROP TABLE snippets; PRAGMA user_version=1')
+  raw.close()
+  store = openStore(root)
+  assert.ok(fs.existsSync(path.join(root, 'backups', 'before-upgrade-v1.sqlite')))
+  const home = store.home('missing-id')
+  assert.equal(home.resume.id, d.id)
+  assert.equal(home.resume.excerpt, 'still here')
+  assert.equal(home.projects[0].words, 2)
+  const cover = store.importAsset({ projectId: p.id, bytes: png, width: 1, height: 1 })
+  store.setProjectCover(p.id, cover.id)
+  assert.equal(store.home().projects[0].coverId, cover.id)
+  store.deleteProject(p.id)
+  assert.deepEqual(store.home(d.id), { projects: [], resume: null, recent: [] })
+  store.close()
+})
+
+test('drag and drop ordering, and restoring a section from the trash', () => {
+  const store = openStore(temp())
+  const p = store.createProject()
+  const [a, b, c] = ['A', 'B', 'C'].map((title) => store.createDocument({ projectId: p.id, title }))
+  const titles = () => store.listDocuments(p.id).filter((d) => !d.parentId && d.kind === 'document').map((d) => d.title).join('')
+  store.placeDocument(a.id, c.id)
+  assert.equal(titles(), 'BCA')
+  store.placeDocument(a.id, b.id)
+  assert.equal(titles(), 'ABC')
+  store.placeDocument(a.id, null)
+  assert.equal(titles(), 'BCA')
+  const s = store.createDocument({ projectId: p.id, kind: 'section' })
+  store.placeDocument(b.id, s.id)
+  assert.equal(store.getDocument(b.id).parentId, s.id)
+  store.deleteDocument(s.id)
+  assert.deepEqual(store.trash().documents.map((d) => [d.id, d.pagesInside]), [[s.id, 1]])
+  store.restoreFromTrash(s.id)
+  assert.equal(store.getDocument(b.id).parentId, s.id)
+  assert.equal(store.trash().documents.length, 0)
+  assert.equal(c.kind, 'document')
+  store.close()
+})
+
+test('search spans projects, folds Arabic spelling, and reports which occurrence', () => {
+  const store = openStore(temp())
+  const a = store.createProject('First'), b = store.createProject('Second')
+  store.createDocument({ projectId: a.id, content: para('The Harbour, the harbour.') })
+  store.createDocument({ projectId: b.id, content: { type: 'doc', content: [{ type: 'paragraph', content: [
+    { type: 'text', text: 'ذَهَبَ أَحْمَدُ', marks: [{ type: 'comment', attrs: { id: 'n1', note: 'remember the lantern' } }] },
+    { type: 'footnote', attrs: { text: 'a lantern footnote' } },
+  ] }] } })
+  const harbour = store.search('harbour')[0].hits
+  assert.deepEqual(harbour.map((h) => [h.match, h.nth]), [['Harbour', 0], ['harbour', 0]])
+  assert.equal(store.search('احمد')[0].hits[0].match, 'أَحْمَد')
+  assert.deepEqual(store.search('lantern')[0].hits.map((h) => h.kind), ['footnote', 'note'])
+  assert.equal(store.search('a').length, 0)
+  store.close()
+})
+
+test('canvas boards and text references are kept, and a board can be recovered', () => {
+  const root = temp()
+  let store = openStore(root)
+  const p = store.createProject()
+  const d = store.createDocument({ projectId: p.id, title: 'Source' })
+  const b = store.createBoard(p.id, 'Map')
+  store.saveBoard(b.id, { data: { nodes: [{ id: '1' }], edges: [] } })
+  assert.throws(() => store.saveBoard(b.id, { data: {} }))
+  store.addSnippet({ projectId: p.id, documentId: d.id, text: ' a passage ' })
+  store.close()
+  store = openStore(root)
+  assert.equal(store.getBoard(b.id).data.nodes.length, 1)
+  assert.deepEqual(store.listSnippets(p.id).map((s) => [s.text, s.title]), [['a passage', 'Source']])
+  store.deleteBoard(b.id)
+  assert.equal(store.listBoards(p.id).length, 0)
+  assert.equal(store.trash().boards[0].title, 'Map')
+  store.restoreBoard(b.id)
+  assert.equal(store.listBoards(p.id).length, 1)
+  store.close()
+})

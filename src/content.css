@@ -1,0 +1,30 @@
+/* Typesetting shared by the editor and the HTML/PDF export. */
+.prose p { margin: 0 0 .85em; min-height: 1lh; }
+.prose h1, .prose h2, .prose h3 { font-weight: 500; line-height: 1.25; margin: 1.6em 0 .6em; }
+.prose h1 { font-size: 1.75em; text-align: center; }
+.prose h2 { font-size: 1.35em; }
+.prose h3 { font-size: 1.1em; font-style: italic; }
+.prose.indented p { margin-bottom: 0; }
+.prose.indented > p + p { text-indent: 1.6em; }
+.prose blockquote { margin: 1.4em 0; padding-inline-start: 1.4em; border-inline-start: 2px solid var(--accent); color: var(--muted); font-style: italic; }
+.prose ul, .prose ol { padding-inline-start: 1.6em; margin: 0 0 .85em; }
+.prose li p { margin-bottom: .25em; }
+.prose a { color: var(--accent); }
+.prose hr { border: 0; margin: 2.2em 0; height: 1.4em; text-align: center; overflow: visible; }
+.prose hr::after { content: '⁂'; color: var(--muted); font-size: 1.15em; line-height: 1.4em; display: block; }
+.prose hr[data-variant='dots']::after { content: '•\2003•\2003•'; font-size: .7em; }
+.prose hr[data-variant='line']::after { content: ''; width: 7em; margin: 0 auto; border-top: 1px solid var(--rule); height: 0; position: relative; top: .7em; }
+.prose img, .prose figure img { display: block; max-width: 100%; height: auto; }
+.prose > img[data-align], .prose figure { margin: 1.6em auto; }
+.prose > img[data-align='left'], .prose figure[data-align='left'] { float: left; margin: .4em 1.6em 1em 0; }
+.prose > img[data-align='right'], .prose figure[data-align='right'] { float: right; margin: .4em 0 1em 1.6em; }
+.prose h1, .prose h2, .prose hr { clear: both; }
+.prose::after { content: ''; display: block; clear: both; }
+/* Arabic letters reach higher and lower than Latin ones; give them room. */
+.prose h1:dir(rtl), .prose h2:dir(rtl), .prose h3:dir(rtl) { line-height: 1.75; }
+
+.prose { counter-reset: footnote; }
+.prose sup[data-footnote]::after { counter-increment: footnote; content: counter(footnote); color: var(--accent); }
+.prose mark { background: rgba(230, 185, 60, .35); color: inherit; }
+.prose sup a { color: var(--accent); text-decoration: none; }
+.prose .footnotes { margin-top: 3em; padding-top: 1em; border-top: 1px solid var(--rule); font-size: .82em; }
