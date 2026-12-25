@@ -23,7 +23,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=$(node -p "require('./package.json').version")
-          if gh release view "v$version" >/dev/null 2>&1; then echo "new=false"; else echo "new=true"; fi >> "$GITHUB_OUTPUT"
+          # A version counts as published only once its update file is there.
+          if gh release view "v$version" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx latest.yml; then echo "new=false"; else echo "new=true"; fi >> "$GITHUB_OUTPUT"
   windows:
     needs: check
     if: needs.check.outputs.new == 'true'
@@ -34,6 +35,16 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci
       - run: npm run build
-      - run: npx electron-builder --win --publish always
+      - run: npx electron-builder --win --publish never
+      # One step creates the release: letting the builder upload raced against itself.
+      - shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          files="release/*.exe release/*.exe.blockmap release/latest.yml"
+          if gh release view "v$version" >/dev/null 2>&1; then
+            gh release upload "v$version" $files --clobber
+          else
+            gh release create "v$version" $files --target "$GITHUB_SHA" --title "Nibras $version" --notes "Nibras $version"
+          fi
