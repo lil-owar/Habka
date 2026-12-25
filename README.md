@@ -2,7 +2,7 @@
 
 <img src="assets/icon.png" width="96" alt="Nibras">
 
-**A quiet space for your words.**
+**A quiet space for your words**
 
 Nibras is a desktop writing application designed to provide a focused and organized environment for literary writing and long-form projects.
 
