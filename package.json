@@ -1,7 +1,7 @@
 {
   "name": "nibras",
   "productName": "Nibras",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Nibras: a calm, local-first desk for literary writing in Arabic and English",
   "main": "electron/main.cjs",
