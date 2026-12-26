@@ -10,12 +10,18 @@ const { libraryMethods } = require('./library.cjs')
 const { boardsMethods } = require('./boards.cjs')
 const { referencesMethods, sniffImage } = require('./references.cjs')
 const { backupMethods } = require('./backup.cjs')
+const { purgeMethods } = require('./purge.cjs')
+const { revisionsMethods } = require('./revisions.cjs')
+const { fullBackupMethods } = require('./full-backup.cjs')
 
-const GROUPS = [projectsMethods, documentsMethods, trashMethods, libraryMethods, boardsMethods, referencesMethods, backupMethods]
+const GROUPS = [projectsMethods, documentsMethods, trashMethods, libraryMethods, boardsMethods, referencesMethods, backupMethods,
+  purgeMethods, revisionsMethods, fullBackupMethods]
 
 function openStore(root, { now = () => new Date() } = {}) {
   const database = openDatabase(root)
-  const api = { close: () => database.db.close() }
+  // Safe to call twice: restoring a backup closes the store before the app quits.
+  let open = true
+  const api = { close: () => { if (open) { open = false; database.db.close() } } }
   const context = { ...database, root, now, stamp: () => now().toISOString(), api }
   for (const methods of GROUPS) Object.assign(api, methods(context))
   return api

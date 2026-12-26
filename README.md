@@ -18,6 +18,7 @@ Combining a clean, book-inspired interface with practical writing and organizati
 - **Visual Canvas:** Map out ideas, connect concepts, and organize your thoughts visually.
 - **Notes & References:** Keep notes, footnotes, and references alongside your writing.
 - **Local-First Storage:** Your projects and files stay stored locally on your device.
+- **Backups & History:** Back up everything to a folder, restore it, and return to earlier versions of a page.
 - **Export Options:** Export your work to PDF, Word, and HTML.
 - **Bilingual Support:** Write in both Arabic and English.
 
@@ -103,7 +104,9 @@ electron/
     index.cjs       puts the data layer together
     migrations.cjs  schema history
     methods.cjs     what the interface may call
-    projects, documents, trash, library, boards, references, backup
+    projects, documents, trash, purge, revisions, library,
+    boards, references, backup, full-backup
+  backups.cjs       backup schedule and restore
   data-folder.cjs, preferences.cjs, update.cjs
 src/editor/         Tiptap extensions (new block types go here)
 src/components/     sidebar, page, toolbar, side panel
@@ -111,6 +114,12 @@ src/lib/saver.js    autosave
 src/content.css     text styling, shared by the editor and exports
 tests/              data layer and export tests (npm test)
 ```
+
+## Keeping your writing safe
+
+- **Settings → Backup:** save a full backup (writing and pictures), restore one, or back up automatically every day or week to a folder you choose. The newest 5 automatic backups are kept, and they are made while Nibras is open. Restoring keeps the replaced library in a `library-before-restore-…` folder next to it.
+- **Earlier versions** (clock icon): see and restore previous versions of a page.
+- **Trash:** delete items permanently, empty it, or have old items removed after 7, 30, 90 or 365 days (off unless you turn it on).
 
 ## Export notes
 

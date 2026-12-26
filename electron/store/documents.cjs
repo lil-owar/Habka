@@ -117,4 +117,4 @@ function documentsMethods({ tx, get, all, run, stamp, now, api }) {
   }
 }
 
-module.exports = { documentsMethods, liveDocument }
+module.exports = { documentsMethods, liveDocument, SNAPSHOTS_KEPT }

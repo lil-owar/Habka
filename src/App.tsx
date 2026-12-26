@@ -9,6 +9,8 @@ import { Home, HomeActions } from './components/Home'
 import { Canvas } from './components/Canvas'
 import { Updates } from './components/Updates'
 import { Trash } from './components/Trash'
+import { Settings } from './components/Settings'
+import { History } from './components/History'
 import { Search } from './components/Search'
 import { ContextMenu } from './components/ContextMenu'
 import { PageSetupDialog } from './components/PageSetup'
@@ -40,6 +42,8 @@ export function App() {
   const [pen, setPen] = useState(false)
   const [update, setUpdate] = useState<UpdateStatus | null>(null)
   const [full, setFull] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [historyOpen, setHistoryOpen] = useState(false)
   const [searching, setSearching] = useState(false)
   const [setupOpen, setSetupOpen] = useState(false)
   const [noteFocus, setNoteFocus] = useState<string | null>(null)
@@ -103,7 +107,11 @@ export function App() {
     setTrash(null)
     setSearching(false)
   }
-  const showTrash = async () => { setTrash(await store.trash()); setToast(null) }
+  const showTrash = async () => {
+    await store.purgeExpired(uiRef.current.trashDays)
+    setTrash(await store.trash())
+    setToast(null)
+  }
 
   // Leave the desk only once the page is safely on disk.
   async function goHome() {
@@ -190,7 +198,7 @@ export function App() {
         if (editor.current && !editor.current.isDestroyed) editor.current.chain().focus().selectAll().run()
       }
       else if (mod && e.code === 'KeyK') { e.preventDefault(); shortcuts.current.search() }
-      else if (e.key === 'Escape') {
+      else if (e.key === 'Escape' && !document.querySelector('.veil')) {
         // One press leaves one thing: the highlighter, then focus, then full screen.
         if (penRef.current) setPen(false)
         else if (focusRef.current) setFocus(false)
@@ -263,8 +271,36 @@ export function App() {
     else setToast({ text: 'Not saved yet, so the update is waiting.' })
   }
 
+  async function restoreBackup() {
+    (document.activeElement as HTMLElement | null)?.blur()
+    if (await saver.flush()) await bridge.backup.restore()
+    else setToast({ text: 'Not saved yet, so nothing was restored.' })
+  }
+  // The open page is saved and closed first, so it cannot write over the version being restored.
+  async function restoreVersion(revisionId: string) {
+    if (!doc) return
+    const id = doc.id
+    setHistoryOpen(false)
+    if (!(await saver.flush())) throw new Error('Not saved yet, so nothing was restored.')
+    setDoc(null)
+    try {
+      await new Promise((done) => setTimeout(done))
+      await store.restoreRevision(id, revisionId)
+    } finally {
+      await openDocument(id)
+      setDocs(await store.listDocuments(uiRef.current.projectId!))
+    }
+  }
+
   if (!ui) return null
   const toastView = toast && <div className="toast" role="alert"><span dir="auto">{toast.text}</span>{toast.undo && <button type="button" onClick={toast.undo}>Undo</button>}<button type="button" aria-label="Dismiss" onClick={() => setToast(null)}>×</button></div>
+
+  const settingsView = settingsOpen && (
+    <Settings ui={ui} setUi={setUi} languages={languages} update={update} onClose={() => {
+      setSettingsOpen(false)
+      if (trash) showTrash().catch(fail)
+    }} onInstall={() => { installUpdate().catch(fail) }} onRestore={() => { restoreBackup().catch(fail) }} />
+  )
 
   if (searching) {
     return (
@@ -281,8 +317,11 @@ export function App() {
     const after = (work: Promise<unknown>) => { work.then(showTrash).catch(fail) }
     return (
       <>
-        <Trash data={trash} onBack={() => { showHome().catch(fail) }}
+        <Trash data={trash} days={ui.trashDays} onSettings={() => setSettingsOpen(true)}
+          onPurge={(kind, id) => after(kind === 'project' ? store.purgeProject(id) : kind === 'board' ? store.purgeBoard(id) : store.purgeDocument(id))}
+          onEmpty={() => after(store.emptyTrash())} onBack={() => { showHome().catch(fail) }}
           onRestoreProject={(id) => after(store.restoreProject(id))} onRestoreDocument={(id) => after(store.restoreFromTrash(id))} onRestoreBoard={(id) => after(store.restoreBoard(id))} />
+        {settingsView}
         {toastView}
       </>
     )
@@ -322,7 +361,8 @@ export function App() {
     }
     return (
       <>
-        <Home footer={update && <Updates status={update} onInstall={() => { installUpdate().catch(fail) }} />} data={home} actions={homeActions} full={full} onSearch={() => setSearching(true)} theme={ui.theme} onTrash={() => { showTrash().catch(fail) }} onFullScreen={() => bridge.fullScreen()} onTheme={() => setUi({ theme: ui.theme === 'light' ? 'dark' : 'light' })} />
+        <Home footer={update && <Updates status={update} onInstall={() => { installUpdate().catch(fail) }} />} data={home} actions={homeActions} full={full} onSearch={() => setSearching(true)} onSettings={() => setSettingsOpen(true)} theme={ui.theme} onTrash={() => { showTrash().catch(fail) }} onFullScreen={() => bridge.fullScreen()} onTheme={() => setUi({ theme: ui.theme === 'light' ? 'dark' : 'light' })} />
+        {settingsView}
         {toastView}
       </>
     )
@@ -455,6 +495,8 @@ export function App() {
               <button type="button" onClick={() => { close(); setSetupOpen(true) }}>Page setup…</button>
             </>}
           </Popover>
+          <button type="button" className="tool" title="Earlier versions of this page" aria-label="Earlier versions" disabled={!doc} onClick={() => { saver.flush().then(() => setHistoryOpen(true)).catch(fail) }}><Icon name="history" /></button>
+          <button type="button" className="tool" title="Settings" aria-label="Settings" onClick={() => setSettingsOpen(true)}><Icon name="settings" /></button>
           <button type="button" className="tool" title="Focus mode (Ctrl/⌘ Shift F)" aria-label="Focus mode" onClick={() => setFocus(true)}><Icon name="focus" /></button>
           <button type="button" className="tool" title={full ? 'Leave full screen (Esc)' : 'Full screen (F11)'} aria-label="Full screen" onClick={() => bridge.fullScreen()}><Icon name={full ? 'exitscreen' : 'fullscreen'} /></button>
           <button type="button" className="tool" title="Details and references" aria-label="Toggle details and references" onClick={() => setUi({ panel: ui.panel ? null : 'references' })}><Icon name="panel" /></button>
@@ -493,6 +535,9 @@ export function App() {
       {ui.panel && !focus && <Panel refsVersion={refsVersion} onSource={goToSource} editor={liveEditor} noteFocus={noteFocus} tab={ui.panel} setTab={(panel) => setUi({ panel })} doc={doc} projectId={project.id} projectWords={projectWords}
         onMeta={(patch) => { if (!doc) return; saver.change(doc.id, patch); setDoc({ ...doc, ...patch }); saver.flush() }}
         onInsert={(asset) => editor.current && insertAsset(editor.current, asset)} onError={(text) => setToast({ text })} />}
+      {settingsView}
+      {historyOpen && doc && <History documentId={doc.id} onClose={() => setHistoryOpen(false)} onError={(text) => setToast({ text })}
+        onRestore={(revisionId) => { restoreVersion(revisionId).catch(fail) }} />}
       {setupOpen && <PageSetupDialog value={setup} onClose={() => setSetupOpen(false)} onChange={(next) => setUi({ pages: { ...ui.pages, [project.id]: next } })} />}
       <ContextMenu onReference={addReference} color={ui.highlight} editor={liveEditor && !liveEditor.isDestroyed ? liveEditor : null} onNote={addNote} onFootnote={addFootnote} />
       {toastView}

@@ -16,6 +16,14 @@ contextBridge.exposeInMainWorld('mihbar', {
       ipcRenderer.on('update-status', (_e, status) => handler(status))
     },
   },
+  backup: {
+    pickFolder: () => ipcRenderer.invoke('backup:pickFolder'),
+    now: () => ipcRenderer.invoke('backup:now'),
+    status: () => ipcRenderer.invoke('backup:status'),
+    run: () => ipcRenderer.invoke('backup:run'),
+    choose: () => ipcRenderer.invoke('backup:choose'),
+    restore: () => ipcRenderer.invoke('backup:restore'),
+  },
   export: (request) => ipcRenderer.invoke('export', request),
   fullScreen: (on) => ipcRenderer.invoke('fullScreen', on),
   onFullScreen: (handler) => {

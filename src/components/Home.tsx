@@ -17,7 +17,7 @@ export interface HomeActions {
 
 const count = (n: number, one: string) => `${n.toLocaleString()} ${one}${n === 1 ? '' : 's'}`
 
-export function Home({ data, actions, theme, onTheme, onTrash, onFullScreen, onSearch, full, footer }: { data: HomeData; actions: HomeActions; theme: Ui['theme']; onTheme: () => void; onTrash: () => void; onFullScreen: () => void; onSearch: () => void; full: boolean; footer: React.ReactNode }) {
+export function Home({ data, actions, theme, onTheme, onTrash, onFullScreen, onSearch, onSettings, full, footer }: { data: HomeData; actions: HomeActions; theme: Ui['theme']; onTheme: () => void; onTrash: () => void; onFullScreen: () => void; onSearch: () => void; onSettings: () => void; full: boolean; footer: React.ReactNode }) {
   const [renaming, setRenaming] = useState<string | null>(null)
   const { resume, projects, recent } = data
 
@@ -69,6 +69,7 @@ export function Home({ data, actions, theme, onTheme, onTrash, onFullScreen, onS
           <button type="button" className="text-action" onClick={actions.newProject}>New project</button>
           <button type="button" className="text-action quiet" onClick={onSearch}>Search</button>
           <button type="button" className="text-action quiet" onClick={onTrash}>Trash</button>
+          <button type="button" className="tool" title="Settings" aria-label="Settings" onClick={onSettings}><Icon name="settings" /></button>
           <button type="button" className="tool" title={full ? 'Leave full screen (Esc)' : 'Full screen (F11)'} aria-label="Full screen" onClick={onFullScreen}><Icon name={full ? 'exitscreen' : 'fullscreen'} /></button>
           <button type="button" className="tool" title="Light or dark" aria-label="Toggle theme" onClick={onTheme}><Icon name={theme === 'light' ? 'moon' : 'sun'} /></button>
         </header>

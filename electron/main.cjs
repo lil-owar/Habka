@@ -6,6 +6,8 @@ const { openStore } = require('./store/index.cjs')
 const { chooseDataFolder } = require('./data-folder.cjs')
 const { createWindow } = require('./window.cjs')
 const { registerIpc } = require('./ipc.cjs')
+const { setupBackups } = require('./backups.cjs')
+const { preferences } = require('./preferences.cjs')
 const { setupUpdates } = require('./update.cjs')
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'mihbar-asset', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }])
@@ -42,6 +44,7 @@ app.whenReady().then(() => {
     ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]) : null)
   if (process.platform === 'darwin') app.dock.setIcon(ICON)
   openWindow()
+  setupBackups({ store, dataRoot, preferences: preferences(dataRoot), getWindow, allowClose: () => current.allowClose() })
   setupUpdates(getWindow, () => current.allowClose())
   // The dev script asks for a normal close, so pending words are saved first.
   if (devUrl) process.on('message', (m) => { if (m === 'restart') { getWindow().close(); app.once('window-all-closed', () => app.quit()) } })

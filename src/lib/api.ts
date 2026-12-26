@@ -27,7 +27,18 @@ export interface Snippet { id: string; text: string; documentId: string | null; 
 
 export interface UpdateStatus { state: 'unsupported' | 'idle' | 'checking' | 'current' | 'downloading' | 'ready' | 'error'; version: string; next?: string }
 
+export interface Revision { id: string; createdAt: string; title: string; words: number; preview: string }
+export interface BackupInfo { folder: string; createdAt: string; projects: number; pages: number }
+
 interface Bridge {
+  backup: {
+    pickFolder(): Promise<string | null>
+    now(): Promise<string | null>
+    status(): Promise<{ lastAuto: number | null; error: string | null }>
+    run(): Promise<string | null>
+    choose(): Promise<BackupInfo | null>
+    restore(): Promise<void>
+  }
   update: { status(): Promise<UpdateStatus>; check(): Promise<void>; install(): Promise<void>; onStatus(handler: (s: UpdateStatus) => void): void }
   store: {
     listProjects(): Promise<Project[]>
@@ -45,6 +56,15 @@ interface Bridge {
     listSnippets(projectId: string): Promise<Snippet[]>
     removeSnippet(id: string): Promise<void>
     restoreFromTrash(id: string): Promise<void>
+    purgeProject(id: string): Promise<number>
+    purgeDocument(id: string): Promise<number>
+    purgeBoard(id: string): Promise<number>
+    emptyTrash(): Promise<number>
+    countExpired(days: number): Promise<number>
+    purgeExpired(days: number): Promise<number>
+    listRevisions(documentId: string): Promise<Revision[]>
+    getRevision(documentId: string, id: string): Promise<{ id: string; title: string; content: object; createdAt: string }>
+    restoreRevision(documentId: string, id: string): Promise<DocMeta>
     placeDocument(id: string, targetId: string | null): Promise<void>
     createProject(title?: string): Promise<Project>
     renameProject(id: string, title: string): Promise<void>
@@ -80,11 +100,12 @@ export interface Ui {
   theme: 'light' | 'dark'; font: string; fontSize: number; lineHeight: number; measure: number
   paragraphStyle: 'spaced' | 'indented'; typewriter: boolean; sidebar: boolean; sidebarWidth: number; panel: 'details' | 'notes' | 'references' | null
   projectId: string | null; documentId: string | null
-  spellcheck: boolean; highlight: string; pages: Record<string, import('./pages').PageSetup>
+  spellcheck: boolean; trashDays: number; backupFolder: string; backupEvery: 'off' | 'daily' | 'weekly'
+  highlight: string; pages: Record<string, import('./pages').PageSetup>
 }
 export const DEFAULT_UI: Ui = {
   theme: 'light', font: 'Literata', fontSize: 19, lineHeight: 1.7, measure: 66, paragraphStyle: 'spaced',
-  typewriter: false, spellcheck: true, highlight: 'rgba(235, 190, 50, 0.38)', pages: {}, sidebar: true, sidebarWidth: 262, panel: null, projectId: null, documentId: null,
+  typewriter: false, spellcheck: true, trashDays: 0, backupFolder: '', backupEvery: 'off', highlight: 'rgba(235, 190, 50, 0.38)', pages: {}, sidebar: true, sidebarWidth: 262, panel: null, projectId: null, documentId: null,
 }
 export const FONTS = ['Literata', 'EB Garamond', 'Lora', 'Amiri', 'Inter']
 export const assetUrl = (id: string) => `mihbar-asset://a/${id}`
