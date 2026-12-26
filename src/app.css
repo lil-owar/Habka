@@ -315,3 +315,9 @@ input, textarea, .ProseMirror, .snip blockquote, .toast span { user-select:text;
 .veil .dialog h2 { display:block; margin:0 0 6px; font:400 22px 'Literata',serif; color:var(--ink); }
 .veil .dialog h2::after { content:none; }
 .veil .dialog .hint { margin:0 auto 0 0; }
+
+.update-anchor { position:relative; display:inline-flex; }
+.update-anchor.waiting::before { content:''; position:absolute; top:3px; right:3px; width:7px; height:7px; border-radius:50%; background:var(--accent); }
+.update-popup { position:absolute; top:calc(100% + 10px); right:0; z-index:40; width:300px; padding:14px 16px 8px; text-align:left; background:var(--menu); color:var(--ink); border:1px solid var(--rule); border-radius:10px; box-shadow:var(--shadow); font:13px/1.6 var(--ui); }
+.update-popup p { max-height:240px; overflow:auto; margin:8px 0; white-space:pre-line; color:var(--muted); font-size:12px; }
+.update-popup > div { display:flex; justify-content:flex-end; align-items:center; gap:8px; }

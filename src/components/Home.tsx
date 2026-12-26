@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { HomeData, ShelfProject, Ui, assetUrl } from '../lib/api'
 import { Icon } from './icons'
 import { Popover, RenameInput } from './ui'
+import { UpdateOffer, UpdatePopup } from './UpdatePopup'
 import { when } from '../lib/date'
 
 export interface HomeActions {
@@ -17,7 +18,7 @@ export interface HomeActions {
 
 const count = (n: number, one: string) => `${n.toLocaleString()} ${one}${n === 1 ? '' : 's'}`
 
-export function Home({ data, actions, theme, onTheme, onTrash, onFullScreen, onSearch, onSettings, full, footer }: { data: HomeData; actions: HomeActions; theme: Ui['theme']; onTheme: () => void; onTrash: () => void; onFullScreen: () => void; onSearch: () => void; onSettings: () => void; full: boolean; footer: React.ReactNode }) {
+export function Home({ data, actions, theme, onTheme, onTrash, onFullScreen, onSearch, onSettings, full, offer }: { data: HomeData; actions: HomeActions; theme: Ui['theme']; onTheme: () => void; onTrash: () => void; onFullScreen: () => void; onSearch: () => void; onSettings: () => void; full: boolean; offer: UpdateOffer }) {
   const [renaming, setRenaming] = useState<string | null>(null)
   const { resume, projects, recent } = data
 
@@ -69,7 +70,7 @@ export function Home({ data, actions, theme, onTheme, onTrash, onFullScreen, onS
           <button type="button" className="text-action" onClick={actions.newProject}>New project</button>
           <button type="button" className="text-action quiet" onClick={onSearch}>Search</button>
           <button type="button" className="text-action quiet" onClick={onTrash}>Trash</button>
-          <button type="button" className="tool" title="Settings" aria-label="Settings" onClick={onSettings}><Icon name="settings" /></button>
+          <UpdatePopup offer={offer}><button type="button" className="tool" title="Settings" aria-label="Settings" onClick={onSettings}><Icon name="settings" /></button></UpdatePopup>
           <button type="button" className="tool" title={full ? 'Leave full screen (Esc)' : 'Full screen (F11)'} aria-label="Full screen" onClick={onFullScreen}><Icon name={full ? 'exitscreen' : 'fullscreen'} /></button>
           <button type="button" className="tool" title="Light or dark" aria-label="Toggle theme" onClick={onTheme}><Icon name={theme === 'light' ? 'moon' : 'sun'} /></button>
         </header>
@@ -112,7 +113,6 @@ export function Home({ data, actions, theme, onTheme, onTrash, onFullScreen, onS
             </ul>
           </section>
         )}
-        {footer}
       </div>
     </div>
   )

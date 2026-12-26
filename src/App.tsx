@@ -7,7 +7,7 @@ import { Page, insertAsset } from './components/Page'
 import { Panel } from './components/Panel'
 import { Home, HomeActions } from './components/Home'
 import { Canvas } from './components/Canvas'
-import { Updates } from './components/Updates'
+import { UpdateOffer, UpdatePopup } from './components/UpdatePopup'
 import { Trash } from './components/Trash'
 import { Settings } from './components/Settings'
 import { History } from './components/History'
@@ -41,6 +41,7 @@ export function App() {
   const [refsVersion, setRefsVersion] = useState(0)
   const [pen, setPen] = useState(false)
   const [update, setUpdate] = useState<UpdateStatus | null>(null)
+  const [dismissedUpdate, setDismissedUpdate] = useState<string | null>(null)
   const [full, setFull] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
@@ -259,11 +260,7 @@ export function App() {
   }
 
   useEffect(() => {
-    bridge.update.onStatus((s) => {
-      setUpdate(s)
-      if (s.state === 'available') setToast({ text: `Version ${s.next} is available. Download it from Settings.` })
-      if (s.state === 'ready') setToast({ text: `Version ${s.next} is ready. Install it from Settings.` })
-    })
+    bridge.update.onStatus(setUpdate)
     bridge.update.status().then(setUpdate)
   }, [])
   async function installUpdate() {
@@ -299,6 +296,7 @@ export function App() {
   if (!ui) return null
   const toastView = toast && <div className="toast" role="alert"><span dir="auto">{toast.text}</span>{toast.undo && <button type="button" onClick={toast.undo}>Undo</button>}<button type="button" aria-label="Dismiss" onClick={() => setToast(null)}>×</button></div>
 
+  const offer: UpdateOffer = { status: update, dismissed: dismissedUpdate, onDismiss: setDismissedUpdate, onInstall: () => { installUpdate().catch(fail) } }
   const settingsView = settingsOpen && (
     <Settings ui={ui} setUi={setUi} languages={languages} update={update} onClose={() => {
       setSettingsOpen(false)
@@ -365,7 +363,7 @@ export function App() {
     }
     return (
       <>
-        <Home footer={update && <Updates status={update} onInstall={() => { installUpdate().catch(fail) }} />} data={home} actions={homeActions} full={full} onSearch={() => setSearching(true)} onSettings={() => setSettingsOpen(true)} theme={ui.theme} onTrash={() => { showTrash().catch(fail) }} onFullScreen={() => bridge.fullScreen()} onTheme={() => setUi({ theme: ui.theme === 'light' ? 'dark' : 'light' })} />
+        <Home offer={offer} data={home} actions={homeActions} full={full} onSearch={() => setSearching(true)} onSettings={() => setSettingsOpen(true)} theme={ui.theme} onTrash={() => { showTrash().catch(fail) }} onFullScreen={() => bridge.fullScreen()} onTheme={() => setUi({ theme: ui.theme === 'light' ? 'dark' : 'light' })} />
         {settingsView}
         {toastView}
       </>
@@ -500,7 +498,7 @@ export function App() {
             </>}
           </Popover>
           <button type="button" className="tool" title="Earlier versions of this page" aria-label="Earlier versions" disabled={!doc} onClick={() => { saver.flush().then(() => setHistoryOpen(true)).catch(fail) }}><Icon name="history" /></button>
-          <button type="button" className="tool" title="Settings" aria-label="Settings" onClick={() => setSettingsOpen(true)}><Icon name="settings" /></button>
+          <UpdatePopup offer={offer}><button type="button" className="tool" title="Settings" aria-label="Settings" onClick={() => setSettingsOpen(true)}><Icon name="settings" /></button></UpdatePopup>
           <button type="button" className="tool" title="Focus mode (Ctrl/⌘ Shift F)" aria-label="Focus mode" onClick={() => setFocus(true)}><Icon name="focus" /></button>
           <button type="button" className="tool" title={full ? 'Leave full screen (Esc)' : 'Full screen (F11)'} aria-label="Full screen" onClick={() => bridge.fullScreen()}><Icon name={full ? 'exitscreen' : 'fullscreen'} /></button>
           <button type="button" className="tool" title="Details and references" aria-label="Toggle details and references" onClick={() => setUi({ panel: ui.panel ? null : 'references' })}><Icon name="panel" /></button>

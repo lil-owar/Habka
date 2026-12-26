@@ -31,7 +31,8 @@ test('nothing downloads or installs until the writer asks', async (t) => {
   handlers['update:install']()
   assert.deepStrictEqual(calls, [])
 
-  updater.emit('update-available', { version: '1.1.0' })
+  updater.emit('update-available', { version: '1.1.0', releaseNotes: '<h2>New</h2>\n<ul>\n<li><strong>Popup</strong> &amp; notes</li>\n</ul><hr><p>Download by hand</p>' })
+  assert.strictEqual(seen.at(-1).notes, 'New\n• Popup & notes')
   assert.deepStrictEqual(calls, [])
   handlers['update:download']()
   updater.emit('download-progress', { percent: 41.7 })
