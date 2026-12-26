@@ -437,7 +437,7 @@ button { -webkit-tap-highlight-color:transparent; }
   .home-bar { flex-wrap:wrap; }
   .toolbar { padding-inline:9px; }
   .toolbar-divider { margin-inline:2px; }
-  .sidebar { width:210px !important; }
+  .sidebar { max-width:30vw; }
   .panel { width:235px; }
   .page { padding-inline:24px; }
   .trash li { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px 12px; }
