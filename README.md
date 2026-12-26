@@ -92,14 +92,24 @@ For a full backup, close the app and copy the whole folder. The daily copies sit
 ## Project layout
 
 ```
-electron/store.cjs    the only layer that touches data (no Electron dependency)
-electron/export.cjs   HTML and DOCX export
-electron/main.cjs     window, PDF, saving on close
-electron/preload.cjs  the limited bridge to the interface
-src/editor/           Tiptap extensions (new block types go here)
-src/components/       sidebar, page, toolbar, side panel
-src/lib/saver.js      autosave
-src/content.css       text styling, shared by the editor and exports
+electron/
+  main.cjs          start-up: connects the pieces
+  window.cjs        the window, spelling, saving on close
+  ipc.cjs           every request the interface can make
+  preload.cjs       the limited bridge to the interface
+  export-file.cjs   save dialog and PDF printing
+  export/           HTML and Word export
+  store/            the only code that touches data (no Electron dependency)
+    index.cjs       puts the data layer together
+    migrations.cjs  schema history
+    methods.cjs     what the interface may call
+    projects, documents, trash, library, boards, references, backup
+  data-folder.cjs, preferences.cjs, update.cjs
+src/editor/         Tiptap extensions (new block types go here)
+src/components/     sidebar, page, toolbar, side panel
+src/lib/saver.js    autosave
+src/content.css     text styling, shared by the editor and exports
+tests/              data layer and export tests (npm test)
 ```
 
 ## Export notes

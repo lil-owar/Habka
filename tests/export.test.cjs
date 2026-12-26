@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
 const { execFileSync } = require('node:child_process')
-const { buildDocx, buildHtml } = require('../electron/export.cjs')
+const { buildDocx, buildHtml } = require('../electron/export/index.cjs')
 
 const text = (t, ...marks) => ({ type: 'text', text: t, marks: marks.map((type) => ({ type })) })
 const p = (t, attrs) => ({ type: 'paragraph', attrs, content: [text(t)] })

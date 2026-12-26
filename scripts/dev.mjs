@@ -22,7 +22,7 @@ function start() {
     else { await server.close(); process.exit() }
   })
 }
-watch(`${root}/electron`, () => {
+watch(`${root}/electron`, { recursive: true }, () => {
   clearTimeout(timer)
   timer = setTimeout(() => {
     if (restarting) return

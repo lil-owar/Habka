@@ -3,7 +3,7 @@ const assert = require('node:assert')
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
-const { openStore, countText } = require('../electron/store.cjs')
+const { openStore, countText } = require('../electron/store/index.cjs')
 
 const para = (text) => ({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] })
 const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'mihbar-'))
@@ -194,5 +194,12 @@ test('canvas boards and text references are kept, and a board can be recovered',
   assert.equal(store.trash().boards[0].title, 'Map')
   store.restoreBoard(b.id)
   assert.equal(store.listBoards(p.id).length, 1)
+  store.close()
+})
+
+test('every method the interface may call exists in the store', () => {
+  const store = openStore(fs.mkdtempSync(path.join(os.tmpdir(), 'methods-')))
+  const { METHODS } = require('../electron/store/methods.cjs')
+  assert.deepStrictEqual(METHODS.filter((name) => typeof store[name] !== 'function'), [])
   store.close()
 })

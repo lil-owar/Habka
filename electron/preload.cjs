@@ -1,10 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron')
 
-const METHODS = [
-  'listProjects', 'home', 'setProjectCover', 'trash', 'restoreFromTrash', 'placeDocument', 'search', 'listBoards', 'createBoard', 'getBoard', 'saveBoard', 'deleteBoard', 'restoreBoard', 'addSnippet', 'listSnippets', 'removeSnippet', 'createProject', 'renameProject', 'deleteProject', 'restoreProject', 'listDeletedProjects',
-  'listDocuments', 'listDeletedDocuments', 'getDocument', 'createDocument', 'saveDocument', 'duplicateDocument',
-  'moveDocument', 'setParent', 'deleteDocument', 'restoreDocuments', 'importAsset', 'listReferences', 'updateReference',
-]
+// A sandboxed preload cannot load local files, so the main process supplies the list.
+const METHODS = ipcRenderer.sendSync('store:methods')
 
 contextBridge.exposeInMainWorld('mihbar', {
   store: Object.fromEntries(METHODS.map((name) => [name, (...args) => ipcRenderer.invoke(`store:${name}`, ...args)])),

@@ -1,0 +1,24 @@
+// Every request the interface can make of the main process.
+const { ipcMain } = require('electron')
+const { METHODS } = require('./store/methods.cjs')
+const { preferences } = require('./preferences.cjs')
+const { exportDocument } = require('./export-file.cjs')
+
+function registerIpc({ store, dataRoot, getWindow }) {
+  const ui = preferences(dataRoot)
+  ipcMain.on('store:methods', (event) => { event.returnValue = METHODS })
+  for (const name of METHODS) ipcMain.handle(`store:${name}`, (_e, ...args) => store[name](...args))
+  ipcMain.handle('ui:read', () => ui.read())
+  ipcMain.handle('ui:write', (_e, value) => ui.write(value))
+  ipcMain.handle('export', (_e, request) => exportDocument({ store, win: getWindow() }, request))
+  ipcMain.handle('fullScreen', (_e, on) => getWindow().setFullScreen(on ?? !getWindow().isFullScreen()))
+  ipcMain.handle('spellLanguages', () => process.platform === 'darwin' ? [] : getWindow().webContents.session.getSpellCheckerLanguages())
+  ipcMain.handle('edit', (_e, action, value) => {
+    const contents = getWindow().webContents
+    if (['cut', 'copy', 'paste', 'selectAll'].includes(action)) contents[action]()
+    else if (action === 'replace') contents.replaceMisspelling(value)
+    else if (action === 'learn') contents.session.addWordToSpellCheckerDictionary(value)
+  })
+}
+
+module.exports = { registerIpc }
