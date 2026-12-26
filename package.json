@@ -57,7 +57,9 @@
       "src/content.css",
       "assets/**",
       "package.json",
-      "node_modules/@fontsource/*/files/*.woff2"
+      "node_modules/@fontsource/*/files/*.woff2",
+      "!node_modules/@fontsource/**/*.{css,scss,woff}",
+      "!node_modules/@fontsource/*/files/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese,hebrew}-*"
     ],
     "win": {
       "target": "nsis",
@@ -71,6 +73,10 @@
     "publish": {
       "provider": "github",
       "releaseType": "release"
-    }
+    },
+    "electronLanguages": [
+      "en-US",
+      "ar"
+    ]
   }
 }

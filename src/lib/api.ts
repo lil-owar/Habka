@@ -25,7 +25,7 @@ export interface Board { id: string; title: string }
 export interface BoardFull extends Board { projectId: string; data: { nodes: any[]; edges: any[]; viewport?: { x: number; y: number; zoom: number } } }
 export interface Snippet { id: string; text: string; documentId: string | null; title: string | null }
 
-export interface UpdateStatus { state: 'unsupported' | 'idle' | 'checking' | 'current' | 'downloading' | 'ready' | 'error'; version: string; next?: string }
+export interface UpdateStatus { state: 'unsupported' | 'idle' | 'checking' | 'current' | 'available' | 'downloading' | 'ready' | 'error'; version: string; next?: string; percent?: number }
 
 export interface Revision { id: string; createdAt: string; title: string; words: number; preview: string }
 export interface BackupInfo { folder: string; createdAt: string; projects: number; pages: number }
@@ -39,7 +39,7 @@ interface Bridge {
     choose(): Promise<BackupInfo | null>
     restore(): Promise<void>
   }
-  update: { status(): Promise<UpdateStatus>; check(): Promise<void>; install(): Promise<void>; onStatus(handler: (s: UpdateStatus) => void): void }
+  update: { status(): Promise<UpdateStatus>; check(): Promise<void>; download(): Promise<void>; install(): Promise<void>; onStatus(handler: (s: UpdateStatus) => void): void }
   store: {
     listProjects(): Promise<Project[]>
     home(lastDocumentId: string | null): Promise<HomeData>

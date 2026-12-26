@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('mihbar', {
   update: {
     status: () => ipcRenderer.invoke('update:status'),
     check: () => ipcRenderer.invoke('update:check'),
+    download: () => ipcRenderer.invoke('update:download'),
     install: () => ipcRenderer.invoke('update:install'),
     onStatus: (handler) => {
       ipcRenderer.removeAllListeners('update-status')

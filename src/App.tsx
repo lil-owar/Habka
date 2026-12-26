@@ -261,13 +261,17 @@ export function App() {
   useEffect(() => {
     bridge.update.onStatus((s) => {
       setUpdate(s)
-      if (s.state === 'ready') setToast({ text: `Version ${s.next} is ready. It installs from the Library screen.` })
+      if (s.state === 'available') setToast({ text: `Version ${s.next} is available. Download it from Settings.` })
+      if (s.state === 'ready') setToast({ text: `Version ${s.next} is ready. Install it from Settings.` })
     })
     bridge.update.status().then(setUpdate)
   }, [])
   async function installUpdate() {
     (document.activeElement as HTMLElement | null)?.blur()
-    if (await saver.flush()) await bridge.update.install()
+    if (await saver.flush()) {
+      setToast({ text: 'Closing to install the update. Nibras will open again by itself.' })
+      await bridge.update.install()
+    }
     else setToast({ text: 'Not saved yet, so the update is waiting.' })
   }
 
