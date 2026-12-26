@@ -10,7 +10,25 @@ function sniffImage(buf) {
   return null
 }
 
+const MAX_PDF = 200 * 1024 * 1024
+
 function referencesMethods({ root, get, all, run, stamp }) {
+  // Written beside its final name, then renamed, so a half-written file is never used.
+  function writeAsset({ projectId, buf, type, name, width, height, reference }) {
+    const id = randomUUID()
+    const file = path.join(projectId, `${id}.${type[1]}`)
+    const full = path.join(root, 'assets', file)
+    if (!get('SELECT 1 AS ok FROM projects WHERE id=?', projectId)) throw new Error('Project not found')
+    fs.mkdirSync(path.dirname(full), { recursive: true })
+    const temp = `${full}.tmp`
+    const fd = fs.openSync(temp, 'w')
+    try { fs.writeFileSync(fd, buf); fs.fsyncSync(fd) } finally { fs.closeSync(fd) }
+    fs.renameSync(temp, full)
+    run('INSERT INTO assets VALUES (?,?,?,?,?,?,?,?,?,?)', id, projectId, file, name, type[0],
+      width || 0, height || 0, reference ? 1 : 0, '', stamp())
+    return id
+  }
+
   return {
     addSnippet({ projectId, documentId, text }) {
       if (!String(text).trim()) throw new Error('Select some words first')
@@ -26,18 +44,17 @@ function referencesMethods({ root, get, all, run, stamp }) {
       const buf = Buffer.from(bytes)
       const type = sniffImage(buf)
       if (!type) throw new Error('Only PNG, JPEG, GIF and WebP images are supported')
-      const id = randomUUID()
-      const file = path.join(projectId, `${id}.${type[1]}`)
-      const full = path.join(root, 'assets', file)
-      if (!get('SELECT 1 AS ok FROM projects WHERE id=?', projectId)) throw new Error('Project not found')
-      fs.mkdirSync(path.dirname(full), { recursive: true })
-      const temp = `${full}.tmp`
-      const fd = fs.openSync(temp, 'w')
-      try { fs.writeFileSync(fd, buf); fs.fsyncSync(fd) } finally { fs.closeSync(fd) }
-      fs.renameSync(temp, full)
-      run('INSERT INTO assets VALUES (?,?,?,?,?,?,?,?,?,?)', id, projectId, file, name || 'image', type[0],
-        width || 0, height || 0, reference ? 1 : 0, '', stamp())
+      const id = writeAsset({ projectId, buf, type, name: name || 'image', width, height, reference })
       return { id, name: name || 'image', caption: '', width, height }
+    },
+
+    // A PDF kept for the canvas. It is stored as it is and opened by the system.
+    importPdf({ projectId, bytes, name }) {
+      const buf = Buffer.from(bytes)
+      if (buf.toString('latin1', 0, 5) !== '%PDF-') throw new Error('This is not a PDF file')
+      if (buf.length > MAX_PDF) throw new Error('PDF files up to 200 MB can be added')
+      const id = writeAsset({ projectId, buf, type: ['application/pdf', 'pdf'], name: name || 'document.pdf' })
+      return { id, name: name || 'document.pdf', size: buf.length }
     },
 
     getAsset(id) {

@@ -82,6 +82,7 @@ interface Bridge {
     deleteDocument(id: string): Promise<string[]>
     restoreDocuments(ids: string[]): Promise<void>
     importAsset(input: { projectId: string; bytes: ArrayBuffer; name: string; width: number; height: number; reference?: boolean }): Promise<Asset>
+    importPdf(input: { projectId: string; bytes: ArrayBuffer; name: string }): Promise<{ id: string; name: string; size: number }>
     listReferences(projectId: string): Promise<Asset[]>
     updateReference(id: string, patch: { caption?: string; inReference?: boolean }): Promise<void>
   }
@@ -91,6 +92,9 @@ interface Bridge {
   edit(action: 'cut' | 'copy' | 'paste' | 'selectAll' | 'replace' | 'learn', value?: string): Promise<void>
   spellLanguages(): Promise<string[]>
   onContextMenu(handler: (info: ContextInfo) => void): void
+  openLink(url: string): Promise<void>
+  openPdf(id: string): Promise<void>
+  savePicture(picture: { name: string; bytes: ArrayBuffer }): Promise<string | null>
   fullScreen(on?: boolean): Promise<void>
   onFullScreen(handler: (on: boolean) => void): void
   onFlush(handler: () => Promise<boolean>): void

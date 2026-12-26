@@ -4,6 +4,7 @@ import { extensions } from '../editor/extensions'
 import { Asset, Doc, Ui, assetUrl } from '../lib/api'
 import { importImage, pickImages } from '../lib/images'
 import { Toolbar } from './Toolbar'
+import { FindBar, FindRequest } from './FindBar'
 import { FootPopup, NotePopup } from './NotePopup'
 import { ERASER } from '../lib/highlight'
 import { when } from '../lib/date'
@@ -16,7 +17,8 @@ export function insertAsset(editor: Editor, asset: Asset, at?: number) {
 }
 
 // Mounted once per document (keyed by id), so each page has its own undo history.
-export function Page({ doc, ui, onChange, onReady, onError, onNote, onFootnote, sheet, pen, onPen }: {
+export function Page({ doc, ui, onChange, onReady, onError, onNote, onFootnote, sheet, pen, onPen, find, onFindClose }: {
+  find: FindRequest | null; onFindClose: () => void
   doc: Doc; ui: Ui
   onChange: (patch: object) => void
   onReady: (editor: Editor | null) => void
@@ -123,6 +125,7 @@ export function Page({ doc, ui, onChange, onReady, onError, onNote, onFootnote, 
     <div className={`page-wrap ${typing ? 'typing' : ''} ${pen ? 'painting' : ''}`} onMouseMove={() => typing && setTyping(false)}>
       <Toolbar editor={editor} onImage={async () => addImages(await pickImages())} onNote={onNote} onFootnote={onFootnote}
         pen={pen} color={ui.highlight} onPen={onPen} />
+      {find && <FindBar editor={editor} request={find} onClose={onFindClose} />}
       {peek?.id && <NotePopup editor={editor} id={peek.id} anchor={peek.anchor} onClose={closePeek} />}
       {peek?.pos !== undefined && <FootPopup key={peek.pos} editor={editor} pos={peek.pos} anchor={peek.anchor} onClose={closePeek} />}
       <div className="scroller" ref={scroller}>

@@ -203,3 +203,35 @@ test('every method the interface may call exists in the store', () => {
   assert.deepStrictEqual(METHODS.filter((name) => typeof store[name] !== 'function'), [])
   store.close()
 })
+
+test('a PDF is kept for the canvas, other files are refused, and purge removes it', () => {
+  const root = temp()
+  const store = openStore(root)
+  const p = store.createProject('Book')
+  assert.throws(() => store.importPdf({ projectId: p.id, bytes: Buffer.from('MZ program'), name: 'x.pdf' }), /not a PDF/)
+  const pdf = store.importPdf({ projectId: p.id, bytes: Buffer.from('%PDF-1.4\n%%EOF'), name: 'source.pdf' })
+  const file = store.getAsset(pdf.id)
+  assert.equal(file.mime, 'application/pdf')
+  assert.ok(fs.existsSync(file.path))
+  assert.equal(store.listReferences(p.id).length, 0)
+  store.deleteProject(p.id)
+  store.purgeProject(p.id)
+  assert.ok(!fs.existsSync(file.path))
+  store.close()
+})
+
+test('in-page search ignores vowel marks and letter variants and keeps marks with their letter', async () => {
+  const { ranges } = await import('../src/lib/find.js')
+  const text = 'إلى المَدِينَةِ، ثم الى المدينه. The City'
+  assert.deepEqual(ranges(text, 'المدينة').map(([a, b]) => text.slice(a, b)), ['المَدِينَةِ', 'المدينه'])
+  assert.equal(ranges(text, 'الي').length, 2)
+  assert.equal(ranges(text, 'city').length, 1)
+  assert.equal(ranges(text, '').length, 0)
+  assert.equal(ranges(text, 'ً').length, 0)
+})
+
+test('only web addresses can be handed to the system', () => {
+  const { webUrl } = require('../electron/open.cjs')
+  assert.equal(webUrl('https://example.com/a'), 'https://example.com/a')
+  for (const bad of ['file:///C:/Windows/notepad.exe', 'javascript:alert(1)', 'ms-settings:', 'C:\\run.bat', '']) assert.throws(() => webUrl(bad))
+})

@@ -26,6 +26,9 @@ contextBridge.exposeInMainWorld('mihbar', {
     restore: () => ipcRenderer.invoke('backup:restore'),
   },
   export: (request) => ipcRenderer.invoke('export', request),
+  openLink: (url) => ipcRenderer.invoke('openLink', url),
+  openPdf: (id) => ipcRenderer.invoke('openPdf', id),
+  savePicture: (picture) => ipcRenderer.invoke('savePicture', picture),
   fullScreen: (on) => ipcRenderer.invoke('fullScreen', on),
   onFullScreen: (handler) => {
     ipcRenderer.removeAllListeners('fullscreen-changed')

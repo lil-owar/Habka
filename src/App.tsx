@@ -17,6 +17,8 @@ import { PageSetupDialog } from './components/PageSetup'
 import { Hit, jumpToHit } from './editor/notes'
 import { DEFAULT_PAGE, paper } from './lib/pages'
 import { importImage, pickImages } from './lib/images'
+import { pickWord, readWord } from './lib/word'
+import type { FindRequest } from './components/FindBar'
 import { Popover, Select } from './components/ui'
 import { Icon } from './components/icons'
 
@@ -40,6 +42,9 @@ export function App() {
   const [board, setBoard] = useState<BoardFull | null>(null)
   const [refsVersion, setRefsVersion] = useState(0)
   const [pen, setPen] = useState(false)
+  const [find, setFind] = useState<FindRequest | null>(null)
+  const findRef = useRef(find)
+  findRef.current = find
   const [update, setUpdate] = useState<UpdateStatus | null>(null)
   const [dismissedUpdate, setDismissedUpdate] = useState<string | null>(null)
   const [full, setFull] = useState(false)
@@ -83,6 +88,7 @@ export function App() {
     const next = id ? await store.getDocument(id) : null
     if (turn !== sequence.current) return
     if (doc) saver.capture(doc.id)
+    if (id !== doc?.id) setFind(null)
     setDoc(next)
     setBoard(null)
     setUi({ documentId: id })
@@ -97,6 +103,7 @@ export function App() {
     const next = await store.getBoard(id)
     if (turn !== sequence.current) return
     if (doc) saver.capture(doc.id)
+    setFind(null)
     setDoc(null)
     setBoard(next)
   }
@@ -123,6 +130,7 @@ export function App() {
     setDoc(null) // reopening always reads the page fresh from storage
     setBoard(null)
     setFocus(false)
+    setFind(null)
     setRenaming(null)
   }
 
@@ -198,10 +206,16 @@ export function App() {
         e.preventDefault()
         if (editor.current && !editor.current.isDestroyed) editor.current.chain().focus().selectAll().run()
       }
+      // In the page or on the canvas; the canvas listens for itself.
+      else if (mod && !e.altKey && (e.code === 'KeyF' || e.code === 'KeyH') && editor.current && !editor.current.isDestroyed) {
+        e.preventDefault()
+        setFind((f) => ({ replace: e.code === 'KeyH', n: (f?.n ?? 0) + 1 }))
+      }
       else if (mod && e.code === 'KeyK') { e.preventDefault(); shortcuts.current.search() }
       else if (e.key === 'Escape' && !document.querySelector('.veil')) {
         // One press leaves one thing: the highlighter, then focus, then full screen.
-        if (penRef.current) setPen(false)
+        if (findRef.current) setFind(null)
+        else if (penRef.current) setPen(false)
         else if (focusRef.current) setFocus(false)
         else bridge.fullScreen(false)
       }
@@ -429,6 +443,24 @@ export function App() {
       setDoc((c) => c?.id === id ? { ...c, title } : c)
       await saver.flush()
     },
+    importWord: async (area) => {
+      try {
+        let first: string | null = null, skipped = 0
+        const failed: string[] = []
+        for (const file of await pickWord()) {
+          try {
+            const page = await readWord(project.id, file)
+            const created = await store.createDocument({ projectId: project.id, area, title: page.title, content: page.content })
+            first ??= created.id
+            skipped += page.skipped
+          } catch (e) { failed.push(`${file.name}: ${(e as Error).message}`) }
+        }
+        await refresh()
+        if (first) await openDocument(first)
+        if (failed.length) setToast({ text: `Could not import ${failed.join(' · ')}` })
+        else if (skipped) setToast({ text: `Imported. ${skipped} picture(s) in an unsupported format were left out.` })
+      } catch (e) { fail(e) }
+    },
     move: (id, direction) => { store.moveDocument(id, direction).then(refresh).catch(fail) },
     setParent: (id, parentId) => { store.setParent(id, parentId).then(refresh).catch(fail) },
     duplicate: async (id) => {
@@ -477,6 +509,8 @@ export function App() {
           <button type="button" className="tool" title="Show or hide contents (Ctrl/⌘ \)" aria-label="Toggle sidebar" onClick={() => setUi({ sidebar: !ui.sidebar })}><Icon name="sidebar" /></button>
           {(!ui.sidebar) && <button type="button" className="tool" title="Back to Library" aria-label="Back to Library" onClick={actions.goHome}><Icon name="library" /></button>}
           <span className="spacer" />
+          <button type="button" className="tool" title="Find and replace in this page (Ctrl/⌘ F)" aria-label="Find in page" disabled={!doc}
+            onClick={() => setFind((f) => ({ replace: false, n: (f?.n ?? 0) + 1 }))}><Icon name="search" /></button>
           <Popover label="Aa" title="Appearance" align="right">
             {() => <div className="form">
               <label>Page font<Select title="Page font" value={ui.font} options={FONTS.map((f): [string, string] => [f, f])} onChange={(font) => setUi({ font })} /></label>
@@ -509,7 +543,7 @@ export function App() {
             onOpenPage={(id) => openDocument(id).catch(fail)}
             onChange={(data) => saver.change(`board:${board.id}`, { data })} />
         ) : doc ? (
-          <Page key={doc.id} doc={doc} ui={ui} sheet={sheet} onNote={addNote} onFootnote={addFootnote}
+          <Page find={find} onFindClose={() => setFind(null)} key={doc.id} doc={doc} ui={ui} sheet={sheet} onNote={addNote} onFootnote={addFootnote}
             pen={pen} onPen={(color) => { if (color) setUi({ highlight: color }); setPen(color !== null) }} onError={(text) => setToast({ text })}
             onChange={(patch) => saver.change(doc.id, patch)}
             onReady={(e) => {

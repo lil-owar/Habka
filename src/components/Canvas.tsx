@@ -2,17 +2,20 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import {
   Background, ConnectionMode, Controls, Handle, MarkerType, NodeResizer, NodeToolbar, Position, ReactFlow, ReactFlowProvider,
-  addEdge, useEdgesState, useNodesState, useReactFlow,
+  addEdge, getNodesBounds, getViewportForBounds, useEdgesState, useNodesState, useReactFlow,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
-import { Asset, BoardFull, DocMeta, assetUrl, store } from '../lib/api'
+import { toPng } from 'html-to-image'
+import { Asset, BoardFull, DocMeta, assetUrl, bridge, store } from '../lib/api'
+import { ranges } from '../lib/find.js'
 import { importImage, pickImages } from '../lib/images'
-import { Popover } from './ui'
+import { Popover, RenameInput } from './ui'
+import { Icon } from './icons'
 
-const Pages = createContext<{ docs: DocMeta[]; open: (id: string) => void }>({ docs: [], open: () => {} })
+const Pages = createContext<{ docs: DocMeta[]; open: (id: string) => void; fail: (e: unknown) => void }>({ docs: [], open: () => {}, fail: () => {} })
 const TINTS = ['', 'red', 'amber', 'green', 'blue', 'violet']
 
-function Card({ id, selected, data, className = '', children, onDoubleClick }: any) {
+function Card({ id, selected, data, className = '', children, onDoubleClick, tools }: any) {
   const flow = useReactFlow()
   return (
     <div className={`card ${data.tint ? `tint-${data.tint}` : ''} ${className}`} onDoubleClick={onDoubleClick}>
@@ -20,6 +23,7 @@ function Card({ id, selected, data, className = '', children, onDoubleClick }: a
       <NodeToolbar isVisible={selected} className="card-tools">
         {TINTS.map((t) => <button type="button" key={t} className={`dot tint-${t}`} title={t || 'No colour'} aria-label={t || 'No colour'}
           onClick={() => flow.updateNodeData(id, { tint: t })} />)}
+        {tools}
         <button type="button" className="remove" onClick={() => flow.deleteElements({ nodes: [{ id }] })}>Delete</button>
       </NodeToolbar>
       {children}
@@ -60,7 +64,56 @@ function PageCard(props: any) {
   )
 }
 
-const nodeTypes = { text: TextCard, image: ImageCard, page: PageCard }
+const size = (bytes: number) => bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`
+const host = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, '') } catch { return url } }
+
+function PdfCard(props: any) {
+  const { fail } = useContext(Pages)
+  const open = () => { bridge.openPdf(props.data.assetId).catch(fail) }
+  return (
+    <Card {...props} className="file-card" onDoubleClick={open}>
+      <small>PDF{props.data.size ? ` · ${size(props.data.size)}` : ''}</small>
+      <strong dir="auto" title={props.data.name}>{props.data.name}</strong>
+      <button type="button" className="open nodrag" onClick={open}>Open file</button>
+    </Card>
+  )
+}
+
+function LinkCard(props: any) {
+  const flow = useReactFlow()
+  const { fail } = useContext(Pages)
+  const [naming, setNaming] = useState(false)
+  const open = () => { bridge.openLink(props.data.url).catch(fail) }
+  return (
+    <Card {...props} className="file-card" onDoubleClick={open} tools={<button type="button" className="remove" onClick={() => setNaming(true)}>Rename</button>}>
+      <small>Link · {host(props.data.url)}</small>
+      {naming
+        ? <RenameInput value={props.data.title || host(props.data.url)} onDone={(title) => { setNaming(false); if (title) flow.updateNodeData(props.id, { title }) }} />
+        : <strong dir="auto" title={props.data.url}>{props.data.title || host(props.data.url)}</strong>}
+      <button type="button" className="open nodrag" onClick={open}>Open in browser</button>
+    </Card>
+  )
+}
+
+const nodeTypes = { text: TextCard, image: ImageCard, page: PageCard, pdf: PdfCard, link: LinkCard }
+
+// "example.com/page" is what people type; anything but the web is refused.
+function webAddress(text: string) {
+  const raw = text.trim()
+  if (!raw || /\s/.test(raw)) return null
+  try {
+    const url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : `https://${raw}`)
+    return /^https?:$/.test(url.protocol) && url.hostname.includes('.') ? url.href : null
+  } catch { return null }
+}
+
+const pickPdfs = () => new Promise<File[]>((resolve) => {
+  const input = Object.assign(document.createElement('input'), { type: 'file', multiple: true, accept: 'application/pdf,.pdf' })
+  input.onchange = () => resolve([...(input.files ?? [])])
+  input.click()
+})
+
+const hitClass = (current: boolean) => current ? 'hit current' : 'hit'
 
 // Only what belongs to the board is stored, never selection or drag state.
 const clean = (nodes: any[], edges: any[]) => ({
@@ -78,6 +131,9 @@ function Desk({ board, docs, theme, onChange, onOpenPage, onError }: Props) {
   const [edges, setEdges, onEdgesChange] = useEdgesState<any>(board.data.edges)
   const [images, setImages] = useState<Asset[]>([])
   const [labelling, setLabelling] = useState<{ id: string; x: number; y: number; text: string } | null>(null)
+  const [finding, setFinding] = useState<{ query: string; index: number } | null>(null)
+  const [exporting, setExporting] = useState(false)
+  const findInput = useRef<HTMLInputElement>(null)
   const flow = useReactFlow()
   const wrap = useRef<HTMLDivElement>(null)
   const viewport = useRef(board.data.viewport ?? { x: 0, y: 0, zoom: 1 })
@@ -104,6 +160,58 @@ function Desk({ board, docs, theme, onChange, onOpenPage, onError }: Props) {
     return () => window.removeEventListener('keydown', undo)
   }, [])
 
+  // Search: cards by what is written on them, arrows by their labels.
+  const written = (n: any) => {
+    const page = n.type === 'page' && docs.find((d) => d.id === n.data.documentId)
+    return [n.data.text, n.data.title, n.data.url, n.data.name, page && page.title].filter(Boolean).join('\n')
+  }
+  const hits = !finding?.query ? [] : [
+    ...nodes.filter((n: any) => ranges(written(n), finding.query).length).map((n: any) => ({ id: n.id, ends: [n.id] })),
+    ...edges.filter((e: any) => ranges(String(e.label ?? ''), finding.query).length).map((e: any) => ({ id: e.id, ends: [e.source, e.target] })),
+  ]
+  const at = hits.length ? (((finding!.index % hits.length) + hits.length) % hits.length) : 0
+  const current = hits[at]
+  useEffect(() => {
+    if (current) flow.fitView({ nodes: current.ends.map((id) => ({ id })), maxZoom: 1.2, padding: 0.3, duration: 250 })
+      .then(() => { viewport.current = flow.getViewport() })
+  }, [current?.id, finding?.query])
+
+  useEffect(() => {
+    const open = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.code !== 'KeyF') return
+      e.preventDefault()
+      setFinding((f) => f ?? { query: '', index: 0 })
+      findInput.current?.select()
+    }
+    window.addEventListener('keydown', open)
+    return () => window.removeEventListener('keydown', open)
+  }, [])
+
+  // The whole board as one picture, whatever part of it is on screen.
+  async function exportPicture() {
+    if (!nodes.length) return onError('There is nothing on this canvas yet.')
+    setExporting(true)
+    try {
+      const box = getNodesBounds(nodes)
+      const width = Math.ceil(box.width) + 160, height = Math.ceil(box.height) + 160
+      const scale = Math.min(1, 6000 / Math.max(width, height))
+      const [w, h] = [Math.round(width * scale), Math.round(height * scale)]
+      const view = getViewportForBounds(box, w, h, 0.01, 1, 0)
+      await new Promise((done) => setTimeout(done, 50)) // selection outlines are hidden first
+      const layer = wrap.current!.querySelector<HTMLElement>('.react-flow__viewport')!
+      const data = await toPng(layer, {
+        width: w, height: h, pixelRatio: Math.min(2, 8000 / Math.max(w, h)),
+        backgroundColor: getComputedStyle(document.body).backgroundColor,
+        style: { width: `${w}px`, height: `${h}px`, transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})` },
+        filter: (el) => !(el as Element).classList?.contains('react-flow__handle') && !(el as Element).classList?.contains('react-flow__resize-control') && !(el as Element).classList?.contains('open'),
+      })
+      const bytes = Uint8Array.from(atob(data.split(',')[1]), (c) => c.charCodeAt(0)).buffer
+      const path = await bridge.savePicture({ name: board.title, bytes })
+      if (path) onError(`Saved the canvas to ${path}`)
+    } catch (e) { onError(`Could not save the picture: ${(e as Error)?.message ?? 'a picture on the canvas could not be read'}`) }
+    finally { setExporting(false) }
+  }
+
   // The free spot nearest the middle of the view, so new cards do not pile up.
   const freeSpot = (width: number, height: number) => {
     const box = wrap.current!.getBoundingClientRect()
@@ -125,8 +233,8 @@ function Desk({ board, docs, theme, onChange, onOpenPage, onError }: Props) {
   const addImage = (a: Asset) => add('image', { assetId: a.id }, undefined, 260, Math.round(260 * (a.height || 1) / (a.width || 1)))
 
   return (
-    <Pages.Provider value={{ docs, open: onOpenPage }}>
-      <div className="board">
+    <Pages.Provider value={{ docs, open: onOpenPage, fail: (e) => onError((e as Error).message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')) }}>
+      <div className={`board ${exporting ? 'exporting' : ''}`}>
         <div className="board-bar">
           <h2 dir="auto">{board.title}</h2>
           <span className="spacer" />
@@ -152,12 +260,48 @@ function Desk({ board, docs, theme, onChange, onOpenPage, onError }: Props) {
               {!docs.some((d) => d.kind === 'document') && <p>No pages yet.</p>}
             </>}
           </Popover>
+          <button type="button" className="text-action" onClick={async () => {
+            for (const file of await pickPdfs()) {
+              try {
+                const pdf = await store.importPdf({ projectId: board.projectId, bytes: await file.arrayBuffer(), name: file.name })
+                add('pdf', { assetId: pdf.id, name: pdf.name, size: pdf.size }, undefined, 240, 120)
+              } catch (e) { onError(`Could not add ${file.name}: ${(e as Error).message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')}`) }
+            }
+          }}>+ PDF</button>
+          <Popover label="+ Link" title="Add a web link" align="right">
+            {(close) => <form className="link-form" onSubmit={(e) => {
+              e.preventDefault()
+              const url = webAddress(String(new FormData(e.currentTarget).get('url')))
+              if (!url) return onError('Write a web address, such as example.com')
+              close()
+              add('link', { url, title: '' }, undefined, 240, 120)
+            }}>
+              <input name="url" autoFocus dir="ltr" placeholder="https://…" aria-label="Web address" />
+              <button type="submit" className="text-action">Add</button>
+            </form>}
+          </Popover>
+          <button type="button" className="tool" title="Search this canvas (Ctrl/⌘ F)" aria-label="Search canvas" onClick={() => setFinding((f) => f ? null : { query: '', index: 0 })}><Icon name="search" /></button>
+          <button type="button" className="text-action" disabled={exporting} onClick={exportPicture}>{exporting ? 'Saving…' : 'Export image'}</button>
         </div>
+        {finding && <div className="findbar" role="search"><div>
+          <input ref={findInput} autoFocus dir="auto" aria-label="Search canvas" placeholder="Search this canvas" value={finding.query}
+            onChange={(e) => setFinding({ query: e.target.value, index: 0 })}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') { e.stopPropagation(); setFinding(null) }
+              if (e.key === 'Enter') setFinding({ ...finding, index: at + (e.shiftKey ? -1 : 1) })
+            }} />
+          <output aria-live="polite">{finding.query ? hits.length ? `${at + 1} of ${hits.length}` : 'No matches' : ''}</output>
+          <button type="button" className="tool" aria-label="Previous match" disabled={!hits.length} onClick={() => setFinding({ ...finding, index: at - 1 })}>↑</button>
+          <button type="button" className="tool" aria-label="Next match" disabled={!hits.length} onClick={() => setFinding({ ...finding, index: at + 1 })}>↓</button>
+          <button type="button" className="tool" aria-label="Close search" onClick={() => setFinding(null)}>×</button>
+        </div></div>}
         <div className="board-surface" ref={wrap}
           onDoubleClick={(e) => {
             if ((e.target as Element).classList.contains('react-flow__pane')) add('text', { text: '' }, flow.screenToFlowPosition({ x: e.clientX - 20, y: e.clientY - 20 }))
           }}>
-          <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange}
+          <ReactFlow
+            nodes={exporting ? nodes.map((n: any) => ({ ...n, selected: false })) : hits.length ? nodes.map((n: any) => hits.some((h) => h.id === n.id) ? { ...n, className: hitClass(current?.id === n.id) } : n) : nodes}
+            edges={exporting ? edges.map((e: any) => ({ ...e, selected: false })) : hits.length ? edges.map((e: any) => hits.some((h) => h.id === e.id) ? { ...e, className: hitClass(current?.id === e.id) } : e) : edges} nodeTypes={nodeTypes} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange}
             onConnect={(c) => setEdges((all) => addEdge({ ...c, id: crypto.randomUUID() }, all))}
             connectionMode={ConnectionMode.Loose} colorMode={theme} defaultViewport={viewport.current}
             onMoveEnd={(event, v) => { viewport.current = v; if (event) onChange(snapshot) }}

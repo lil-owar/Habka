@@ -15,10 +15,12 @@ Combining a clean, book-inspired interface with practical writing and organizati
 - **Project Management:** Organize your work into projects, chapters, sections, and drafts.
 - **Distraction-Free Writing:** Enjoy a clean writing environment with focus mode and light and dark themes.
 - **Rich Text Editing:** Write and format your content in a flexible, comfortable editor.
-- **Visual Canvas:** Map out ideas, connect concepts, and organize your thoughts visually.
+- **Visual Canvas:** Connect cards, pages, images, PDF files and web links; search the canvas and save it as a picture.
 - **Notes & References:** Keep notes, footnotes, and references alongside your writing.
 - **Local-First Storage:** Your projects and files stay stored locally on your device.
 - **Backups & History:** Back up everything to a folder, restore it, and return to earlier versions of a page.
+- **Find & Replace:** Search inside a page, ignoring Arabic vowel marks and letter variants.
+- **Word Import:** Bring in .docx files with their headings, formatting, footnotes and pictures.
 - **Export Options:** Export your work to PDF, Word, and HTML.
 - **Bilingual Support:** Write in both Arabic and English.
 
@@ -61,10 +63,12 @@ Nibras opens on your library: continue the last page, browse projects by cover, 
 | Tool | How to reach it |
 |---|---|
 | Search all projects | Ctrl+K, or Search |
+| Find and replace in a page | Ctrl+F to find, Ctrl+H to replace |
+| Import from Word | The + beside Manuscript, Project notes or Research. Tables become plain paragraphs; alignment and page layout are not kept |
 | Note on selected text | Ctrl+Alt+M (left out of exports) |
 | Footnote | Ctrl+Alt+F (end of document in PDF and HTML, bottom of page in Word) |
 | Page setup | Export, then Page setup (per project) |
-| Canvas | From the sidebar: double-click to add a card, drag from a card's edge to draw an arrow, double-click an arrow to label it |
+| Canvas | From the sidebar: double-click to add a card, drag from a card's edge to draw an arrow, double-click an arrow to label it. + PDF and + Link add files and web pages, Ctrl+F searches, Export image saves a PNG |
 | Add to references | Right-click selected text or an image |
 | Cut, paste and spelling | Right-click |
 
@@ -83,7 +87,7 @@ Windows: `%APPDATA%\Nibras\library`. macOS: `~/Library/Application Support/Nibra
 
 ```
 library.sqlite    projects and pages
-assets/<project>/ images
+assets/<project>/ images and PDF files
 backups/          daily database copy (last 14, without images)
 ui.json           interface preferences only
 ```
@@ -99,6 +103,7 @@ electron/
   ipc.cjs           every request the interface can make
   preload.cjs       the limited bridge to the interface
   export-file.cjs   save dialog and PDF printing
+  open.cjs          opens links and PDFs, saves canvas pictures
   export/           HTML and Word export
   store/            the only code that touches data (no Electron dependency)
     index.cjs       puts the data layer together

@@ -27,6 +27,7 @@ export interface Actions {
   open(id: string): void
   create(area: Area, kind: 'document' | 'section', parentId?: string | null): void
   rename(id: string, title: string): void
+  importWord(area: Area): void
   move(id: string, direction: -1 | 1): void
   setParent(id: string, parentId: string | null): void
   duplicate(id: string): void
@@ -89,7 +90,7 @@ export function Sidebar({ projects, project, docs, currentId, renaming, setRenam
           <button type="button" className="name" dir="auto" title={doc.title} onDoubleClick={() => setRenaming(doc.id)}
             onClick={() => !section && actions.open(doc.id)}>
             <span className="label">{doc.title}</span>
-            {!section && <span className="meta">{doc.wordCount.toLocaleString()} {doc.wordCount === 1 ? 'word' : 'words'} · <time dateTime={doc.updatedAt}>{when(doc.updatedAt)}</time></span>}
+            {!section && <span className="meta" dir="ltr">{doc.wordCount.toLocaleString()} {doc.wordCount === 1 ? 'word' : 'words'} · <time dateTime={doc.updatedAt}>{when(doc.updatedAt)}</time></span>}
           </button>
         )}
         <Popover label={<Icon name="more" />} title={`Options for ${doc.title}`} className="row-menu" align="right">
@@ -145,6 +146,7 @@ export function Sidebar({ projects, project, docs, currentId, renaming, setRenam
                   {(close) => <>
                     <button type="button" onClick={() => { close(); actions.create(area, 'document') }}>New {area === 'manuscript' ? 'chapter' : area === 'notes' ? 'note' : 'research page'}</button>
                     <button type="button" onClick={() => { close(); actions.create(area, 'section') }}>New section</button>
+                    <button type="button" onClick={() => { close(); actions.importWord(area) }}>Import from Word…</button>
                   </>}
                 </Popover>
               </div>

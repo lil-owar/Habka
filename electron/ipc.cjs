@@ -3,6 +3,7 @@ const { ipcMain } = require('electron')
 const { METHODS } = require('./store/methods.cjs')
 const { preferences } = require('./preferences.cjs')
 const { exportDocument } = require('./export-file.cjs')
+const { openLink, openPdf, savePicture } = require('./open.cjs')
 
 function registerIpc({ store, dataRoot, getWindow }) {
   const ui = preferences(dataRoot)
@@ -11,6 +12,9 @@ function registerIpc({ store, dataRoot, getWindow }) {
   ipcMain.handle('ui:read', () => ui.read())
   ipcMain.handle('ui:write', (_e, value) => ui.write(value))
   ipcMain.handle('export', (_e, request) => exportDocument({ store, win: getWindow() }, request))
+  ipcMain.handle('openLink', (_e, url) => openLink(url))
+  ipcMain.handle('openPdf', (_e, id) => openPdf(store, id))
+  ipcMain.handle('savePicture', (_e, picture) => savePicture(getWindow(), picture))
   ipcMain.handle('fullScreen', (_e, on) => getWindow().setFullScreen(on ?? !getWindow().isFullScreen()))
   ipcMain.handle('spellLanguages', () => process.platform === 'darwin' ? [] : getWindow().webContents.session.getSpellCheckerLanguages())
   ipcMain.handle('edit', (_e, action, value) => {
