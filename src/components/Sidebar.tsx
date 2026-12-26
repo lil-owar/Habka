@@ -80,13 +80,13 @@ export function Sidebar({ projects, project, docs, currentId, renaming, setRenam
         draggable={renaming !== doc.id} onDragStart={(e) => { dragged.current = doc.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', '') }}
         onDragEnd={() => { dragged.current = null; setOver(null) }} {...drop(doc.id, doc.id, doc.area)}>
         <span className="num">{section ? (
-          <button type="button" className={`twist ${collapsed.has(doc.id) ? 'closed' : ''}`} aria-label={collapsed.has(doc.id) ? "Expand section" : "Collapse section"}
+          <button type="button" className={`twist ${collapsed.has(doc.id) ? 'closed' : ''}`} aria-label="Collapse section"
             onClick={() => setCollapsed((c) => { const n = new Set(c); n.has(doc.id) ? n.delete(doc.id) : n.add(doc.id); return n })}><Icon name="chevron" /></button>
         ) : number}</span>
         {renaming === doc.id ? (
           <RenameInput value={doc.title} onDone={(t) => { setRenaming(null); if (t) actions.rename(doc.id, t) }} />
         ) : (
-          <button type="button" className="name" dir="auto" title={doc.title} aria-current={doc.id === currentId ? "page" : undefined} onDoubleClick={() => setRenaming(doc.id)}
+          <button type="button" className="name" dir="auto" title={doc.title} onDoubleClick={() => setRenaming(doc.id)}
             onClick={() => !section && actions.open(doc.id)}>
             <span className="label">{doc.title}</span>
             {!section && <span className="meta">{doc.wordCount.toLocaleString()} {doc.wordCount === 1 ? 'word' : 'words'} · <time dateTime={doc.updatedAt}>{when(doc.updatedAt)}</time></span>}
