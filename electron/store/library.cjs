@@ -6,7 +6,7 @@ function libraryMethods({ get, all }) {
   return {
     // Everything the Home screen shows, in one read.
     home(lastDocumentId) {
-      const projects = all(`SELECT p.id, p.title, p.cover_asset_id AS coverId,
+      const projects = all(`SELECT p.id, p.title, p.cover_asset_id AS coverId, p.cover_style AS coverStyle,
           COUNT(d.id) AS pages,
           COALESCE(SUM(CASE WHEN d.area='manuscript' THEN d.word_count ELSE 0 END),0) AS words,
           MAX(p.updated_at, COALESCE(MAX(d.updated_at), p.updated_at)) AS updatedAt

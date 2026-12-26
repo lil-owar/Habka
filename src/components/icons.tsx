@@ -20,5 +20,5 @@ const PATHS: Record<string, string> = {
   image: 'M3 4h14v12H3zM3 14l4-4 3 3 3-3 4 4M7 7.500h.01', spacing: 'M9 5h8M9 10h8M9 15h8M4.500 4v12M3 6l1.500-2L6 6M3 14l1.500 2L6 14',
 }
 export const Icon = ({ name }: { name: string }) => (
-  <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={PATHS[name]} /></svg>
+  <svg className={`i-${name}`} viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={PATHS[name]} /></svg>
 )

@@ -111,8 +111,6 @@ main { flex:1; min-width:0; display:flex; flex-direction:column; }
 .cover { display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; aspect-ratio:2/3; overflow:hidden; background:var(--desk); border:1px solid var(--rule); border-radius:1px 4px 4px 1px; box-shadow:inset 7px 0 0 var(--hover), 0 6px 16px rgba(50,38,20,.09); transition:transform .18s, box-shadow .18s; }
 .cover:hover { transform:translateY(-3px); box-shadow:inset 7px 0 0 var(--hover), var(--shadow); }
 .cover img { width:100%; height:100%; object-fit:cover; }
-.cover span { padding:0 18px; text-align:center; font:19px/1.4 'Literata','Amiri',serif; overflow-wrap:anywhere; }
-.cover span::after { content:''; display:block; width:36px; margin:16px auto 0; border-top:1px solid var(--accent); }
 .book-line { display:flex; align-items:flex-start; gap:4px; padding-top:10px; }
 .book-line > div:first-child { flex:1; min-width:0; }
 .book-title { text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:14px 'Literata','Amiri',serif; }
@@ -134,7 +132,6 @@ main { flex:1; min-width:0; display:flex; flex-direction:column; }
 .resume { display:flex; gap:32px; width:100%; text-align:left; align-items:stretch; }
 .resume-cover { display:flex; flex:none; align-items:center; justify-content:center; width:132px; aspect-ratio:2/3; align-self:flex-start; overflow:hidden; background:var(--desk); border:1px solid var(--rule); border-radius:1px 4px 4px 1px; box-shadow:inset 6px 0 0 var(--hover), 0 6px 16px rgba(50,38,20,.09); }
 .resume-cover img { width:100%; height:100%; object-fit:cover; }
-.resume-cover span { padding:0 14px; text-align:center; font:15px/1.8 'Literata','Amiri',serif; overflow-wrap:anywhere; }
 .resume-text { display:flex; flex-direction:column; flex:1; min-width:0; max-width:640px; }
 .resume strong { font:400 28px/1.7 'Literata','Amiri',serif; overflow-wrap:anywhere; }
 .resume small { color:var(--muted); font-size:12px; }
@@ -340,3 +337,56 @@ input, textarea, .ProseMirror, .snip blockquote, .toast span { user-select:text;
 .react-flow__node.hit.current .card { box-shadow:0 0 0 4px var(--accent); }
 .react-flow__edge.hit .react-flow__edge-path { stroke:var(--accent); }
 .react-flow__edge.hit.current .react-flow__edge-path { stroke:var(--accent); stroke-width:3; }
+
+/* Cloth bindings for projects without a picture. */
+.cover, .resume-cover { padding:0; }
+.binding { display:flex; align-items:center; justify-content:center; width:100%; height:100%; padding:10% 9% 10% 13%; color:#f1e6cd;
+  background:linear-gradient(90deg, rgba(0,0,0,.34) 0 6%, rgba(255,255,255,.12) 7% 8%, transparent 10%), repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px), var(--cloth); }
+.stamp { display:flex; align-items:center; justify-content:center; width:100%; height:100%; padding:0 8px; overflow:hidden; border:1px solid rgba(241,230,205,.55); outline:1px solid rgba(241,230,205,.28); outline-offset:3px; text-align:center; font:19px/1.6 'Literata','Amiri',serif; overflow-wrap:anywhere; }
+.resume-cover .stamp { font-size:14px; padding:0 4px; }
+.cover img, .resume-cover img { display:block; }
+.shelf-tools { display:flex; align-items:center; gap:10px; margin:-8px 0 22px; }
+.shelf-tools input { width:220px; padding:5px 10px; background:var(--menu); border:1px solid var(--rule); border-radius:5px; outline:0; }
+.shelf-tools input:focus { border-color:var(--accent); }
+.shelf-tools .label { color:var(--muted); font-size:12px; }
+.cloths { display:grid; grid-template-columns:repeat(4, 24px); padding:4px 12px 10px; }
+
+/* Settings in sections. */
+.settings-layout { display:grid; grid-template-columns:150px minmax(0,1fr); gap:20px; height:min(62vh, 470px); margin-top:12px; }
+.settings-tabs { display:flex; flex-direction:column; gap:2px; padding-inline-end:12px; border-inline-end:1px solid var(--rule); }
+.settings-tabs button { padding:7px 10px; text-align:start; border-radius:6px; color:var(--muted); }
+.settings-tabs button:hover { background:var(--hover); }
+.settings-tabs button[aria-selected='true'] { background:var(--hover); color:var(--accent); font-weight:600; }
+.settings-layout .settings { overflow:auto; min-width:0; padding:2px 4px 40px; }
+.settings-layout .settings section:last-child { border-bottom:0; }
+.settings-layout .settings h3:first-child { margin-top:0; }
+.settings .updates { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:0; }
+.dialog .settings p.release-notes { white-space:pre-line; }
+.patches article { padding-bottom:10px; margin-bottom:12px; border-bottom:1px solid var(--rule); }
+.patches h4 { display:flex; align-items:baseline; gap:10px; margin:0 0 6px; font:600 13.5px var(--ui); }
+.patches time { color:var(--muted); font-weight:400; font-size:11.5px; }
+.patches em { margin-inline-start:auto; color:var(--accent); font:normal 11px var(--ui); }
+.patches ul { margin:0; padding-inline-start:18px; line-height:1.8; }
+
+/* Right-to-left interface. */
+[dir='rtl'] { --ui:'Inter','Segoe UI','Noto Sans Arabic',system-ui,sans-serif; }
+[dir='rtl'] .menu.right { right:auto; left:0; }
+[dir='rtl'] .menu.left { left:auto; right:0; }
+[dir='rtl'] .menu.context.menu { right:auto; }
+[dir='rtl'] .book-title, [dir='rtl'] .recent span, [dir='rtl'] .trash span, [dir='rtl'] .row .name, [dir='rtl'] .resume, [dir='rtl'] .result button, [dir='rtl'] .update-popup { text-align:right; }
+[dir='rtl'] .resizer { right:auto; left:-3px; }
+[dir='rtl'] .update-popup { right:auto; left:0; }
+[dir='rtl'] :is(.heading h2, .notes h3, .settings h3) { letter-spacing:0; font-size:12px; }
+[dir='rtl'] :is(.home h2, .hint, .kicker, .empty, .blank, .note .quote, .refs input, .project-meta, .num) { font-style:normal; }
+[dir='rtl'] :is(.i-sidebar, .i-panel, .i-bullets, .i-numbers, .i-indent, .i-outdent, .i-undo, .i-redo, .i-quote) { transform:scaleX(-1); }
+/* An empty line or field has no letters to take its direction from. */
+[dir='rtl'] .prose .is-empty { direction:rtl; }
+[dir='rtl'] :is(input, textarea):placeholder-shown { direction:rtl; }
+/* The canvas keeps its own left-to-right coordinates; the words on it do not. */
+.board-surface { direction:ltr; }
+[dir='rtl'] .board-hint { direction:rtl; }
+[dir='rtl'] :is(.page-card, .file-card) { direction:rtl; }
+.binding, .wordmark { unicode-bidi:isolate; }
+.row .meta { direction:ltr; unicode-bidi:isolate; }
+[dir='rtl'] .row .meta { direction:rtl; }
+[dir='rtl'] .wordmark { font-style:normal; font-family:'Amiri',serif; font-size:24px; }

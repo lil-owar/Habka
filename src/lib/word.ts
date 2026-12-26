@@ -4,6 +4,7 @@ import { generateJSON } from '@tiptap/core'
 import { extensions } from '../editor/extensions'
 import { assetUrl } from './api'
 import { importImage } from './images'
+import { t } from './i18n'
 
 const STYLES = [
   "p[style-name='Title'] => h1:fresh",
@@ -17,7 +18,7 @@ const STYLES = [
 export async function readWord(projectId: string, file: File) {
   const { default: mammoth } = await import('mammoth')
   const { value } = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() }, { styleMap: STYLES })
-    .catch(() => { throw new Error('This is not a readable .docx file') })
+    .catch(() => { throw new Error(t('This is not a readable .docx file')) })
   const page = new DOMParser().parseFromString(value, 'text/html')
 
   for (const ref of [...page.querySelectorAll('sup > a[id*="note-ref-"]')]) {

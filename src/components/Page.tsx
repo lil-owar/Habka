@@ -8,6 +8,7 @@ import { FindBar, FindRequest } from './FindBar'
 import { FootPopup, NotePopup } from './NotePopup'
 import { ERASER } from '../lib/highlight'
 import { when } from '../lib/date'
+import { errorText, t } from '../lib/i18n'
 
 export function insertAsset(editor: Editor, asset: Asset, at?: number) {
   const node = { type: 'image', attrs: { src: assetUrl(asset.id), alt: asset.name, width: 100, align: 'center' } }
@@ -44,7 +45,7 @@ export function Page({ doc, ui, onChange, onReady, onError, onNote, onFootnote, 
         const asset = await importImage(doc.projectId, file)
         if (editorRef.current && !editorRef.current.isDestroyed) insertAsset(editorRef.current, asset, at)
       } catch (error) {
-        onError(`Could not add ${file.name}: ${(error as Error).message}`)
+        onError(t('Could not add {name}: {why}', { name: file.name, why: errorText(error) }))
       }
     }
   }
@@ -130,8 +131,8 @@ export function Page({ doc, ui, onChange, onReady, onError, onNote, onFootnote, 
       {peek?.pos !== undefined && <FootPopup key={peek.pos} editor={editor} pos={peek.pos} anchor={peek.anchor} onClose={closePeek} />}
       <div className="scroller" ref={scroller}>
         <article className={`page ${ui.paragraphStyle} ${sheet ? 'sheet' : ''}`} style={sheet ?? undefined}>
-          <p className="kicker">{doc.docType} · Edited {when(doc.updatedAt)}</p>
-          <textarea className="title" dir="auto" rows={1} value={title} aria-label="Title" placeholder="Untitled"
+          <p className="kicker">{t(doc.docType)} · {t('Edited {when}', { when: when(doc.updatedAt) })}</p>
+          <textarea className="title" dir="auto" rows={1} value={title} aria-label={t('Title')} placeholder={t('Untitled')}
             onChange={(e) => { const t = e.target.value.replace(/\n/g, ''); setTitle(t); onChange({ title: t }) }}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); editor.commands.focus('start') } }} />
           <div className="ornament" aria-hidden />

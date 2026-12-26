@@ -21,6 +21,10 @@ function projectsMethods({ get, all, run, stamp }) {
 
     listDeletedProjects: () => all('SELECT id, title FROM projects WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC'),
 
+    setProjectCoverStyle(id, style) {
+      run('UPDATE projects SET cover_style=? WHERE id=?', String(style).slice(0, 40), id)
+    },
+
     setProjectCover(id, assetId) {
       if (assetId && !get('SELECT 1 AS ok FROM assets WHERE id=? AND project_id=?', assetId, id)) throw new Error('Image not found')
       run('UPDATE projects SET cover_asset_id=? WHERE id=?', assetId, id)

@@ -63,11 +63,11 @@ function documentsMethods({ tx, get, all, run, stamp, now, api }) {
       })
     },
 
-    duplicateDocument(id) {
+    duplicateDocument(id, title) {
       const row = liveDoc(id)
       return api.createDocument({
         projectId: row.project_id, area: row.area, parentId: row.parent_id,
-        title: `${row.title} (new draft)`, docType: row.doc_type, content: JSON.parse(row.content),
+        title: title || `${row.title} (new draft)`, docType: row.doc_type, content: JSON.parse(row.content),
       })
     },
 

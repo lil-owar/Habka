@@ -1,4 +1,5 @@
 import { ReactNode, useEffect, useRef } from 'react'
+import { t } from '../lib/i18n'
 
 export function Dialog({ title, onClose, wide, children }: { title: string; onClose: () => void; wide?: boolean; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null)
@@ -20,7 +21,7 @@ export function Dialog({ title, onClose, wide, children }: { title: string; onCl
   return (
     <div className="veil" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div className={`dialog ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={box}>
-        <header><h2>{title}</h2><button type="button" className="tool" aria-label="Close" onClick={onClose}>×</button></header>
+        <header><h2>{title}</h2><button type="button" className="tool" aria-label={t('Close')} onClick={onClose}>×</button></header>
         {children}
       </div>
     </div>
@@ -34,7 +35,7 @@ export function Confirm({ question, onClose }: { question: Question; onClose: ()
     <Dialog title={question.title} onClose={onClose}>
       <p dir="auto">{question.body}</p>
       <div className="actions">
-        <button type="button" className="text-action quiet" onClick={onClose}>Cancel</button>
+        <button type="button" className="text-action quiet" onClick={onClose}>{t('Cancel')}</button>
         <button type="button" className="text-action strong" onClick={() => { onClose(); question.run() }}>{question.yes}</button>
       </div>
     </Dialog>

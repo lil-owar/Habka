@@ -1,4 +1,5 @@
 import type { NodeViewRendererProps } from '@tiptap/core'
+import { t } from '../lib/i18n'
 
 // An image on the page: click to select, drag the corner to resize.
 export function ImageView({ node, editor, getPos }: NodeViewRendererProps) {
@@ -18,8 +19,10 @@ export function ImageView({ node, editor, getPos }: NodeViewRendererProps) {
     editor.view.dispatch(editor.state.tr.setNodeMarkup(pos, undefined, { ...current.attrs, ...attrs }))
     editor.commands.setNodeSelection(pos)
   }
+  const labels: (() => void)[] = []
   const button = (label: string, title: string, action: () => void) => {
-    const b = Object.assign(document.createElement('button'), { textContent: label, title, type: 'button' })
+    const b = Object.assign(document.createElement('button'), { type: 'button' })
+    labels.push(() => { b.textContent = t(label); b.title = t(title) })
     b.onmousedown = (e) => { e.preventDefault(); action() }
     bar.append(b)
   }
@@ -55,9 +58,13 @@ export function ImageView({ node, editor, getPos }: NodeViewRendererProps) {
     dom.dataset.align = current.attrs.align
   }
   render()
+  const relabel = () => labels.forEach((set) => set())
+  relabel()
+  window.addEventListener('nibras-language', relabel)
 
   return {
     dom,
+    destroy: () => window.removeEventListener('nibras-language', relabel),
     update(next: typeof node) {
       if (next.type !== current.type) return false
       current = next

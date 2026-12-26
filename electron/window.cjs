@@ -1,6 +1,7 @@
 // The one window: spelling, links, and holding it open until everything is saved.
 const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron')
 const path = require('node:path')
+const { say } = require('./say.cjs')
 
 function createWindow({ devUrl, icon }) {
   let mayClose = false
@@ -42,8 +43,8 @@ function createWindow({ devUrl, icon }) {
       ipcMain.removeListener('flushed', onFlushed)
       if (!ok) {
         const { response } = await dialog.showMessageBox(win, {
-          type: 'warning', buttons: ['Keep the app open', 'Quit anyway'], defaultId: 0, cancelId: 0,
-          message: 'Your latest changes could not be saved.',
+          type: 'warning', buttons: [say('Keep the app open', 'اترك البرنامج مفتوحاً'), say('Quit anyway', 'أغلق على أي حال')], defaultId: 0, cancelId: 0,
+          message: say('Your latest changes could not be saved.', 'تعذّر حفظ آخر تعديلاتك.'),
         })
         if (response === 0) { closing = false; return }
       }

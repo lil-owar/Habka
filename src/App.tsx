@@ -21,6 +21,7 @@ import { pickWord, readWord } from './lib/word'
 import type { FindRequest } from './components/FindBar'
 import { Popover, Select } from './components/ui'
 import { Icon } from './components/icons'
+import { count, errorText, setLanguage, systemLanguage, t } from './lib/i18n'
 
 type SaveState = 'saved' | 'dirty' | 'error'
 interface Toast { text: string; undo?: () => void }
@@ -78,7 +79,7 @@ export function App() {
     setUiState(uiRef.current)
     bridge.writeUi(uiRef.current).catch(console.error)
   }
-  const fail = (error: unknown) => setToast({ text: (error as Error).message ?? String(error) })
+  const fail = (error: unknown) => setToast({ text: errorText(error) })
 
   // Every navigation goes through here: save first, then swap the page.
   const sequence = useRef(0)
@@ -124,7 +125,7 @@ export function App() {
   // Leave the desk only once the page is safely on disk.
   async function goHome() {
     sequence.current++
-    if (!(await saver.flush())) throw new Error('Not saved yet, so the page is staying open.')
+    if (!(await saver.flush())) throw new Error(t('Not saved yet, so the page is staying open.'))
     if (doc) saver.capture(doc.id)
     await showHome()
     setDoc(null) // reopening always reads the page fresh from storage
@@ -145,9 +146,9 @@ export function App() {
     await openDocument(first?.id ?? null)
   }
 
-  async function newProject(title = 'Untitled Project') {
+  async function newProject(title = t('Untitled Project')) {
     const project = await store.createProject(title)
-    await store.createDocument({ projectId: project.id, title: 'Chapter One' })
+    await store.createDocument({ projectId: project.id, title: t('Chapter One') })
     setProjects(await store.listProjects())
     await openProject(project.id)
     return project
@@ -159,23 +160,25 @@ export function App() {
     booted.current = true
     ;(async () => {
       uiRef.current = { ...DEFAULT_UI, ...(await bridge.readUi()) }
+      uiRef.current.language ??= systemLanguage()
+      setLanguage(uiRef.current.language)
       setUiState(uiRef.current)
       let list = await store.listProjects()
       if (!list.length && !(await store.listDeletedProjects()).length) {
-        const project = await store.createProject('My First Book')
+        const project = await store.createProject(t('My First Book'))
         const p = (text: string) => ({ type: 'paragraph', content: [{ type: 'text', text }] })
         await store.createDocument({
-          projectId: project.id, title: 'A Quiet Beginning',
+          projectId: project.id, title: t('A Quiet Beginning'),
           content: { type: 'doc', content: [
-            p('This is your desk. Nothing here asks to be filled in, ticked off or formatted before you start.'),
-            p('Press Focus when you want only the page. Everything you write is saved on this computer as you go.'),
+            p(t('This is your desk. Nothing here asks to be filled in, ticked off or formatted before you start.')),
+            p(t('Press Focus when you want only the page. Everything you write is saved on this computer as you go.')),
             { type: 'horizontalRule', attrs: { variant: 'asterism' } },
             p('والكتابة بالعربية تأخذ اتجاهها من نفسها، فاكتب كما تشاء.'),
           ] },
         })
         list = await store.listProjects()
       }
-      if (!list.length) list = [await store.createProject('My First Book')]
+      if (!list.length) list = [await store.createProject(t('My First Book'))]
       setProjects(list)
       const project = list.find((p) => p.id === uiRef.current.projectId) ?? list[0]
       await showHome()
@@ -241,7 +244,7 @@ export function App() {
   function addNote() {
     const e = editor.current
     if (!e) return
-    if (e.state.selection.empty) return setToast({ text: 'Select the words your note is about first.' })
+    if (e.state.selection.empty) return setToast({ text: t('Select the words your note is about first.') })
     const id = crypto.randomUUID()
     e.chain().setMark('comment', { id, note: '' }).run()
     showNotes(id)
@@ -280,23 +283,23 @@ export function App() {
   async function installUpdate() {
     (document.activeElement as HTMLElement | null)?.blur()
     if (await saver.flush()) {
-      setToast({ text: 'Closing to install the update. Nibras will open again by itself.' })
+      setToast({ text: t('Closing to install the update. Nibras will open again by itself.') })
       await bridge.update.install()
     }
-    else setToast({ text: 'Not saved yet, so the update is waiting.' })
+    else setToast({ text: t('Not saved yet, so the update is waiting.') })
   }
 
   async function restoreBackup() {
     (document.activeElement as HTMLElement | null)?.blur()
     if (await saver.flush()) await bridge.backup.restore()
-    else setToast({ text: 'Not saved yet, so nothing was restored.' })
+    else setToast({ text: t('Not saved yet, so nothing was restored.') })
   }
   // The open page is saved and closed first, so it cannot write over the version being restored.
   async function restoreVersion(revisionId: string) {
     if (!doc) return
     const id = doc.id
     setHistoryOpen(false)
-    if (!(await saver.flush())) throw new Error('Not saved yet, so nothing was restored.')
+    if (!(await saver.flush())) throw new Error(t('Not saved yet, so nothing was restored.'))
     setDoc(null)
     try {
       await new Promise((done) => setTimeout(done))
@@ -308,7 +311,8 @@ export function App() {
   }
 
   if (!ui) return null
-  const toastView = toast && <div className="toast" role="alert"><span dir="auto">{toast.text}</span>{toast.undo && <button type="button" onClick={toast.undo}>Undo</button>}<button type="button" aria-label="Dismiss" onClick={() => setToast(null)}>×</button></div>
+  setLanguage(ui.language ?? 'en') // before anything below picks its words
+  const toastView = toast && <div className="toast" role="alert"><span dir="auto">{toast.text}</span>{toast.undo && <button type="button" onClick={toast.undo}>{t('Undo')}</button>}<button type="button" aria-label={t('Dismiss')} onClick={() => setToast(null)}>×</button></div>
 
   const offer: UpdateOffer = { status: update, dismissed: dismissedUpdate, onDismiss: setDismissedUpdate, onInstall: () => { installUpdate().catch(fail) } }
   const settingsView = settingsOpen && (
@@ -351,7 +355,7 @@ export function App() {
       newProject: () => { newProject().then((p) => setRenaming(p.id)).catch(fail) },
       newDocument: async (projectId) => {
         try {
-          const created = await store.createDocument({ projectId })
+          const created = await store.createDocument({ projectId, title: t('Untitled') })
           await openProject(projectId, created.id)
           setUi({ sidebar: true })
           setRenaming(created.id)
@@ -367,17 +371,18 @@ export function App() {
         } catch (e) { fail(e) }
       },
       removeCover: (id) => { store.setProjectCover(id, null).then(reload).catch(fail) },
+      coverStyle: (id, style) => { store.setProjectCoverStyle(id, style).then(reload).catch(fail) },
       remove: async (id, title) => {
         try {
           await store.deleteProject(id)
           await reload()
-          setToast({ text: `Deleted “${title}”`, undo: () => { store.restoreProject(id).then(reload).then(() => setToast(null)).catch(fail) } })
+          setToast({ text: t('Deleted “{name}”', { name: title }), undo: () => { store.restoreProject(id).then(reload).then(() => setToast(null)).catch(fail) } })
         } catch (e) { fail(e) }
       },
     }
     return (
       <>
-        <Home offer={offer} data={home} actions={homeActions} full={full} onSearch={() => setSearching(true)} onSettings={() => setSettingsOpen(true)} theme={ui.theme} onTrash={() => { showTrash().catch(fail) }} onFullScreen={() => bridge.fullScreen()} onTheme={() => setUi({ theme: ui.theme === 'light' ? 'dark' : 'light' })} />
+        <Home sort={ui.shelfSort} onSort={(shelfSort) => setUi({ shelfSort })} offer={offer} data={home} actions={homeActions} full={full} onSearch={() => setSearching(true)} onSettings={() => setSettingsOpen(true)} theme={ui.theme} onTrash={() => { showTrash().catch(fail) }} onFullScreen={() => bridge.fullScreen()} onTheme={() => setUi({ theme: ui.theme === 'light' ? 'dark' : 'light' })} />
         {settingsView}
         {toastView}
       </>
@@ -395,7 +400,7 @@ export function App() {
     openBoard: (id) => { if (id !== board?.id) openBoard(id).catch(fail) },
     newBoard: async () => {
       try {
-        const created = await store.createBoard(project.id)
+        const created = await store.createBoard(project.id, t('Untitled canvas'))
         setBoards(await store.listBoards(project.id))
         await openBoard(created.id)
         setRenaming(created.id)
@@ -412,7 +417,7 @@ export function App() {
       await store.deleteBoard(id)
       setBoards(await store.listBoards(project.id))
       if (board?.id === id) await openDocument(docs.find((d) => d.kind === 'document')?.id ?? null)
-      setToast({ text: 'Canvas moved to Trash', undo: () => { store.restoreBoard(id).then(() => store.listBoards(project.id)).then(setBoards).then(() => setToast(null)).catch(fail) } })
+      setToast({ text: t('Canvas moved to Trash'), undo: () => { store.restoreBoard(id).then(() => store.listBoards(project.id)).then(setBoards).then(() => setToast(null)).catch(fail) } })
     },
     place: (id, targetId) => { store.placeDocument(id, targetId).then(refresh).catch(fail) },
     openProject: (id) => { openProject(id).catch(fail) },
@@ -425,13 +430,13 @@ export function App() {
       setProjects(list)
       if (list[0]) await openProject(list[0].id)
       else await newProject()
-      setToast({ text: `Deleted “${project.title}”`, undo: () => actions.restoreProject(project.id) })
+      setToast({ text: t('Deleted “{name}”', { name: project.title }), undo: () => actions.restoreProject(project.id) })
     },
     restoreProject: async (id) => { await store.restoreProject(id); setProjects(await store.listProjects()); await openProject(id); setToast(null) },
     open: (id) => { if (id !== doc?.id) openDocument(id).catch(fail) },
     create: async (area, kind, parentId = null) => {
       try {
-        const created = await store.createDocument({ projectId: project.id, area, kind, parentId })
+        const created = await store.createDocument({ projectId: project.id, area, kind, parentId, title: t(kind === 'section' ? 'New Section' : 'Untitled') })
         await refresh()
         if (kind === 'document') await openDocument(created.id)
         setRenaming(created.id)
@@ -457,15 +462,15 @@ export function App() {
         }
         await refresh()
         if (first) await openDocument(first)
-        if (failed.length) setToast({ text: `Could not import ${failed.join(' · ')}` })
-        else if (skipped) setToast({ text: `Imported. ${skipped} picture(s) in an unsupported format were left out.` })
+        if (failed.length) setToast({ text: t('Could not import {list}', { list: failed.join(' · ') }) })
+        else if (skipped) setToast({ text: t('Imported. {n} picture(s) in an unsupported format were left out.', { n: skipped }) })
       } catch (e) { fail(e) }
     },
     move: (id, direction) => { store.moveDocument(id, direction).then(refresh).catch(fail) },
     setParent: (id, parentId) => { store.setParent(id, parentId).then(refresh).catch(fail) },
     duplicate: async (id) => {
       await saver.flush()
-      const copy = await store.duplicateDocument(id)
+      const copy = await store.duplicateDocument(id, t('{name} (new draft)', { name: docs.find((d) => d.id === id)?.title ?? '' }))
       await refresh()
       await openDocument(copy.id)
     },
@@ -476,7 +481,7 @@ export function App() {
       const list = await store.listDocuments(project.id)
       setDocs(list)
       if (doc && ids.includes(doc.id)) await openDocument(list.find((d) => d.kind === 'document')?.id ?? null)
-      setToast({ text: `Deleted “${title}”`, undo: () => actions.restore(ids) })
+      setToast({ text: t('Deleted “{name}”', { name: title ?? '' }), undo: () => actions.restore(ids) })
     },
     restore: async (ids) => { await store.restoreDocuments(ids); await refresh(); setToast(null) },
   }
@@ -488,10 +493,10 @@ export function App() {
   async function exportAs(format: 'pdf' | 'docx' | 'html') {
     if (!doc || !editor.current) return
     try {
-      if (!(await saver.flush())) throw new Error('Save failed, so nothing was exported.')
+      if (!(await saver.flush())) throw new Error(t('Save failed, so nothing was exported.'))
       const path = await bridge.export({ id: doc.id, format, bodyHtml: editor.current.getHTML(), font: ui!.font, paragraphStyle: ui!.paragraphStyle,
         page: { ...setup, width: paper(setup).width, height: paper(setup).height } })
-      if (path) setToast({ text: `Exported to ${path}` })
+      if (path) setToast({ text: t('Exported to {path}', { path }) })
     } catch (e) { fail(e) }
   }
 
@@ -506,36 +511,36 @@ export function App() {
       {ui.sidebar && !focus && <Sidebar boards={boards} boardId={board?.id ?? null} projects={projects} project={project} docs={docs} currentId={doc?.id ?? null} renaming={renaming} setRenaming={setRenaming} actions={actions} width={ui.sidebarWidth} onResize={(sidebarWidth) => setUi({ sidebarWidth })} />}
       <main>
         <header className="topbar">
-          <button type="button" className="tool" title="Show or hide contents (Ctrl/⌘ \)" aria-label="Toggle sidebar" onClick={() => setUi({ sidebar: !ui.sidebar })}><Icon name="sidebar" /></button>
-          {(!ui.sidebar) && <button type="button" className="tool" title="Back to Library" aria-label="Back to Library" onClick={actions.goHome}><Icon name="library" /></button>}
+          <button type="button" className="tool" title={t('Show or hide contents (Ctrl/⌘ \\)')} aria-label={t('Toggle sidebar')} onClick={() => setUi({ sidebar: !ui.sidebar })}><Icon name="sidebar" /></button>
+          {(!ui.sidebar) && <button type="button" className="tool" title={t('Back to Library')} aria-label={t('Back to Library')} onClick={actions.goHome}><Icon name="library" /></button>}
           <span className="spacer" />
-          <button type="button" className="tool" title="Find and replace in this page (Ctrl/⌘ F)" aria-label="Find in page" disabled={!doc}
+          <button type="button" className="tool" title={t('Find and replace in this page (Ctrl/⌘ F)')} aria-label={t('Find in page')} disabled={!doc}
             onClick={() => setFind((f) => ({ replace: false, n: (f?.n ?? 0) + 1 }))}><Icon name="search" /></button>
-          <Popover label="Aa" title="Appearance" align="right">
+          <Popover label="Aa" title={t('Appearance')} align="right">
             {() => <div className="form">
-              <label>Page font<Select title="Page font" value={ui.font} options={FONTS.map((f): [string, string] => [f, f])} onChange={(font) => setUi({ font })} /></label>
-              {stepper('Text size', 'fontSize', 15, 26, 1)}
-              {stepper('Line height', 'lineHeight', 1.3, 2.2, 0.1)}
-              {stepper('Column width', 'measure', 50, 90, 2)}
-              <label>Paragraphs<Select title="Paragraphs" value={ui.paragraphStyle} options={[['spaced', 'Spaced'], ['indented', 'Indented, like a book']]} onChange={(v) => setUi({ paragraphStyle: v as Ui['paragraphStyle'] })} /></label>
-              <label className="check"><input type="checkbox" checked={ui.spellcheck} onChange={(e) => setUi({ spellcheck: e.target.checked })} />Check spelling</label>
-              <p>{languages.length ? `Languages: ${languages.join(', ')}` : 'Languages follow your system settings.'}</p>
-              <label className="check"><input type="checkbox" checked={ui.typewriter} onChange={(e) => setUi({ typewriter: e.target.checked })} />Typewriter scrolling</label>
+              <label>{t('Page font')}<Select title={t('Page font')} value={ui.font} options={FONTS.map((f): [string, string] => [f, f])} onChange={(font) => setUi({ font })} /></label>
+              {stepper(t('Text size'), 'fontSize', 15, 26, 1)}
+              {stepper(t('Line height'), 'lineHeight', 1.3, 2.2, 0.1)}
+              {stepper(t('Column width'), 'measure', 50, 90, 2)}
+              <label>{t('Paragraphs')}<Select title={t('Paragraphs')} value={ui.paragraphStyle} options={[['spaced', t('Spaced')], ['indented', t('Indented, like a book')]]} onChange={(v) => setUi({ paragraphStyle: v as Ui['paragraphStyle'] })} /></label>
+              <label className="check"><input type="checkbox" checked={ui.spellcheck} onChange={(e) => setUi({ spellcheck: e.target.checked })} />{t('Check spelling')}</label>
+              <p>{languages.length ? t('Languages: {list}', { list: languages.join(', ') }) : t('Languages follow your system settings.')}</p>
+              <label className="check"><input type="checkbox" checked={ui.typewriter} onChange={(e) => setUi({ typewriter: e.target.checked })} />{t('Typewriter scrolling')}</label>
             </div>}
           </Popover>
-          <button type="button" className="tool" title="Light or dark" aria-label="Toggle theme" onClick={() => setUi({ theme: ui.theme === 'light' ? 'dark' : 'light' })}><Icon name={ui.theme === 'light' ? 'moon' : 'sun'} /></button>
-          <Popover label="Export" title="Export this page" align="right">
+          <button type="button" className="tool" title={t('Light or dark')} aria-label={t('Toggle theme')} onClick={() => setUi({ theme: ui.theme === 'light' ? 'dark' : 'light' })}><Icon name={ui.theme === 'light' ? 'moon' : 'sun'} /></button>
+          <Popover label={t('Export')} title={t('Export this page')} align="right">
             {(close) => <>
-              {(['pdf', 'docx', 'html'] as const).map((f) => <button type="button" key={f} disabled={!doc} onClick={() => { close(); exportAs(f) }}>{{ pdf: 'PDF', docx: 'Word (.docx)', html: 'Web page (.html)' }[f]}</button>)}
+              {(['pdf', 'docx', 'html'] as const).map((f) => <button type="button" key={f} disabled={!doc} onClick={() => { close(); exportAs(f) }}>{t({ pdf: 'PDF', docx: 'Word (.docx)', html: 'Web page (.html)' }[f])}</button>)}
               <hr />
-              <button type="button" onClick={() => { close(); setSetupOpen(true) }}>Page setup…</button>
+              <button type="button" onClick={() => { close(); setSetupOpen(true) }}>{t('Page setup…')}</button>
             </>}
           </Popover>
-          <button type="button" className="tool" title="Earlier versions of this page" aria-label="Earlier versions" disabled={!doc} onClick={() => { saver.flush().then(() => setHistoryOpen(true)).catch(fail) }}><Icon name="history" /></button>
-          <UpdatePopup offer={offer}><button type="button" className="tool" title="Settings" aria-label="Settings" onClick={() => setSettingsOpen(true)}><Icon name="settings" /></button></UpdatePopup>
-          <button type="button" className="tool" title="Focus mode (Ctrl/⌘ Shift F)" aria-label="Focus mode" onClick={() => setFocus(true)}><Icon name="focus" /></button>
-          <button type="button" className="tool" title={full ? 'Leave full screen (Esc)' : 'Full screen (F11)'} aria-label="Full screen" onClick={() => bridge.fullScreen()}><Icon name={full ? 'exitscreen' : 'fullscreen'} /></button>
-          <button type="button" className="tool" title="Details and references" aria-label="Toggle details and references" onClick={() => setUi({ panel: ui.panel ? null : 'references' })}><Icon name="panel" /></button>
+          <button type="button" className="tool" title={t('Earlier versions of this page')} aria-label={t('Earlier versions')} disabled={!doc} onClick={() => { saver.flush().then(() => setHistoryOpen(true)).catch(fail) }}><Icon name="history" /></button>
+          <UpdatePopup offer={offer}><button type="button" className="tool" title={t('Settings')} aria-label={t('Settings')} onClick={() => setSettingsOpen(true)}><Icon name="settings" /></button></UpdatePopup>
+          <button type="button" className="tool" title={t('Focus mode (Ctrl/⌘ Shift F)')} aria-label={t('Focus mode')} onClick={() => setFocus(true)}><Icon name="focus" /></button>
+          <button type="button" className="tool" title={t(full ? 'Leave full screen (Esc)' : 'Full screen (F11)')} aria-label={t('Full screen')} onClick={() => bridge.fullScreen()}><Icon name={full ? 'exitscreen' : 'fullscreen'} /></button>
+          <button type="button" className="tool" title={t('Details and references')} aria-label={t('Toggle details and references')} onClick={() => setUi({ panel: ui.panel ? null : 'references' })}><Icon name="panel" /></button>
         </header>
 
         {board ? (
@@ -557,15 +562,15 @@ export function App() {
               }, 80)
             }} />
         ) : (
-          <div className="blank"><p>An empty desk.</p><button type="button" onClick={() => actions.create('manuscript', 'document')}>Start a new page</button></div>
+          <div className="blank"><p>{t('An empty desk.')}</p><button type="button" onClick={() => actions.create('manuscript', 'document')}>{t('Start a new page')}</button></div>
         )}
 
         <footer className="status">
-          <span className={`save ${saveState}`} role="status">{{ saved: 'Saved', dirty: 'Saving…', error: 'Not saved. Retrying; keep the app open.' }[saveState]}</span>
+          <span className={`save ${saveState}`} role="status">{t({ saved: 'Saved', dirty: 'Saving…', error: 'Not saved. Retrying; keep the app open.' }[saveState])}</span>
           <span className="spacer" />
-          {doc && <><span>{doc.wordCount.toLocaleString()} words</span><span>{Math.max(1, Math.round(doc.wordCount / 220))} min read</span></>}
-          {pen && <button type="button" onClick={() => setPen(false)}>Highlighter on · Esc to stop</button>}
-          {focus && <button type="button" onClick={() => setFocus(false)}>Leave focus (Esc)</button>}
+          {doc && <><span>{count(doc.wordCount, 'word')}</span><span>{t('{n} min read', { n: Math.max(1, Math.round(doc.wordCount / 220)) })}</span></>}
+          {pen && <button type="button" onClick={() => setPen(false)}>{t('Highlighter on · Esc to stop')}</button>}
+          {focus && <button type="button" onClick={() => setFocus(false)}>{t('Leave focus (Esc)')}</button>}
         </footer>
       </main>
       {ui.panel && !focus && <Panel refsVersion={refsVersion} onSource={goToSource} editor={liveEditor} noteFocus={noteFocus} tab={ui.panel} setTab={(panel) => setUi({ panel })} doc={doc} projectId={project.id} projectWords={projectWords}

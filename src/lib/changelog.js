@@ -1,0 +1,80 @@
+// Patch notes shown in Settings → What's new, newest first.
+// Every release needs an entry: add changes to the top entry while its version
+// is null, then give it the version number when publishing. A test fails if the
+// version in package.json has no entry here.
+export const CHANGELOG = [
+  {
+    version: null,
+    date: null,
+    en: [
+      'Arabic interface with a right-to-left layout.',
+      'Settings are split into sections, with a list of every update.',
+      'A better library: cloth-bound covers with a colour for each project, sorting and filtering.',
+      'Find and replace inside a page.',
+      'Import Word (.docx) files.',
+      'PDF files and web links on the canvas.',
+      'Search the canvas and save it as a picture.',
+    ],
+    ar: [
+      'واجهة عربية كاملة من اليمين إلى اليسار.',
+      'الإعدادات مقسّمة إلى أقسام، ومعها سجل بكل التحديثات.',
+      'مكتبة أحسن: أغلفة قماشية بلون لكل مشروع، مع ترتيب وبحث.',
+      'البحث والاستبدال داخل الصفحة.',
+      'استيراد ملفات Word (.docx).',
+      'ملفات PDF وروابط الويب على اللوحة.',
+      'البحث في اللوحة وحفظها كصورة.',
+    ],
+  },
+  {
+    version: '0.2.1',
+    date: '2026-12-26',
+    en: [
+      'A small card by the Settings button says when there is an update, and what is in it.',
+      'Updates download only when you choose Download, and show their progress.',
+      'The installer shows its progress while updating.',
+      'The version line moved from the bottom of the library to Settings.',
+      'A slightly smaller app.',
+    ],
+    ar: [
+      'بطاقة صغيرة بجوار زر الإعدادات تخبرك بوجود تحديث وما فيه.',
+      'التحديث لا يُنزَّل إلا حين تختار «تنزيل»، ويظهر تقدّمه.',
+      'برنامج التثبيت يعرض تقدّمه أثناء التحديث.',
+      'رقم الإصدار انتقل من أسفل المكتبة إلى الإعدادات.',
+      'حجم البرنامج أصغر قليلاً.',
+    ],
+  },
+  {
+    version: '0.2.0',
+    date: '2026-12-26',
+    en: [
+      'A Settings screen.',
+      'Full backup and restore, including pictures, with automatic daily or weekly backups.',
+      'Earlier versions of a page can be previewed and restored.',
+      'Trash: delete permanently, empty it, or remove old items automatically.',
+      'The code behind the app is split into smaller parts.',
+    ],
+    ar: [
+      'شاشة للإعدادات.',
+      'نسخ احتياطي كامل واستعادته مع الصور، ونسخ تلقائي يومي أو أسبوعي.',
+      'معاينة النسخ السابقة من الصفحة واستعادتها.',
+      'المحذوفات: حذف نهائي، وإفراغها، أو إزالة القديم تلقائياً.',
+      'تقسيم الكود الداخلي إلى أجزاء أصغر.',
+    ],
+  },
+  {
+    version: '0.1.0',
+    date: '2026-12-25',
+    en: [
+      'The first release: projects, chapters and sections, with automatic saving.',
+      'Footnotes, margin notes, highlighting, references and a canvas.',
+      'Search across all projects.',
+      'Export to PDF, Word and HTML, with light and dark themes.',
+    ],
+    ar: [
+      'أول إصدار: مشاريع وفصول وأقسام، مع حفظ تلقائي.',
+      'حواشٍ وملاحظات على النص وتظليل ومراجع ولوحة.',
+      'بحث في كل المشاريع.',
+      'تصدير إلى PDF وWord وHTML، مع مظهر فاتح وداكن.',
+    ],
+  },
+]

@@ -121,7 +121,7 @@ test('an existing library upgrades without losing anything, and Home reflects it
   // Rewind the file to the first schema, as an earlier version left it.
   const { DatabaseSync } = require('node:sqlite')
   const raw = new DatabaseSync(path.join(root, 'library.sqlite'))
-  raw.exec('ALTER TABLE projects DROP COLUMN cover_asset_id; DROP TABLE boards; DROP TABLE snippets; PRAGMA user_version=1')
+  raw.exec('ALTER TABLE projects DROP COLUMN cover_asset_id; ALTER TABLE projects DROP COLUMN cover_style; DROP TABLE boards; DROP TABLE snippets; PRAGMA user_version=1')
   raw.close()
   store = openStore(root)
   assert.ok(fs.existsSync(path.join(root, 'backups', 'before-upgrade-v1.sqlite')))

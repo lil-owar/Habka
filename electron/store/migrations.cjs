@@ -38,6 +38,8 @@ const MIGRATIONS = [
    CREATE TABLE snippets (
      id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id),
      document_id TEXT REFERENCES documents(id), text TEXT NOT NULL, created_at TEXT NOT NULL);`,
+  // 4: the cloth colour of a cover without a picture.
+  `ALTER TABLE projects ADD COLUMN cover_style TEXT;`,
 ]
 
 module.exports = { MIGRATIONS }

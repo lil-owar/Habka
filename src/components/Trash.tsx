@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { TrashData } from '../lib/api'
 import { when } from '../lib/date'
 import { Confirm, Question } from './Dialog'
+import { count, t } from '../lib/i18n'
 
 export function Trash({ data, days, onBack, onRestoreProject, onRestoreDocument, onRestoreBoard, onPurge, onEmpty, onSettings }: {
   days: number; onPurge: (kind: 'project' | 'document' | 'board', id: string) => void; onEmpty: () => void; onSettings: () => void
@@ -10,17 +11,16 @@ export function Trash({ data, days, onBack, onRestoreProject, onRestoreDocument,
   const [question, setQuestion] = useState<Question | null>(null)
   const left = (deletedAt: string) => {
     const n = Math.max(0, Math.ceil((Date.parse(deletedAt) + days * 86400000 - Date.now()) / 86400000))
-    return n ? `${n} ${n === 1 ? 'day' : 'days'} left` : 'Removed soon'
+    return n ? t('{n} left', { n: count(n, 'day') }) : t('Removed soon')
   }
-  const forever = (title: string, about: string, run: () => void) =>
-    setQuestion({ title: 'Delete permanently?', yes: 'Delete permanently', run, body: `“${title}” ${about} This cannot be undone.` })
-  const row = (kind: 'project' | 'document' | 'board', id: string, title: string, about: string, deletedAt: string, restore: () => void, warning = 'will be gone for good.') => (
+  const forever = (body: string, run: () => void) => setQuestion({ title: t('Delete permanently?'), yes: t('Delete permanently'), run, body })
+  const row = (kind: 'project' | 'document' | 'board', id: string, title: string, about: string, deletedAt: string, restore: () => void, warning = '“{name}” will be gone for good. This cannot be undone.') => (
     <li key={id}>
       <span dir="auto" className="what">{title}</span>
       <span dir="auto">{about}</span>
-      <time dateTime={deletedAt}>Deleted {when(deletedAt)}{days > 0 && <><br />{left(deletedAt)}</>}</time>
-      <button type="button" className="text-action" onClick={restore}>Restore</button>
-      <button type="button" className="text-action quiet" onClick={() => forever(title, warning, () => onPurge(kind, id))}>Delete</button>
+      <time dateTime={deletedAt}>{t('Deleted {when}', { when: when(deletedAt) })}{days > 0 && <><br />{left(deletedAt)}</>}</time>
+      <button type="button" className="text-action" onClick={restore}>{t('Restore')}</button>
+      <button type="button" className="text-action quiet" onClick={() => forever(t(warning, { name: title }), () => onPurge(kind, id))}>{t('Delete')}</button>
     </li>
   )
   const total = data.projects.length + data.documents.length + data.boards.length
@@ -28,19 +28,19 @@ export function Trash({ data, days, onBack, onRestoreProject, onRestoreDocument,
     <div className="home">
       <div className="home-inner">
         <header className="home-bar">
-          <button type="button" className="text-action" onClick={onBack}>← Library</button>
+          <button type="button" className="text-action" onClick={onBack}>{t('← Library')}</button>
         </header>
-        <h1 className="trash-title">Trash</h1>
-        <p className="hint">{days > 0 ? `Items are deleted permanently after ${days} days.` : 'Deleted work stays here until you remove it.'}
-          {' '}<button type="button" className="text-action" onClick={onSettings}>Change</button>
-          {total > 0 && <button type="button" className="text-action" onClick={() => setQuestion({ title: 'Empty the Trash?', yes: 'Empty Trash', run: onEmpty, body: `${total} ${total === 1 ? 'item' : 'items'}, with everything inside, will be gone for good. This cannot be undone.` })}>Empty Trash</button>}
+        <h1 className="trash-title">{t('Trash')}</h1>
+        <p className="hint">{days > 0 ? t('Items are deleted permanently after {n}.', { n: count(days, 'day') }) : t('Deleted work stays here until you remove it.')}
+          {' '}<button type="button" className="text-action" onClick={onSettings}>{t('Change')}</button>
+          {total > 0 && <button type="button" className="text-action" onClick={() => setQuestion({ title: t('Empty the Trash?'), yes: t('Empty Trash'), run: onEmpty, body: t('{n}, with everything inside, will be gone for good. This cannot be undone.', { n: count(total, 'item') }) })}>{t('Empty Trash')}</button>}
         </p>
-        {!data.projects.length && !data.documents.length && !data.boards.length && <p className="hint">Nothing has been deleted.</p>}
+        {!data.projects.length && !data.documents.length && !data.boards.length && <p className="hint">{t('Nothing has been deleted.')}</p>}
         <ul className="trash">
-          {data.projects.map((p) => row('project', p.id, p.title, 'Project', p.deletedAt, () => onRestoreProject(p.id), 'and all its pages and canvases will be gone for good.'))}
+          {data.projects.map((p) => row('project', p.id, p.title, t('Project'), p.deletedAt, () => onRestoreProject(p.id), '“{name}” and all its pages and canvases will be gone for good. This cannot be undone.'))}
           {data.documents.map((d) => row('document', d.id, d.title,
-            `${d.kind === 'section' ? `Section (${d.pagesInside} inside)` : d.docType} · ${d.projectTitle}`, d.deletedAt, () => onRestoreDocument(d.id)))}
-          {data.boards.map((b) => row('board', b.id, b.title, `Canvas · ${b.projectTitle}`, b.deletedAt, () => onRestoreBoard(b.id)))}
+            `${d.kind === 'section' ? t('Section ({n} inside)', { n: d.pagesInside }) : t(d.docType)} · ${d.projectTitle}`, d.deletedAt, () => onRestoreDocument(d.id)))}
+          {data.boards.map((b) => row('board', b.id, b.title, `${t('Canvas')} · ${b.projectTitle}`, b.deletedAt, () => onRestoreBoard(b.id)))}
         </ul>
         {question && <Confirm question={question} onClose={() => setQuestion(null)} />}
       </div>

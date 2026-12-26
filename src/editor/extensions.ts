@@ -11,6 +11,7 @@ import { ImageView } from './ImageView'
 import Highlight from '@tiptap/extension-highlight'
 import { Comment, Footnote } from './notes'
 import { Find } from './find'
+import { t } from '../lib/i18n'
 
 const BLOCKS = ['paragraph', 'heading']
 
@@ -81,5 +82,5 @@ export const extensions = [
   TextAlign.configure({ types: BLOCKS }),
   ParagraphFormat,
   Highlight.extend({ inclusive: false }).configure({ multicolor: true }), Comment, Footnote, Find,
-  Placeholder.configure({ placeholder: 'Begin here…' }),
+  Placeholder.configure({ placeholder: () => t('Begin here…') }),
 ]

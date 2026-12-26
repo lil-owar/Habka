@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Editor } from '@tiptap/react'
 import { ContextInfo, bridge } from '../lib/api'
+import { t } from '../lib/i18n'
 
 export function ContextMenu({ editor, color, onNote, onFootnote, onReference }: { onReference: (ref: { text?: string; assetId?: string }) => void; color: string; editor: Editor | null; onNote: () => void; onFootnote: () => void }) {
   const [menu, setMenu] = useState<(ContextInfo & { inPage: boolean; assetId?: string }) | null>(null)
@@ -58,26 +59,26 @@ export function ContextMenu({ editor, color, onNote, onFootnote, onReference }: 
       {menu.misspelled && <>
         {menu.suggestions.map((word) => <button type="button" className="suggestion" key={word} dir="auto" onMouseDown={(e) => e.preventDefault()}
           onClick={() => { setMenu(null); bridge.edit('replace', word) }}>{word}</button>)}
-        {!menu.suggestions.length && <p>No suggestions</p>}
-        {item('Add to dictionary', () => bridge.edit('learn', menu.misspelled))}
+        {!menu.suggestions.length && <p>{t('No suggestions')}</p>}
+        {item(t('Add to dictionary'), () => bridge.edit('learn', menu.misspelled))}
         <hr />
       </>}
-      {item('Cut', () => bridge.edit('cut'), !menu.canCut, `${mod}X`)}
-      {item('Copy', () => bridge.edit('copy'), !menu.canCopy, `${mod}C`)}
-      {item('Paste', () => bridge.edit('paste'), !menu.canPaste, `${mod}V`)}
-      {item('Select all', () => bridge.edit('selectAll'), false, `${mod}A`)}
+      {item(t('Cut'), () => bridge.edit('cut'), !menu.canCut, `${mod}X`)}
+      {item(t('Copy'), () => bridge.edit('copy'), !menu.canCopy, `${mod}C`)}
+      {item(t('Paste'), () => bridge.edit('paste'), !menu.canPaste, `${mod}V`)}
+      {item(t('Select all'), () => bridge.edit('selectAll'), false, `${mod}A`)}
       {menu.inPage && editor && <>
         <hr />
         {menu.assetId
-          ? item('Add image to references', () => onReference({ assetId: menu.assetId }))
-          : item('Add to references', () => onReference({ text: editor.state.doc.textBetween(editor.state.selection.from, editor.state.selection.to, '\n') }), editor.state.selection.empty)}
-        {item(editor.isActive('highlight') ? 'Remove highlight' : 'Highlight', () => editor.isActive('highlight') ? chain().unsetHighlight().run() : chain().setHighlight({ color }).run(), editor.state.selection.empty && !editor.isActive('highlight'))}
-        {item('Add note', onNote, editor.state.selection.empty)}
-        {item('Add footnote', onFootnote)}
+          ? item(t('Add image to references'), () => onReference({ assetId: menu.assetId }))
+          : item(t('Add to references'), () => onReference({ text: editor.state.doc.textBetween(editor.state.selection.from, editor.state.selection.to, '\n') }), editor.state.selection.empty)}
+        {item(t(editor.isActive('highlight') ? 'Remove highlight' : 'Highlight'), () => editor.isActive('highlight') ? chain().unsetHighlight().run() : chain().setHighlight({ color }).run(), editor.state.selection.empty && !editor.isActive('highlight'))}
+        {item(t('Add note'), onNote, editor.state.selection.empty)}
+        {item(t('Add footnote'), onFootnote)}
         <hr />
-        {item('Right to left', () => chain().setTextDirection('rtl').run())}
-        {item('Left to right', () => chain().setTextDirection('ltr').run())}
-        {item('Automatic direction', () => chain().setTextDirection('auto').run())}
+        {item(t('Right to left'), () => chain().setTextDirection('rtl').run())}
+        {item(t('Left to right'), () => chain().setTextDirection('ltr').run())}
+        {item(t('Automatic direction'), () => chain().setTextDirection('auto').run())}
       </>}
     </div>
   )

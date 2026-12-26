@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { PAPERS, PageSetup } from '../lib/pages'
 import { Select } from './ui'
+import { t } from '../lib/i18n'
 
 export function PageSetupDialog({ value, onChange, onClose }: { value: PageSetup; onChange: (next: PageSetup) => void; onClose: () => void }) {
   useEffect(() => {
@@ -21,16 +22,16 @@ export function PageSetupDialog({ value, onChange, onClose }: { value: PageSetup
   )
   return (
     <div className="veil" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="dialog form" role="dialog" aria-label="Page setup">
-        <h2>Page setup</h2>
-        <label>Paper<Select title="Paper size" value={value.size} options={Object.entries(PAPERS).map(([k, p]): [string, string] => [k, p.label])} onChange={(size) => set({ size })} /></label>
-        <label>Orientation<Select title="Orientation" value={value.landscape ? 'l' : 'p'} options={[['p', 'Portrait'], ['l', 'Landscape']]} onChange={(v) => set({ landscape: v === 'l' })} /></label>
-        {margin('Side margins (mm)', 'marginX')}
-        {margin('Top and bottom (mm)', 'marginY')}
-        {check('Page numbers in PDF and Word', 'numbers')}
-        {check('Show the paper while writing', 'sheet')}
-        <p>Applies to this project. Page breaks appear in the exported file.</p>
-        <button type="button" className="text-action" onClick={onClose}>Done</button>
+      <div className="dialog form" role="dialog" aria-label={t('Page setup')}>
+        <h2>{t('Page setup')}</h2>
+        <label>{t('Paper')}<Select title={t('Paper size')} value={value.size} options={Object.entries(PAPERS).map(([k, p]): [string, string] => [k, t(p.label)])} onChange={(size) => set({ size })} /></label>
+        <label>{t('Orientation')}<Select title={t('Orientation')} value={value.landscape ? 'l' : 'p'} options={[['p', t('Portrait')], ['l', t('Landscape')]]} onChange={(v) => set({ landscape: v === 'l' })} /></label>
+        {margin(t('Side margins (mm)'), 'marginX')}
+        {margin(t('Top and bottom (mm)'), 'marginY')}
+        {check(t('Page numbers in PDF and Word'), 'numbers')}
+        {check(t('Show the paper while writing'), 'sheet')}
+        <p>{t('Applies to this project. Page breaks appear in the exported file.')}</p>
+        <button type="button" className="text-action" onClick={onClose}>{t('Done')}</button>
       </div>
     </div>
   )

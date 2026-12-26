@@ -22,7 +22,7 @@ Combining a clean, book-inspired interface with practical writing and organizati
 - **Find & Replace:** Search inside a page, ignoring Arabic vowel marks and letter variants.
 - **Word Import:** Bring in .docx files with their headings, formatting, footnotes and pictures.
 - **Export Options:** Export your work to PDF, Word, and HTML.
-- **Bilingual Support:** Write in both Arabic and English.
+- **Bilingual Support:** Write in both Arabic and English, with an English or a right-to-left Arabic interface (Settings, then Language).
 
 ## Philosophy
 
@@ -56,7 +56,7 @@ With Node.js installed you can also double-click `Nibras.bat` (Windows) or `Nibr
 
 ## Home screen
 
-Nibras opens on your library: continue the last page, browse projects by cover, and open recent documents. Press **Library** at the top of the sidebar to return to it.
+Nibras opens on your library: continue the last page, browse projects by cover, and open recent documents. Projects without a picture get a cloth binding whose colour you can change, and the shelf can be sorted and filtered. Press **Library** at the top of the sidebar to return to it.
 
 ## Writing tools
 
@@ -117,7 +117,7 @@ src/editor/         Tiptap extensions (new block types go here)
 src/components/     sidebar, page, toolbar, side panel
 src/lib/saver.js    autosave
 src/content.css     text styling, shared by the editor and exports
-tests/              data layer and export tests (npm test)
+tests/              data layer, export and interface tests (npm test)
 ```
 
 ## Keeping your writing safe
@@ -125,6 +125,10 @@ tests/              data layer and export tests (npm test)
 - **Settings → Backup:** save a full backup (writing and pictures), restore one, or back up automatically every day or week to a folder you choose. The newest 5 automatic backups are kept, and they are made while Nibras is open. Restoring keeps the replaced library in a `library-before-restore-…` folder next to it.
 - **Earlier versions** (clock icon): see and restore previous versions of a page.
 - **Trash:** delete items permanently, empty it, or have old items removed after 7, 30, 90 or 365 days (off unless you turn it on).
+
+## Patch notes
+
+Settings shows what changed in every version. The list lives in `src/lib/changelog.js`; a test fails when the version in `package.json` has no entry there.
 
 ## Export notes
 

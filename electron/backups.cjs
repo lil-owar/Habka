@@ -1,6 +1,7 @@
 // Full backups from the interface, the automatic schedule, and restoring.
 const { app, dialog, ipcMain } = require('electron')
 const { inspectBackup, restoreLibrary, lastAutoBackup } = require('./store/full-backup.cjs')
+const { say } = require('./say.cjs')
 
 const HOUR = 60 * 60 * 1000
 const EVERY = { daily: 24 * HOUR, weekly: 7 * 24 * HOUR }
@@ -28,9 +29,9 @@ function setupBackups({ store, dataRoot, preferences, getWindow, allowClose }) {
     }
   }
 
-  ipcMain.handle('backup:pickFolder', () => pickFolder('Folder for backups'))
+  ipcMain.handle('backup:pickFolder', () => pickFolder(say('Folder for backups', 'مجلد النسخ الاحتياطية')))
   ipcMain.handle('backup:now', async () => {
-    const folder = await pickFolder('Save a full backup in')
+    const folder = await pickFolder(say('Save a full backup in', 'احفظ نسخة كاملة في'))
     return folder && store.createFullBackup(folder).path
   })
   ipcMain.handle('backup:status', () => {
@@ -40,7 +41,7 @@ function setupBackups({ store, dataRoot, preferences, getWindow, allowClose }) {
   ipcMain.handle('backup:run', () => { tidy(); return lastError })
   let chosen = null // only a folder the writer picked and was shown can be restored
   ipcMain.handle('backup:choose', async () => {
-    const folder = await pickFolder('Choose a backup to restore')
+    const folder = await pickFolder(say('Choose a backup to restore', 'اختر نسخة لاستعادتها'))
     if (!folder) return null
     const info = inspectBackup(folder)
     chosen = folder
@@ -54,7 +55,7 @@ function setupBackups({ store, dataRoot, preferences, getWindow, allowClose }) {
     try {
       restoreLibrary(dataRoot, chosen)
     } catch (error) {
-      dialog.showErrorBox('The backup could not be restored', `${error.message}\n\nYour library was not changed.`)
+      dialog.showErrorBox(say('The backup could not be restored', 'تعذّرت استعادة النسخة'), `${error.message}\n\n${say('Your library was not changed.', 'لم تتغيّر مكتبتك.')}`)
     }
     // Start again, so nothing on screen belongs to the library that was replaced.
     allowClose()

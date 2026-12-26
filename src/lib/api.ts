@@ -8,7 +8,7 @@ export interface DocMeta {
 export interface Doc extends DocMeta { content: object }
 export interface Asset { id: string; name: string; caption: string; width: number; height: number }
 
-export interface ShelfProject extends Project { coverId: string | null; pages: number; words: number; updatedAt: string }
+export interface ShelfProject extends Project { coverId: string | null; coverStyle: string | null; pages: number; words: number; updatedAt: string }
 export interface RecentDoc extends DocMeta { projectTitle: string }
 export interface HomeData { projects: ShelfProject[]; resume: (RecentDoc & { excerpt: string }) | null; recent: RecentDoc[] }
 
@@ -44,6 +44,7 @@ interface Bridge {
     listProjects(): Promise<Project[]>
     home(lastDocumentId: string | null): Promise<HomeData>
     setProjectCover(id: string, assetId: string | null): Promise<void>
+    setProjectCoverStyle(id: string, style: string): Promise<void>
     trash(): Promise<TrashData>
     search(query: string): Promise<SearchResult[]>
     listBoards(projectId: string): Promise<Board[]>
@@ -76,7 +77,7 @@ interface Bridge {
     getDocument(id: string): Promise<Doc>
     createDocument(input: { projectId: string; area?: Area; parentId?: string | null; kind?: 'document' | 'section'; title?: string; content?: object }): Promise<DocMeta>
     saveDocument(id: string, patch: object): Promise<DocMeta>
-    duplicateDocument(id: string): Promise<DocMeta>
+    duplicateDocument(id: string, title?: string): Promise<DocMeta>
     moveDocument(id: string, direction: -1 | 1): Promise<void>
     setParent(id: string, parentId: string | null): Promise<void>
     deleteDocument(id: string): Promise<string[]>
@@ -105,11 +106,12 @@ export interface Ui {
   paragraphStyle: 'spaced' | 'indented'; typewriter: boolean; sidebar: boolean; sidebarWidth: number; panel: 'details' | 'notes' | 'references' | null
   projectId: string | null; documentId: string | null
   spellcheck: boolean; trashDays: number; backupFolder: string; backupEvery: 'off' | 'daily' | 'weekly'
+  language?: 'en' | 'ar'; shelfSort: 'edited' | 'title' // language is unset until the first run picks one
   highlight: string; pages: Record<string, import('./pages').PageSetup>
 }
 export const DEFAULT_UI: Ui = {
   theme: 'light', font: 'Literata', fontSize: 19, lineHeight: 1.7, measure: 66, paragraphStyle: 'spaced',
-  typewriter: false, spellcheck: true, trashDays: 0, backupFolder: '', backupEvery: 'off', highlight: 'rgba(235, 190, 50, 0.38)', pages: {}, sidebar: true, sidebarWidth: 262, panel: null, projectId: null, documentId: null,
+  typewriter: false, spellcheck: true, shelfSort: 'edited', trashDays: 0, backupFolder: '', backupEvery: 'off', highlight: 'rgba(235, 190, 50, 0.38)', pages: {}, sidebar: true, sidebarWidth: 262, panel: null, projectId: null, documentId: null,
 }
 export const FONTS = ['Literata', 'EB Garamond', 'Lora', 'Amiri', 'Inter']
 export const assetUrl = (id: string) => `mihbar-asset://a/${id}`

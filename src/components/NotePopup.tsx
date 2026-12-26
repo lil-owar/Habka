@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react'
 import { Editor, useEditorState } from '@tiptap/react'
 import { collectNotes, setFoot, setNote } from '../editor/notes'
 import { NoteText } from './Notes'
+import { t } from '../lib/i18n'
 
 // A small card placed beside what was clicked; it closes on Esc, scroll or an outside click.
 function Popup({ anchor, label, onClose, children }: { anchor: DOMRect; label: string; onClose: () => void; children: React.ReactNode }) {
@@ -38,11 +39,11 @@ export function NotePopup({ editor, id, anchor, onClose }: { editor: Editor; id:
   const note = useEditorState({ editor, selector: ({ editor: e }) => collectNotes(e).notes.find((n) => n.id === id) ?? null })
   if (!note) return null
   return (
-    <Popup anchor={anchor} label="Note" onClose={onClose}>
-      <NoteText value={note.note} label="Write a note" autoFocus={!note.note}
+    <Popup anchor={anchor} label={t('Note')} onClose={onClose}>
+      <NoteText value={note.note} label={t('Write a note')} autoFocus={!note.note}
         onChange={(v) => setNote(editor, id, v)}
         onDone={() => { onClose(); back(editor, note.to) }} />
-      <button type="button" className="drop" onClick={() => { setNote(editor, id, null); onClose() }}>Delete note</button>
+      <button type="button" className="drop" onClick={() => { setNote(editor, id, null); onClose() }}>{t('Delete note')}</button>
     </Popup>
   )
 }
@@ -52,12 +53,12 @@ export function FootPopup({ editor, pos, anchor, onClose }: { editor: Editor; po
   const index = feet.findIndex((f) => f.pos === pos)
   if (index < 0) return null
   return (
-    <Popup anchor={anchor} label="Footnote" onClose={onClose}>
-      <small>Footnote {index + 1}</small>
-      <NoteText value={feet[index].text} label="Footnote text" autoFocus={!feet[index].text}
+    <Popup anchor={anchor} label={t('Footnote')} onClose={onClose}>
+      <small>{t('Footnote {n}', { n: index + 1 })}</small>
+      <NoteText value={feet[index].text} label={t('Footnote text')} autoFocus={!feet[index].text}
         onChange={(v) => setFoot(editor, pos, v)}
         onDone={() => { onClose(); back(editor, pos + 1) }} />
-      <button type="button" className="drop" onClick={() => { setFoot(editor, pos, null); onClose() }}>Delete footnote</button>
+      <button type="button" className="drop" onClick={() => { setFoot(editor, pos, null); onClose() }}>{t('Delete footnote')}</button>
     </Popup>
   )
 }

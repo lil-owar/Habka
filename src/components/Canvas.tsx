@@ -11,20 +11,22 @@ import { ranges } from '../lib/find.js'
 import { importImage, pickImages } from '../lib/images'
 import { Popover, RenameInput } from './ui'
 import { Icon } from './icons'
+import { count, errorText, language, t } from '../lib/i18n'
 
-const Pages = createContext<{ docs: DocMeta[]; open: (id: string) => void; fail: (e: unknown) => void }>({ docs: [], open: () => {}, fail: () => {} })
+const Pages = createContext<{ docs: DocMeta[]; open: (id: string) => void; fail: (e: unknown) => void; lang?: string }>({ docs: [], open: () => {}, fail: () => {} })
 const TINTS = ['', 'red', 'amber', 'green', 'blue', 'violet']
 
 function Card({ id, selected, data, className = '', children, onDoubleClick, tools }: any) {
+  useContext(Pages)
   const flow = useReactFlow()
   return (
     <div className={`card ${data.tint ? `tint-${data.tint}` : ''} ${className}`} onDoubleClick={onDoubleClick}>
       <NodeResizer isVisible={selected} minWidth={120} minHeight={60} />
       <NodeToolbar isVisible={selected} className="card-tools">
-        {TINTS.map((t) => <button type="button" key={t} className={`dot tint-${t}`} title={t || 'No colour'} aria-label={t || 'No colour'}
-          onClick={() => flow.updateNodeData(id, { tint: t })} />)}
+        {TINTS.map((tint) => <button type="button" key={tint} className={`dot tint-${tint}`} title={t(tint || 'No colour')} aria-label={t(tint || 'No colour')}
+          onClick={() => flow.updateNodeData(id, { tint })} />)}
         {tools}
-        <button type="button" className="remove" onClick={() => flow.deleteElements({ nodes: [{ id }] })}>Delete</button>
+        <button type="button" className="remove" onClick={() => flow.deleteElements({ nodes: [{ id }] })}>{t('Delete')}</button>
       </NodeToolbar>
       {children}
       {([['t', Position.Top], ['r', Position.Right], ['b', Position.Bottom], ['l', Position.Left]] as const).map(([h, p]) => <Handle key={h} id={h} type="source" position={p} />)}
@@ -33,6 +35,7 @@ function Card({ id, selected, data, className = '', children, onDoubleClick, too
 }
 
 function TextCard(props: any) {
+  useContext(Pages)
   const flow = useReactFlow()
   const [editing, setEditing] = useState(!props.data.text)
   const ref = useRef<HTMLTextAreaElement>(null)
@@ -40,10 +43,10 @@ function TextCard(props: any) {
   return (
     <Card {...props} onDoubleClick={() => setEditing(true)}>
       {editing
-        ? <textarea ref={ref} className="nodrag nowheel" dir="auto" value={props.data.text} placeholder="Write…"
+        ? <textarea ref={ref} className="nodrag nowheel" dir="auto" value={props.data.text} placeholder={t('Write…')}
             onChange={(e) => flow.updateNodeData(props.id, { text: e.target.value })} onBlur={() => setEditing(false)}
             onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setEditing(false) } }} />
-        : <div className="card-text" dir="auto">{props.data.text || <em>Double-click to write</em>}</div>}
+        : <div className="card-text" dir="auto">{props.data.text || <em>{t('Double-click to write')}</em>}</div>}
     </Card>
   )
 }
@@ -57,9 +60,9 @@ function PageCard(props: any) {
   const doc = docs.find((d) => d.id === props.data.documentId)
   return (
     <Card {...props} className="page-card" onDoubleClick={() => doc && open(doc.id)}>
-      <small>{doc ? doc.docType : 'Page removed'}</small>
+      <small>{doc ? t(doc.docType) : t('Page removed')}</small>
       <strong dir="auto">{doc?.title ?? '—'}</strong>
-      {doc && <small>{doc.wordCount.toLocaleString()} words · double-click to open</small>}
+      {doc && <small>{count(doc.wordCount, 'word')} · {t('double-click to open')}</small>}
     </Card>
   )
 }
@@ -74,7 +77,7 @@ function PdfCard(props: any) {
     <Card {...props} className="file-card" onDoubleClick={open}>
       <small>PDF{props.data.size ? ` · ${size(props.data.size)}` : ''}</small>
       <strong dir="auto" title={props.data.name}>{props.data.name}</strong>
-      <button type="button" className="open nodrag" onClick={open}>Open file</button>
+      <button type="button" className="open nodrag" onClick={open}>{t('Open file')}</button>
     </Card>
   )
 }
@@ -85,12 +88,12 @@ function LinkCard(props: any) {
   const [naming, setNaming] = useState(false)
   const open = () => { bridge.openLink(props.data.url).catch(fail) }
   return (
-    <Card {...props} className="file-card" onDoubleClick={open} tools={<button type="button" className="remove" onClick={() => setNaming(true)}>Rename</button>}>
-      <small>Link · {host(props.data.url)}</small>
+    <Card {...props} className="file-card" onDoubleClick={open} tools={<button type="button" className="remove" onClick={() => setNaming(true)}>{t('Rename')}</button>}>
+      <small>{t('Link · {host}', { host: host(props.data.url) })}</small>
       {naming
         ? <RenameInput value={props.data.title || host(props.data.url)} onDone={(title) => { setNaming(false); if (title) flow.updateNodeData(props.id, { title }) }} />
         : <strong dir="auto" title={props.data.url}>{props.data.title || host(props.data.url)}</strong>}
-      <button type="button" className="open nodrag" onClick={open}>Open in browser</button>
+      <button type="button" className="open nodrag" onClick={open}>{t('Open in browser')}</button>
     </Card>
   )
 }
@@ -189,7 +192,7 @@ function Desk({ board, docs, theme, onChange, onOpenPage, onError }: Props) {
 
   // The whole board as one picture, whatever part of it is on screen.
   async function exportPicture() {
-    if (!nodes.length) return onError('There is nothing on this canvas yet.')
+    if (!nodes.length) return onError(t('There is nothing on this canvas yet.'))
     setExporting(true)
     try {
       const box = getNodesBounds(nodes)
@@ -207,8 +210,8 @@ function Desk({ board, docs, theme, onChange, onOpenPage, onError }: Props) {
       })
       const bytes = Uint8Array.from(atob(data.split(',')[1]), (c) => c.charCodeAt(0)).buffer
       const path = await bridge.savePicture({ name: board.title, bytes })
-      if (path) onError(`Saved the canvas to ${path}`)
-    } catch (e) { onError(`Could not save the picture: ${(e as Error)?.message ?? 'a picture on the canvas could not be read'}`) }
+      if (path) onError(t('Saved the canvas to {path}', { path }))
+    } catch (e) { onError(t('Could not save the picture: {why}', { why: (e as Error)?.message ? errorText(e) : t('a picture on the canvas could not be read') })) }
     finally { setExporting(false) }
   }
 
@@ -233,31 +236,31 @@ function Desk({ board, docs, theme, onChange, onOpenPage, onError }: Props) {
   const addImage = (a: Asset) => add('image', { assetId: a.id }, undefined, 260, Math.round(260 * (a.height || 1) / (a.width || 1)))
 
   return (
-    <Pages.Provider value={{ docs, open: onOpenPage, fail: (e) => onError((e as Error).message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')) }}>
+    <Pages.Provider value={{ docs, open: onOpenPage, lang: language(), fail: (e) => onError(errorText(e)) }}>
       <div className={`board ${exporting ? 'exporting' : ''}`}>
         <div className="board-bar">
           <h2 dir="auto">{board.title}</h2>
           <span className="spacer" />
-          <button type="button" className="text-action" onClick={() => add('text', { text: '' })}>+ Card</button>
+          <button type="button" className="text-action" onClick={() => add('text', { text: '' })}>{t('+ Card')}</button>
           <span onMouseDown={() => { store.listReferences(board.projectId).then(setImages) }}>
-            <Popover label="+ Image" title="Add an image" align="right">
+            <Popover label={t('+ Image')} title={t('Add an image')} align="right">
               {(close) => <>
                 <button type="button" onClick={async () => {
                   close()
                   for (const file of await pickImages()) {
                     try { addImage(await importImage(board.projectId, file, true)) }
-                    catch (e) { onError(`Could not add ${file.name}: ${(e as Error).message}`) }
+                    catch (e) { onError(t('Could not add {name}: {why}', { name: file.name, why: errorText(e) })) }
                   }
-                }}>From a file…</button>
+                }}>{t('From a file…')}</button>
                 {!!images.length && <><hr /><div className="pick">{images.map((a) =>
                   <button type="button" key={a.id} title={a.caption || a.name} onClick={() => { close(); addImage(a) }}><img src={assetUrl(a.id)} alt={a.name} /></button>)}</div></>}
               </>}
             </Popover>
           </span>
-          <Popover label="+ Page" title="Add one of your pages" align="right">
+          <Popover label={t('+ Page')} title={t('Add one of your pages')} align="right">
             {(close) => <>
               {docs.filter((d) => d.kind === 'document').map((d) => <button type="button" dir="auto" key={d.id} onClick={() => { close(); add('page', { documentId: d.id }, undefined, 220, 100) }}>{d.title}</button>)}
-              {!docs.some((d) => d.kind === 'document') && <p>No pages yet.</p>}
+              {!docs.some((d) => d.kind === 'document') && <p>{t('No pages yet.')}</p>}
             </>}
           </Popover>
           <button type="button" className="text-action" onClick={async () => {
@@ -265,41 +268,45 @@ function Desk({ board, docs, theme, onChange, onOpenPage, onError }: Props) {
               try {
                 const pdf = await store.importPdf({ projectId: board.projectId, bytes: await file.arrayBuffer(), name: file.name })
                 add('pdf', { assetId: pdf.id, name: pdf.name, size: pdf.size }, undefined, 240, 120)
-              } catch (e) { onError(`Could not add ${file.name}: ${(e as Error).message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')}`) }
+              } catch (e) { onError(t('Could not add {name}: {why}', { name: file.name, why: errorText(e) })) }
             }
-          }}>+ PDF</button>
-          <Popover label="+ Link" title="Add a web link" align="right">
+          }}>{t('+ PDF')}</button>
+          <Popover label={t('+ Link')} title={t('Add a web link')} align="right">
             {(close) => <form className="link-form" onSubmit={(e) => {
               e.preventDefault()
               const url = webAddress(String(new FormData(e.currentTarget).get('url')))
-              if (!url) return onError('Write a web address, such as example.com')
+              if (!url) return onError(t('Write a web address, such as example.com'))
               close()
               add('link', { url, title: '' }, undefined, 240, 120)
             }}>
-              <input name="url" autoFocus dir="ltr" placeholder="https://…" aria-label="Web address" />
-              <button type="submit" className="text-action">Add</button>
+              <input name="url" autoFocus dir="ltr" placeholder="https://…" aria-label={t('Web address')} />
+              <button type="submit" className="text-action">{t('Add')}</button>
             </form>}
           </Popover>
-          <button type="button" className="tool" title="Search this canvas (Ctrl/⌘ F)" aria-label="Search canvas" onClick={() => setFinding((f) => f ? null : { query: '', index: 0 })}><Icon name="search" /></button>
-          <button type="button" className="text-action" disabled={exporting} onClick={exportPicture}>{exporting ? 'Saving…' : 'Export image'}</button>
+          <button type="button" className="tool" title={t('Search this canvas (Ctrl/⌘ F)')} aria-label={t('Search canvas')} onClick={() => setFinding((f) => f ? null : { query: '', index: 0 })}><Icon name="search" /></button>
+          <button type="button" className="text-action" disabled={exporting} onClick={exportPicture}>{t(exporting ? 'Saving…' : 'Export image')}</button>
         </div>
         {finding && <div className="findbar" role="search"><div>
-          <input ref={findInput} autoFocus dir="auto" aria-label="Search canvas" placeholder="Search this canvas" value={finding.query}
+          <input ref={findInput} autoFocus dir="auto" aria-label={t('Search canvas')} placeholder={t('Search this canvas')} value={finding.query}
             onChange={(e) => setFinding({ query: e.target.value, index: 0 })}
             onKeyDown={(e) => {
               if (e.key === 'Escape') { e.stopPropagation(); setFinding(null) }
               if (e.key === 'Enter') setFinding({ ...finding, index: at + (e.shiftKey ? -1 : 1) })
             }} />
-          <output aria-live="polite">{finding.query ? hits.length ? `${at + 1} of ${hits.length}` : 'No matches' : ''}</output>
-          <button type="button" className="tool" aria-label="Previous match" disabled={!hits.length} onClick={() => setFinding({ ...finding, index: at - 1 })}>↑</button>
-          <button type="button" className="tool" aria-label="Next match" disabled={!hits.length} onClick={() => setFinding({ ...finding, index: at + 1 })}>↓</button>
-          <button type="button" className="tool" aria-label="Close search" onClick={() => setFinding(null)}>×</button>
+          <output aria-live="polite">{finding.query ? hits.length ? t('{n} of {total}', { n: at + 1, total: hits.length }) : t('No matches') : ''}</output>
+          <button type="button" className="tool" aria-label={t('Previous match')} disabled={!hits.length} onClick={() => setFinding({ ...finding, index: at - 1 })}>↑</button>
+          <button type="button" className="tool" aria-label={t('Next match')} disabled={!hits.length} onClick={() => setFinding({ ...finding, index: at + 1 })}>↓</button>
+          <button type="button" className="tool" aria-label={t('Close search')} onClick={() => setFinding(null)}>×</button>
         </div></div>}
         <div className="board-surface" ref={wrap}
           onDoubleClick={(e) => {
             if ((e.target as Element).classList.contains('react-flow__pane')) add('text', { text: '' }, flow.screenToFlowPosition({ x: e.clientX - 20, y: e.clientY - 20 }))
           }}>
           <ReactFlow
+            ariaLabelConfig={{
+              'controls.ariaLabel': t('Zoom controls'), 'controls.zoomIn.ariaLabel': t('Zoom in'), 'controls.zoomOut.ariaLabel': t('Zoom out'), 'controls.fitView.ariaLabel': t('Show everything'),
+              'node.a11yDescription.default': t('Press Enter to select a card, arrows to move it, Delete to remove it.'), 'edge.a11yDescription.default': t('Press Enter to select an arrow, Delete to remove it.'),
+            }}
             nodes={exporting ? nodes.map((n: any) => ({ ...n, selected: false })) : hits.length ? nodes.map((n: any) => hits.some((h) => h.id === n.id) ? { ...n, className: hitClass(current?.id === n.id) } : n) : nodes}
             edges={exporting ? edges.map((e: any) => ({ ...e, selected: false })) : hits.length ? edges.map((e: any) => hits.some((h) => h.id === e.id) ? { ...e, className: hitClass(current?.id === e.id) } : e) : edges} nodeTypes={nodeTypes} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange}
             onConnect={(c) => setEdges((all) => addEdge({ ...c, id: crypto.randomUUID() }, all))}
@@ -312,9 +319,9 @@ function Desk({ board, docs, theme, onChange, onOpenPage, onError }: Props) {
             <Background gap={24} size={1} />
             <Controls showInteractive={false} />
           </ReactFlow>
-          {!nodes.length && <p className="board-hint">Double-click anywhere to write a card. Drag from a card's edge to draw an arrow.</p>}
+          {!nodes.length && <p className="board-hint">{t('Double-click anywhere to write a card. Drag from a card\'s edge to draw an arrow.')}</p>}
         </div>
-        {labelling && <input className="edge-label" autoFocus dir="auto" style={{ left: labelling.x - 80, top: labelling.y - 16 }} value={labelling.text} placeholder="Label the arrow"
+        {labelling && <input className="edge-label" autoFocus dir="auto" style={{ left: labelling.x - 80, top: labelling.y - 16 }} value={labelling.text} placeholder={t('Label the arrow')}
           onChange={(e) => { const text = e.target.value; setLabelling({ ...labelling, text }); setEdges((all) => all.map((x) => x.id === labelling.id ? { ...x, label: text } : x)) }}
           onBlur={() => setLabelling(null)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.stopPropagation(); setLabelling(null) } }} />}
       </div>
