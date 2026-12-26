@@ -4,8 +4,8 @@
 // version in package.json has no entry here.
 export const CHANGELOG = [
   {
-    version: null,
-    date: null,
+    version: '0.3.0',
+    date: '2026-12-26',
     en: [
       'Arabic interface with a right-to-left layout.',
       'Settings are split into sections, with a list of every update.',

@@ -38,7 +38,7 @@ Instead of treating writing as just another document-editing task, Nibras aims t
 
 ## Install (Windows)
 
-Download `Nibras-Setup` from the [releases page](https://github.com/omarnasser279-web/Nibras/releases/latest) and run it. If Windows warns you, choose **More info**, then **Run anyway**. The app keeps itself up to date after that.
+Download `Nibras-Setup` from the [releases page](https://github.com/lil-owar/Nibras/releases/latest) and run it. If Windows warns you, choose **More info**, then **Run anyway**. The app keeps itself up to date after that.
 
 ## Run from source
 
