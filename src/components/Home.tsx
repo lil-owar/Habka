@@ -32,7 +32,7 @@ export function Home({ data, actions, theme, onTheme, onTrash, onFullScreen, onS
           <div>
             {renaming === p.id
               ? <RenameInput value={p.title} onDone={(t) => { setRenaming(null); if (t) actions.rename(p.id, t) }} />
-              : <div className="book-title" dir="auto" title={p.title}>{p.title}</div>}
+              : <button type="button" className="book-title" dir="auto" title={`Open ${p.title}`} aria-label={`Open project ${p.title}`} onClick={() => actions.openProject(p.id)}>{p.title}</button>}
             <div className="book-meta">{count(p.pages, 'page')} · {count(p.words, 'word')}</div>
             <div className="book-meta">Edited {when(p.updatedAt)}</div>
           </div>
