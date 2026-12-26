@@ -35,19 +35,18 @@ export function Toolbar({ editor, onImage, onNote, onFootnote, pen, color, onPen
 
   return (
     <div className="toolbar" role="toolbar" aria-label="Formatting">
-      <div className="toolbar-group" role="group" aria-label="Text style">
       <Select title="Paragraph style" value={s.style} options={[['0', 'Text'], ['1', 'Title'], ['2', 'Heading'], ['3', 'Subheading']]}
         onChange={(v) => { const level = Number(v) as 0 | 1 | 2 | 3; level ? chain().setHeading({ level }).run() : chain().setParagraph().run() }} />
       <Select title="Font for the selected words" value={s.font} options={[['', 'Page font'], ...FONTS.map((f): [string, string] => [f, f])]}
         onChange={(v) => v ? chain().setFontFamily(v).run() : chain().unsetFontFamily().run()} />
       <Select title="Size of the selected words" value={s.size} options={[['', 'Size'], ...[14, 16, 18, 20, 24, 28, 36].map((n): [string, string] => [`${n}px`, String(n)])]}
         onChange={(v) => v ? chain().setFontSize(v).run() : chain().unsetFontSize().run()} />
-      </div><span className="toolbar-divider" aria-hidden="true" /><div className="toolbar-group" role="group" aria-label="Text formatting">
+      <i />
       {button('Bold (Ctrl/⌘ B)', <b>B</b>, s.bold, () => chain().toggleBold().run())}
       {button('Italic (Ctrl/⌘ I)', <em>I</em>, s.italic, () => chain().toggleItalic().run())}
       {button('Underline (Ctrl/⌘ U)', <u>U</u>, s.underline, () => chain().toggleUnderline().run())}
       {button('Strikethrough', <s>S</s>, s.strike, () => chain().toggleStrike().run())}
-      </div><span className="toolbar-divider" aria-hidden="true" /><div className="toolbar-group" role="group" aria-label="Paragraph layout">
+      <i />
       {(['left', 'center', 'right', 'justify'] as const).map((a) => (
         <span key={a}>{button(`Align ${a}`, <Icon name={a} />, s.align === a, () => s.align === a ? chain().unsetTextAlign().run() : chain().setTextAlign(a).run())}</span>
       ))}
@@ -67,7 +66,7 @@ export function Toolbar({ editor, onImage, onNote, onFootnote, pen, color, onPen
           </label>
         </div>}
       </Popover>
-      </div><span className="toolbar-divider" aria-hidden="true" /><div className="toolbar-group" role="group" aria-label="Lists and insertions">
+      <i />
       {button('Bulleted list', <Icon name="bullets" />, s.bullets, () => chain().toggleBulletList().run())}
       {button('Numbered list', <Icon name="numbers" />, s.numbers, () => chain().toggleOrderedList().run())}
       {button('Quotation', <Icon name="quote" />, s.quote, () => chain().toggleBlockquote().run())}
@@ -91,10 +90,9 @@ export function Toolbar({ editor, onImage, onNote, onFootnote, pen, color, onPen
       {button('Add note (Ctrl/⌘ Alt M)', <Icon name="note" />, false, onNote)}
       {button('Add footnote (Ctrl/⌘ Alt F)', <Icon name="footnote" />, false, onFootnote)}
       {button('Insert image', <Icon name="image" />, false, onImage)}
-      </div><span className="toolbar-divider" aria-hidden="true" /><div className="toolbar-group" role="group" aria-label="Undo and redo">
+      <i />
       {button('Undo', <Icon name="undo" />, false, () => chain().undo().run(), !s.undo)}
       {button('Redo', <Icon name="redo" />, false, () => chain().redo().run(), !s.redo)}
-      </div>
     </div>
   )
 }
