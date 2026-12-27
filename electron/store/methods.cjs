@@ -1,6 +1,6 @@
 // The store methods the interface is allowed to call.
 const METHODS = [
-  'recoverLibrary', 'listProjects', 'home', 'setProjectCover', 'setProjectCoverStyle', 'trash', 'restoreFromTrash', 'placeDocument', 'search', 'listBoards', 'createBoard', 'getBoard', 'saveBoard', 'deleteBoard', 'restoreBoard', 'addSnippet', 'listSnippets', 'removeSnippet', 'createProject', 'renameProject', 'deleteProject', 'restoreProject', 'listDeletedProjects',
+  'acceptMobile', 'recoverLibrary', 'listProjects', 'home', 'setProjectCover', 'setProjectCoverStyle', 'trash', 'restoreFromTrash', 'placeDocument', 'search', 'listBoards', 'createBoard', 'getBoard', 'saveBoard', 'deleteBoard', 'restoreBoard', 'addSnippet', 'listSnippets', 'removeSnippet', 'createProject', 'renameProject', 'deleteProject', 'restoreProject', 'listDeletedProjects',
   'listDocuments', 'listDeletedDocuments', 'getDocument', 'createDocument', 'saveDocument', 'duplicateDocument',
   'moveDocument', 'setParent', 'deleteDocument', 'restoreDocuments', 'importAsset', 'importPdf', 'listReferences', 'updateReference',
   'listCharacters', 'createCharacter', 'saveCharacter', 'moveCharacter', 'deleteCharacter', 'restoreCharacter', 'createRelationship', 'saveRelationship', 'deleteRelationship',

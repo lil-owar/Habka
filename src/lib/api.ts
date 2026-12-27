@@ -140,7 +140,7 @@ export const DEFAULT_UI: Ui = {
   theme: 'light', font: 'Literata', fontSize: 19, lineHeight: 1.7, measure: 66, paragraphStyle: 'spaced',
   typewriter: false, spellcheck: true, shelfSort: 'edited', trashDays: 0, backupFolder: '', backupEvery: 'off', highlight: 'rgba(235, 190, 50, 0.38)', pages: {}, sidebar: true, sidebarWidth: 262, panel: null, projectId: null, documentId: null,
 }
-export const FONTS = ['Literata', 'EB Garamond', 'Lora', 'Amiri', 'Inter']
+export { FONTS } from './fonts'
 export const assetUrl = (id: string) => `mihbar-asset://a/${id}`
 
 export const bridge = (window as unknown as { mihbar: Bridge }).mihbar

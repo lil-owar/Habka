@@ -45,8 +45,9 @@ export function Sync({home,beforeBackup}){
     catch(e){say(e.message);show('');prompt(null)}
     finally{wait(false)}
   }
-  async function activate(rpc) {
-    const token=input.trim()
+  async function activate(rpc,useInvite=false) {
+    const token=(!useInvite&&input.trim())||await window.mihbar.invitation()
+    if(!token)throw Error('النسخة دي مش مرفق معاها دعوة جديدة. افتح النسخة الخاصة بك أو استرجع مكتبتك.')
     if(token.startsWith('H1.')){
       const [,id,secret,key]=token.split('.')
       const restored={id,token:secret,key}
@@ -95,8 +96,10 @@ export function Sync({home,beforeBackup}){
   return <section dir="rtl" className="pairing">
     <h3>مزامنة الأجهزة · تجريبي</h3>
     <p>تُرسل نسخة مشفّرة من جميع المشاريع النشطة وصفحاتها وشخصياتها وصورها المضمّنة. الحد ١٢ ميجابايت بعد التشفير. استخدم بيانات تجريبية فقط.</p>
-    {device!==undefined&&(!device||device.pending?<><input aria-label="كود التفعيل" dir="ltr" type="password" value={input} onChange={e=>type(e.target.value)} placeholder="كود التفعيل أو مفتاح الاسترداد"/>
-      <button disabled={busy||!input.trim()} onClick={()=>run(activate)}>تفعيل المكتبة</button></>:<>
+    {device!==undefined&&(!device||device.pending?<><button disabled={busy} onClick={()=>{type('');run(rpc=>activate(rpc,true))}}>تفعيل المزامنة</button>
+      <details><summary>استرداد مكتبة سابقة</summary>
+      <input aria-label="مفتاح الاسترداد" dir="ltr" type="password" value={input} onChange={e=>type(e.target.value)} placeholder="مفتاح الاسترداد"/>
+      <button disabled={busy||!input.trim().startsWith('H1.')} onClick={()=>run(activate)}>استرداد</button></details></>:<>
       <button disabled={busy} onClick={()=>run(async rpc=>{
         await beforeBackup()
         const count=await syncDesktop(rpc,device,store,()=>live.current)

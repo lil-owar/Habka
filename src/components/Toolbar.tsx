@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Editor, useEditorState } from '@tiptap/react'
-import { FONTS } from '../lib/api'
+import { FONTS } from '../lib/fonts'
 import { Icon } from './icons'
 import { Popover, Select } from './ui'
 import { ERASER, HIGHLIGHTS } from '../lib/highlight'

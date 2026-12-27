@@ -38,6 +38,16 @@ app.whenReady().then(() => {
     return asset ? net.fetch(pathToFileURL(asset.path).toString()) : new Response('', { status: 404 })
   })
 
+  require('electron').ipcMain.handle('sync:invitation', (event) => {
+    if(event.sender!==getWindow()?.webContents||!require('../package.json').habkaPreview)return null
+    const file=path.join(path.dirname(process.execPath),'Habka.invite')
+    try {
+      const fs=require('node:fs')
+      if(fs.statSync(file).size>100)return null
+      const code=fs.readFileSync(file,'utf8').trim()
+      return /^[A-Za-z0-9+/]{43}=$/.test(code)?code:null
+    }catch{return null}
+  })
   registerIpc({ store, dataRoot, getWindow })
 
   // The standard roles keep copy, paste and quit working on every platform.

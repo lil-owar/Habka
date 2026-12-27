@@ -17,7 +17,8 @@ const { revisionsMethods } = require('./revisions.cjs')
 const { fullBackupMethods } = require('./full-backup.cjs')
 
 const { recoveryMethods } = require('./recover.cjs')
-const GROUPS = [recoveryMethods, projectsMethods, documentsMethods, trashMethods, libraryMethods, boardsMethods, charactersMethods, sectionsMethods, referencesMethods, backupMethods,
+const { mobileMethods } = require('./mobile.cjs')
+const GROUPS = [mobileMethods, recoveryMethods, projectsMethods, documentsMethods, trashMethods, libraryMethods, boardsMethods, charactersMethods, sectionsMethods, referencesMethods, backupMethods,
   purgeMethods, revisionsMethods, fullBackupMethods]
 
 function openStore(root, { now = () => new Date() } = {}) {

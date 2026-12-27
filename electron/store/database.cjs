@@ -25,6 +25,8 @@ function openDatabase(root) {
   }
 
   function tx(fn) {
+    // A phone mutation and its receipt share one outer transaction.
+    if (db.isTransaction) return fn()
     db.exec('BEGIN IMMEDIATE')
     try {
       const result = fn()

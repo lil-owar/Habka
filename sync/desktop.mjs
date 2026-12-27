@@ -1,5 +1,6 @@
 import {digest,read,write,applyDraft,b64} from './core.mjs'
 
+import {find,fingerprint} from './changes.mjs'
 async function picture(src) {
   const res=await fetch(src)
   if(!res.ok) throw Error('تعذر تحميل صورة من المكتبة')
@@ -42,8 +43,21 @@ async function exchange(rpc,device,store,allowed) {
       if(await applyDraft(store,d,allowed)) conflicts++
     }
   }
+  const accepted=new Set(data.accepted||[])
+  for(const op of data.queue||[]){
+    if(accepted.has(op.uid))continue
+    const prior=find(await snapshot(store),op.kind,op.pid,op.id)
+    const current=await fingerprint(op.kind,prior)
+    const same=current===await fingerprint(op.kind,op.value)
+    const conflict=!!prior&&current!==op.base&&!same
+    if(!allowed())return 0
+    if(!same)await store.acceptMobile(op,conflict,prior||null)
+    if(conflict)conflicts++
+    accepted.add(op.uid)
+  }
   const projects=await snapshot(store)
   if(!allowed())return 0
-  if(JSON.stringify(projects)!==JSON.stringify(data.projects))await write(rpc,device,{projects,rev:data.rev})
+  if(data.queue?.length||JSON.stringify(projects)!==JSON.stringify(data.projects))
+    await write(rpc,device,{projects,rev:data.rev,accepted:[...accepted].slice(-1000)})
   return conflicts
 }
