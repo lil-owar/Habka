@@ -10,7 +10,39 @@ const TYPES = ['Chapter', 'Essay', 'Story', 'Poem', 'Letter', 'Journal', 'Note',
 const STATUSES = ['Idea', 'Draft', 'Revising', 'Final']
 const date = (iso: string) => new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' })
 
-export function Panel({ tab, setTab, doc, projectId, projectWords, onMeta, onInsert, onError, editor, noteFocus, refsVersion, onSource }: {
+function PageLinks({ doc, docs, openPage }: { doc: DocMeta; docs: DocMeta[]; openPage: (id: string) => void }) {
+  const [match, setMatch] = useState<'status' | 'docType'>('status')
+  const pages = docs.filter((page) => page.kind === 'document')
+  const chapters = pages.filter((page) => page.area === 'manuscript')
+  const finished = chapters.filter((page) => page.status === 'Final').length
+  const related = pages.filter((page) => page.id !== doc.id && page[match] === doc[match])
+  return (
+    <div className="page-links">
+      {chapters.length > 0 && <>
+        <div className="chapter-progress">
+          <strong>{t('Chapter progress')}</strong>
+          <span>{t('Final pages')} <bdi>{finished} / {chapters.length}</bdi></span>
+        </div>
+        <progress aria-label={t('Chapter progress')} value={finished} max={chapters.length} />
+      </>}
+      <h3>{t('Other pages')}</h3>
+      <div className="match-options">
+        <button type="button" aria-pressed={match === 'status'} onClick={() => setMatch('status')}>{t('Same status')}</button>
+        <button type="button" aria-pressed={match === 'docType'} onClick={() => setMatch('docType')}>{t('Same type')}</button>
+      </div>
+      {related.map((page) => (
+        <button className="related-page" type="button" key={page.id} onClick={() => openPage(page.id)}>
+          <bdi>{page.title || t('Untitled')}</bdi>
+          <small>{t(page.docType)} · {t(page.status)}</small>
+        </button>
+      ))}
+      {!related.length && <p className="hint">{t('No other matching pages.')}</p>}
+    </div>
+  )
+}
+
+export function Panel({ docs, openPage, tab, setTab, doc, projectId, projectWords, onMeta, onInsert, onError, editor, noteFocus, refsVersion, onSource }: {
+  docs: DocMeta[]; openPage: (id: string) => void
   refsVersion: number; onSource: (documentId: string, text: string) => void
   editor: Editor | null; noteFocus: string | null
   tab: 'details' | 'notes' | 'references'; setTab: (t: 'details' | 'notes' | 'references') => void
@@ -41,15 +73,18 @@ export function Panel({ tab, setTab, doc, projectId, projectWords, onMeta, onIns
         ))}
       </div>
       {tab === 'details' && (doc ? (
-        <dl>
-          <dt>{t('Type')}</dt><dd><Select title={t('Type')} value={doc.docType} options={TYPES.map((v): [string, string] => [v, t(v)])} onChange={(docType) => onMeta({ docType })} /></dd>
-          <dt>{t('Status')}</dt><dd><Select title={t('Status')} value={doc.status} options={STATUSES.map((v): [string, string] => [v, t(v)])} onChange={(status) => onMeta({ status })} /></dd>
-          <dt>{t('Words')}</dt><dd>{doc.wordCount.toLocaleString()}</dd>
-          <dt>{t('Character count')}</dt><dd>{doc.charCount.toLocaleString()}</dd>
-          <dt>{t('Created')}</dt><dd>{date(doc.createdAt)}</dd>
-          <dt>{t('Modified')}</dt><dd>{date(doc.updatedAt)}</dd>
-          <dt>{t('Manuscript')}</dt><dd>{count(projectWords, 'word')}</dd>
-        </dl>
+        <>
+          <dl>
+            <dt>{t('Type')}</dt><dd><Select title={t('Type')} value={doc.docType} options={TYPES.map((v): [string, string] => [v, t(v)])} onChange={(docType) => onMeta({ docType })} /></dd>
+            <dt>{t('Status')}</dt><dd><Select title={t('Status')} value={doc.status} options={STATUSES.map((v): [string, string] => [v, t(v)])} onChange={(status) => onMeta({ status })} /></dd>
+            <dt>{t('Words')}</dt><dd>{doc.wordCount.toLocaleString()}</dd>
+            <dt>{t('Character count')}</dt><dd>{doc.charCount.toLocaleString()}</dd>
+            <dt>{t('Created')}</dt><dd>{date(doc.createdAt)}</dd>
+            <dt>{t('Modified')}</dt><dd>{date(doc.updatedAt)}</dd>
+            <dt>{t('Chapters')}</dt><dd>{count(projectWords, 'word')}</dd>
+          </dl>
+          <PageLinks doc={doc} docs={docs} openPage={openPage} />
+        </>
       ) : <p className="hint">{t('Open a page to see its details.')}</p>)}
       {tab === 'notes' && (doc && editor && !editor.isDestroyed ? <Notes key={doc.id} editor={editor} focus={noteFocus} /> : <p className="hint">{t('Open a page to see its notes.')}</p>)}
       {tab === 'references' && (

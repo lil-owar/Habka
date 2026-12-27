@@ -613,7 +613,7 @@ export function App() {
   }
 
   const toggleTheme = () => setUi({ theme: ui.theme === 'light' ? 'dark' : 'light' })
-  const AREA_NAMES = { manuscript: 'Manuscript', notes: 'Project notes', research: 'Research' }
+  const AREA_NAMES = { manuscript: 'Chapters', notes: 'Project notes', research: 'Research' }
   const setup = { ...DEFAULT_PAGE, ...ui.pages[project.id] }
   const [across, down] = setup.landscape ? [paper(setup).height, paper(setup).width] : [paper(setup).width, paper(setup).height]
   const sheet = setup.sheet ? { width: `${across}mm`, minHeight: `${down}mm`, padding: `${setup.marginY}mm ${setup.marginX}mm` } : null
@@ -724,7 +724,7 @@ export function App() {
       </main>
       {peek && canPeek && <CastPeek cast={cast} onOpen={castActions.open} onClose={() => setPeek(false)} />}
       {question && <Confirm question={question} onClose={() => setQuestion(null)} />}
-      {ui.panel && !focus && !people && <Panel refsVersion={refsVersion} onSource={goToSource} editor={liveEditor} noteFocus={noteFocus} tab={ui.panel} setTab={(panel) => setUi({ panel })} doc={doc} projectId={project.id} projectWords={projectWords}
+      {ui.panel && !focus && !people && <Panel refsVersion={refsVersion} onSource={goToSource} editor={liveEditor} noteFocus={noteFocus} tab={ui.panel} setTab={(panel) => setUi({ panel })} doc={doc} projectId={project.id} projectWords={projectWords} docs={docs} openPage={actions.open}
         onMeta={(patch) => { if (!doc) return; saver.change(doc.id, patch); setDoc({ ...doc, ...patch }); saver.flush() }}
         onInsert={(asset) => editor.current && insertAsset(editor.current, asset)} onError={(text) => setToast({ text })} />}
       {settingsView}

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { Fragment, useRef, useState } from 'react'
 import { Area, Board, Character, DocMeta, Project, Section, Ui } from '../lib/api'
 import { UpdateOffer } from './UpdatePopup'
 import { Icon } from './icons'
@@ -8,7 +8,7 @@ import { count, t } from '../lib/i18n'
 import { RailFoot } from './RailFoot'
 
 const AREAS: { area: Area; label: string }[] = [
-  { area: 'manuscript', label: 'Manuscript' },
+  { area: 'manuscript', label: 'Chapters' },
   { area: 'notes', label: 'Project notes' },
   { area: 'research', label: 'Research' },
 ]
@@ -106,7 +106,9 @@ export function Sidebar({ projects, project, docs, currentId, renaming, setRenam
           <button type="button" className="name" dir="auto" title={doc.title} onDoubleClick={() => setRenaming(doc.id)}
             onClick={() => !section && actions.open(doc.id)}>
             <span className="label">{doc.title}</span>
-            {!section && <span className="meta">{count(doc.wordCount, 'word')} · <time dateTime={doc.updatedAt}>{when(doc.updatedAt)}</time></span>}
+            {!section && <span className="meta" title={when(doc.updatedAt)}>
+              {t(doc.docType)} · <span className={doc.status === 'Final' ? 'finished' : ''}>{t(doc.status)}</span> · <span className="word-total">{count(doc.wordCount, 'word')}</span>
+            </span>}
           </button>
         )}
         <Popover label={<Icon name="more" />} title={t('Options for {name}', { name: doc.title })} className="row-menu" align="right">
@@ -164,35 +166,37 @@ export function Sidebar({ projects, project, docs, currentId, renaming, setRenam
       </header>
 
       <div className="tree">
-        {shows('characters') && <section>
-          <div className="heading">
-            <h2>{t('Characters')}</h2>
-            <button type="button" className="tool" title={t('New character')} aria-label={t('New character')} onClick={actions.newCharacter}><Icon name="plus" /></button>
-          </div>
-          <div className={`row plain ${people?.view === 'list' ? 'active' : ''}`}><span className="num">{characters.length || ''}</span><button type="button" className="name" onClick={actions.openCast}><span className="label">{t('All characters')}</span></button></div>
-          <div className={`row plain ${people?.view === 'map' ? 'active' : ''}`}><span className="num">◇</span><button type="button" className="name" onClick={actions.openMap}><span className="label">{t('Relationship map')}</span></button></div>
-          {characters.filter((c) => c.id === people?.id).map((c) => <div key={c.id} className="row plain child active"><span className="num" /><button type="button" className="name" dir="auto" onClick={() => actions.openCharacter(c.id)}><span className="label">{c.name || t('Unnamed')}</span></button></div>)}
-        </section>}
         {AREAS.filter(({ area }) => area === 'manuscript' || shows(area)).map(({ area, label }) => {
           let n = 0
           const top = docs.filter((d) => d.area === area && !d.parentId)
           return (
-            <section key={area}>
-              <div className={`heading ${over === area ? 'over' : ''}`} {...drop(area, null, area)}>
-                <h2>{t(label)}</h2>
-                <Popover label={<Icon name="plus" />} title={t('Add to {name}', { name: t(label) })} align="right">
-                  {(close) => <>
-                    <button type="button" onClick={() => { close(); actions.create(area, 'document') }}>{t(area === 'manuscript' ? 'New chapter' : area === 'notes' ? 'New note' : 'New research page')}</button>
-                    <button type="button" onClick={() => { close(); actions.create(area, 'section') }}>{t('New section')}</button>
-                    <button type="button" onClick={() => { close(); actions.importWord(area) }}>{t('Import from Word…')}</button>
-                  </>}
-                </Popover>
-              </div>
-              {top.map((d) => d.kind === 'section'
-                ? <div key={d.id}>{row(d, null)}{!collapsed.has(d.id) && docs.filter((c) => c.parentId === d.id).map((c) => row(c, area === 'manuscript' ? ++n : null))}</div>
-                : row(d, area === 'manuscript' ? ++n : null))}
-              {!top.length && <button type="button" className="empty" onClick={() => actions.create(area, 'document')}>{t('Add the first page')}</button>}
-            </section>
+            <Fragment key={area}>
+              <section>
+                <div className={`heading ${over === area ? 'over' : ''}`} {...drop(area, null, area)}>
+                  <h2>{t(label)}</h2>
+                  <Popover label={<Icon name="plus" />} title={t('Add to {name}', { name: t(label) })} align="right">
+                    {(close) => <>
+                      <button type="button" onClick={() => { close(); actions.create(area, 'document') }}>{t(area === 'manuscript' ? 'New chapter' : area === 'notes' ? 'New note' : 'New research page')}</button>
+                      <button type="button" onClick={() => { close(); actions.create(area, 'section') }}>{t('New section')}</button>
+                      <button type="button" onClick={() => { close(); actions.importWord(area) }}>{t('Import from Word…')}</button>
+                    </>}
+                  </Popover>
+                </div>
+                {top.map((d) => d.kind === 'section'
+                  ? <div key={d.id}>{row(d, null)}{!collapsed.has(d.id) && docs.filter((c) => c.parentId === d.id).map((c) => row(c, area === 'manuscript' ? ++n : null))}</div>
+                  : row(d, area === 'manuscript' ? ++n : null))}
+                {!top.length && <button type="button" className="empty" onClick={() => actions.create(area, 'document')}>{t('Add the first page')}</button>}
+              </section>
+              {area === 'manuscript' && shows('characters') && <section>
+                <div className="heading">
+                  <h2>{t('Characters')}</h2>
+                  <button type="button" className="tool" title={t('New character')} aria-label={t('New character')} onClick={actions.newCharacter}><Icon name="plus" /></button>
+                </div>
+                <div className={`row plain ${people?.view === 'list' ? 'active' : ''}`}><span className="num">{characters.length || ''}</span><button type="button" className="name" onClick={actions.openCast}><span className="label">{t('All characters')}</span></button></div>
+                <div className={`row plain ${people?.view === 'map' ? 'active' : ''}`}><span className="num">◇</span><button type="button" className="name" onClick={actions.openMap}><span className="label">{t('Relationship map')}</span></button></div>
+                {characters.filter((c) => c.id === people?.id).map((c) => <div key={c.id} className="row plain child active"><span className="num" /><button type="button" className="name" dir="auto" onClick={() => actions.openCharacter(c.id)}><span className="label">{c.name || t('Unnamed')}</span></button></div>)}
+              </section>}
+            </Fragment>
           )
         })}
         {shows('canvas') && <section>

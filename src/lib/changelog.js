@@ -4,6 +4,20 @@
 // version in package.json has no entry here.
 export const CHANGELOG = [
   {
+    version: null,
+    date: null,
+    en: [
+      'Character pictures fit their frames without cropping.',
+      'Chapters come before Characters. The add menus stay visible in a narrow sidebar.',
+      'Page type and status appear in the sidebar. Details shows chapter progress and links to pages of the same type or status.',
+    ],
+    ar: [
+      'صور الشخصيات بتظهر كاملة في الملف والقائمة وخريطة العلاقات.',
+      'الفصول بقت قبل الشخصيات، وقوائم الإضافة بتظهر حتى مع تضييق الشريط الجانبي.',
+      'نوع الصفحة وحالتها بيظهروا تحت عنوانها. من التفاصيل تقدر تتابع تقدّم الفصول وتفتح صفحات من نفس النوع أو الحالة.',
+    ],
+  },
+  {
     version: '0.4.0',
     date: '2026-12-27',
     en: [

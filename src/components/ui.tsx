@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useRef, useState } from 'react'
+import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Icon } from './icons'
 
 export function Popover({ label, title, className = '', align = 'left', children }: {
@@ -6,6 +6,42 @@ export function Popover({ label, title, className = '', align = 'left', children
 }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  const menu = useRef<HTMLDivElement>(null)
+  // Sidebar menus need to escape the scrolling tree, even at its minimum width.
+  useLayoutEffect(() => {
+    const node = menu.current
+    const trigger = ref.current?.querySelector('button')
+    if (!open || !node || !trigger?.closest('.sidebar, .panel')) return
+    node.popover = 'manual'
+    node.showPopover()
+    const place = () => {
+      const box = trigger.getBoundingClientRect()
+      if (node.closest('.select')) node.style.minWidth = box.width + 'px'
+      const rtl = getComputedStyle(trigger).direction === 'rtl'
+      const left = (align === 'right') !== rtl ? box.right - node.offsetWidth : box.left
+      const below = innerHeight - box.bottom - 12
+      const above = box.top - 12
+      node.style.maxHeight = Math.min(innerHeight * 0.6, Math.max(above, below)) + 'px'
+      const up = node.offsetHeight > below && above > below
+      node.style.top = (up ? box.top - node.offsetHeight - 4 : box.bottom + 4) + 'px'
+      node.style.left = Math.max(8, Math.min(left, innerWidth - node.offsetWidth - 8)) + 'px'
+      node.style.right = 'auto'
+    }
+    place()
+    const resize = new ResizeObserver(place)
+    resize.observe(node)
+    window.addEventListener('resize', place)
+    const scroll = (e: Event) => {
+      if (e.target instanceof Element && e.target.contains(trigger)) setOpen(false)
+    }
+    document.addEventListener('scroll', scroll, true)
+    return () => {
+      resize.disconnect()
+      window.removeEventListener('resize', place)
+      document.removeEventListener('scroll', scroll, true)
+      if (node.matches(':popover-open')) node.hidePopover()
+    }
+  }, [open, align])
   useEffect(() => {
     if (!open) return
     const away = (e: Event) => { if (!ref.current?.contains(e.target as Node)) setOpen(false) }
@@ -17,7 +53,7 @@ export function Popover({ label, title, className = '', align = 'left', children
   return (
     <div className={`popover ${className}`} ref={ref}>
       <button type="button" className="tool" title={title} aria-label={title} aria-expanded={open} onClick={() => setOpen(!open)}>{label}</button>
-      {open && <div className={`menu ${align}`}>{children(() => setOpen(false))}</div>}
+      {open && <div ref={menu} className={`menu ${align}`}>{children(() => setOpen(false))}</div>}
     </div>
   )
 }

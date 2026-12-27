@@ -4,7 +4,7 @@ import { FIELDS } from './Characters'
 import { t } from '../lib/i18n'
 
 const WHERE = { title: 'Title', text: '', footnote: 'Footnote', note: 'Note' }
-const GROUPS: [SearchResult['kind'], string][] = [['manuscript', 'Manuscript'], ['character', 'Characters'], ['notes', 'Project notes'], ['research', 'Research']]
+const GROUPS: [SearchResult['kind'], string][] = [['manuscript', 'Chapters'], ['character', 'Characters'], ['notes', 'Project notes'], ['research', 'Research']]
 const PARTS: Record<string, string> = { alias: 'Alias', role: 'Role in the story', summary: 'A short description', tags: 'Tags', ...Object.fromEntries(FIELDS) }
 const where = (hit: SearchHit, kind: SearchResult['kind']) => hit.kind === 'field' ? PARTS[hit.field] : kind === 'character' ? 'Name' : WHERE[hit.kind]
 

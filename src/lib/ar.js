@@ -16,7 +16,10 @@ export const AR = {
   'This is your desk. Nothing here asks to be filled in, ticked off or formatted before you start.': 'هذا مكتبك. لا شيء هنا يطلب منك أن تملأ أو تؤشّر أو تنسّق قبل أن تبدأ.',
   'Press Focus when you want only the page. Everything you write is saved on this computer as you go.': 'اضغط زر التركيز حين تريد الصفحة وحدها. كل ما تكتبه يُحفظ على هذا الجهاز أولاً بأول.',
   // Sidebar
-  'Manuscript': 'المخطوطة', 'Project notes': 'ملاحظات المشروع', 'Research': 'البحث والمراجع', 'Projects and documents': 'المشاريع والصفحات',
+  'Chapters': 'الفصول',
+  'Chapter progress': 'تقدّم الفصول', 'Final pages': 'الصفحات النهائية',
+  'Same type': 'نفس النوع', 'Same status': 'نفس الحالة',
+  'No other matching pages.': 'لا توجد صفحات أخرى مطابقة.', 'Other pages': 'صفحات أخرى', 'Project notes': 'ملاحظات المشروع', 'Research': 'البحث والمراجع', 'Projects and documents': 'المشاريع والصفحات',
   'Drag to resize. Double-click to reset.': 'اسحب لتغيير العرض، وانقر مرتين للعودة.', 'Switch project': 'تبديل المشروع', 'Rename project': 'إعادة تسمية المشروع',
   'Add to {name}': 'إضافة إلى {name}', 'New chapter': 'فصل جديد', 'New note': 'ملاحظة جديدة', 'New research page': 'صفحة بحث جديدة', 'New section': 'قسم جديد', 'Import from Word…': 'استيراد من Word…',
   'Add the first page': 'أضف أول صفحة', 'Canvas': 'اللوحة', 'New canvas': 'لوحة جديدة', 'Plan on a canvas': 'خطّط على لوحة', 'Search every project (Ctrl/⌘ K)': 'البحث في كل المشاريع (Ctrl/⌘ K)',
