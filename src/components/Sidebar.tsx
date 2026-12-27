@@ -107,7 +107,9 @@ export function Sidebar({ projects, project, docs, currentId, renaming, setRenam
             onClick={() => !section && actions.open(doc.id)}>
             <span className="label">{doc.title}</span>
             {!section && <span className="meta" title={when(doc.updatedAt)}>
-              {t(doc.docType)} · <span className={doc.status === 'Final' ? 'finished' : ''}>{t(doc.status)}</span> · <span className="word-total">{count(doc.wordCount, 'word')}</span>
+              <span className="doc-type">{t(doc.docType)}</span>
+              <span className={doc.status === 'Final' ? 'finished' : ''}>{t(doc.status)}</span>
+              <span className="word-total">{count(doc.wordCount, 'word')}</span>
             </span>}
           </button>
         )}

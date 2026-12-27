@@ -13,7 +13,8 @@ const days = (n: number) => n ? t('After {n}', { n: count(n, 'day') }) : t('Neve
 export type SettingsTab = 'general' | 'writing' | 'data' | 'updates' | 'news'
 const TABS: [SettingsTab, string][] = [['general', 'General'], ['writing', 'Writing'], ['data', 'Backup and Trash'], ['updates', 'Updates'], ['news', 'What’s new']]
 
-export function Settings({ ui, setUi, languages, update, onInstall, onRestore, onClose }: {
+export function Settings({ beforeBackup, ui, setUi, languages, update, onInstall, onRestore, onClose }: {
+  beforeBackup: () => Promise<void>
   ui: Ui; setUi: (patch: Partial<Ui>) => void; languages: string[]; update: UpdateStatus | null
   onInstall: () => void; onRestore: () => void; onClose: () => void
 }) {
@@ -57,6 +58,7 @@ export function Settings({ ui, setUi, languages, update, onInstall, onRestore, o
 
   async function backupNow() {
     setMessage('')
+    await beforeBackup()
     const made = await bridge.backup.now()
     if (made) setMessage(t('Backup saved in {path}', { path: made }))
   }

@@ -40,7 +40,9 @@ export function createSaver({ save, onState, onSaved, delay = 600, maxWait = 300
     }
     failing = false
     onState?.(pending.size ? 'dirty' : 'saved')
-    return true
+    // More input can arrive while the storage call is in flight.
+    // Keep close, restore and navigation blocked until that input is saved too.
+    return pending.size === 0
   }
 
   function flush() {

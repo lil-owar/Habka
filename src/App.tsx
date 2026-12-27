@@ -99,12 +99,39 @@ export function App() {
 
   // Every navigation goes through here: save first, then swap the page.
   const sequence = useRef(0)
+  async function requireSaved() {
+    if (!(await saver.flush())) {
+      throw new Error(t('Not saved yet, so the page is staying open.'))
+    }
+  }
+
+  async function savedForAction() {
+    try {
+      await requireSaved()
+      return true
+    } catch (error) {
+      fail(error)
+      return false
+    }
+  }
+
+  function canSwitch(turn: number) {
+    if (turn !== sequence.current) return false
+    // A keystroke may have landed while the next screen was loading.
+    if (saver.isDirty()) throw new Error(t('Not saved yet, so the page is staying open.'))
+    return true
+  }
+
   async function openDocument(id: string | null) {
     const turn = ++sequence.current
-    await saver.flush()
+    await requireSaved()
     const next = id ? await store.getDocument(id) : null
-    if (turn !== sequence.current) return
-    if (doc) saver.capture(doc.id)
+    if (!canSwitch(turn)) return
+    displayDocument(next)
+  }
+
+  function displayDocument(next: Doc | null) {
+    const id = next?.id ?? null
     if (id !== doc?.id) setFind(null)
     setDoc(next)
     setBoard(null)
@@ -117,10 +144,9 @@ export function App() {
 
   async function openBoard(id: string) {
     const turn = ++sequence.current
-    await saver.flush()
+    await requireSaved()
     const next = await store.getBoard(id)
-    if (turn !== sequence.current) return
-    if (doc) saver.capture(doc.id)
+    if (!canSwitch(turn)) return
     setFind(null)
     setDoc(null)
     setPeople(null)
@@ -130,10 +156,10 @@ export function App() {
   // Characters are read again each time, after what was typed has been saved.
   async function openPeople(next: People) {
     const turn = ++sequence.current
-    await saver.flush()
+    await requireSaved()
     const projectId = uiRef.current.projectId!
     const data = await store.listCharacters(projectId)
-    if (turn !== sequence.current) return
+    if (!canSwitch(turn)) return
     if (doc) saver.capture(doc.id)
     setCast(data)
     setFind(null)
@@ -146,8 +172,9 @@ export function App() {
     setPeople(next)
   }
 
-  async function showHome() {
+  async function showHome(turn?: number) {
     const [data, list] = await Promise.all([store.home(uiRef.current.documentId), store.listProjects()])
+    if (turn !== undefined && !canSwitch(turn)) return
     setProjects(list)
     setHome(data)
     setTrash(null)
@@ -161,10 +188,10 @@ export function App() {
 
   // Leave the desk only once the page is safely on disk.
   async function goHome() {
-    sequence.current++
-    if (!(await saver.flush())) throw new Error(t('Not saved yet, so the page is staying open.'))
-    if (doc) saver.capture(doc.id)
-    await showHome()
+    const turn = ++sequence.current
+    await requireSaved()
+    await showHome(turn)
+    if (turn !== sequence.current) return
     setDoc(null) // reopening always reads the page fresh from storage
     setBoard(null)
     setPeople(null)
@@ -175,20 +202,26 @@ export function App() {
   }
 
   async function openProject(id: string, preferred?: string | null) {
-    await saver.flush()
-    const list = await store.listDocuments(id)
-    setDocs(list)
-    setBoards(await store.listBoards(id))
-    setCast(await store.listCharacters(id))
-    setProjects(await store.listProjects())
-    setPeek(false)
-    setUi({ projectId: id })
+    const turn = ++sequence.current
+    await requireSaved()
+    const [list, boards, cast, projects] = await Promise.all([
+      store.listDocuments(id), store.listBoards(id), store.listCharacters(id), store.listProjects(),
+    ])
     const first = list.find((d) => d.id === preferred && d.kind === 'document')
       ?? list.find((d) => d.kind === 'document' && d.area === 'manuscript') ?? list.find((d) => d.kind === 'document')
-    await openDocument(first?.id ?? null)
+    const next = first ? await store.getDocument(first.id) : null
+    if (!canSwitch(turn)) return
+    setDocs(list)
+    setBoards(boards)
+    setCast(cast)
+    setProjects(projects)
+    setPeek(false)
+    setUi({ projectId: id })
+    displayDocument(next)
   }
 
   async function newProject(title = t('Untitled Project')) {
+    await requireSaved()
     const project = await store.createProject(title)
     await store.createDocument({ projectId: project.id, title: t('Chapter One') })
     setProjects(await store.listProjects())
@@ -359,7 +392,7 @@ export function App() {
 
   const offer: UpdateOffer = { status: update, dismissed: dismissedUpdate, onDismiss: setDismissedUpdate, onInstall: () => { installUpdate().catch(fail) } }
   const settingsView = settingsOpen && (
-    <Settings ui={ui} setUi={setUi} languages={languages} update={update} onClose={() => {
+    <Settings beforeBackup={requireSaved} ui={ui} setUi={setUi} languages={languages} update={update} onClose={() => {
       setSettingsOpen(false)
       if (trash) showTrash().catch(fail)
     }} onInstall={() => { installUpdate().catch(fail) }} onRestore={() => { restoreBackup().catch(fail) }} />
@@ -401,6 +434,7 @@ export function App() {
       newProject: () => { newProject().then((p) => setRenaming(p.id)).catch(fail) },
       newDocument: async (projectId) => {
         try {
+          await requireSaved()
           const created = await store.createDocument({ projectId, title: t('Untitled') })
           await openProject(projectId, created.id)
           setUi({ sidebar: true })
@@ -442,9 +476,10 @@ export function App() {
   const shows = (section: Section) => Boolean(project.sections?.includes(section))
   const reloadCast = async () => setCast(await store.listCharacters(project.id))
   // Save what was typed first, so a later write cannot undo the change.
-  const castWork = (work: () => Promise<unknown>) => { saver.flush().then(work).then(reloadCast).catch(fail) }
+  const castWork = (work: () => Promise<unknown>) => { requireSaved().then(work).then(reloadCast).catch(fail) }
   const newCharacter = async () => {
     try {
+      await requireSaved()
       const created = await store.createCharacter(project.id, '')
       await openPeople({ view: 'profile', id: created.id })
     } catch (e) { fail(e) }
@@ -491,6 +526,7 @@ export function App() {
   const toggleSection = async (section: Section) => {
     try {
       if (!shows(section)) {
+        await requireSaved()
         await store.addSection(project.id, section)
         await refreshSections()
         if (section === 'characters') await openPeople({ view: 'list' })
@@ -526,6 +562,7 @@ export function App() {
     openBoard: (id) => { if (id !== board?.id) openBoard(id).catch(fail) },
     newBoard: async () => {
       try {
+        await requireSaved()
         const created = await store.createBoard(project.id, t('Untitled canvas'))
         setBoards(await store.listBoards(project.id))
         await openBoard(created.id)
@@ -539,7 +576,7 @@ export function App() {
       saver.flush()
     },
     removeBoard: async (id) => {
-      await saver.flush()
+      if (!(await savedForAction())) return
       await store.deleteBoard(id)
       setBoards(await store.listBoards(project.id))
       if (board?.id === id) await openDocument(docs.find((d) => d.kind === 'document')?.id ?? null)
@@ -550,7 +587,7 @@ export function App() {
     newProject: () => { newProject().then((p) => setRenaming(p.id)).catch(fail) },
     renameProject: (title) => { store.renameProject(project.id, title).then(async () => setProjects(await store.listProjects())).catch(fail) },
     deleteProject: async () => {
-      await saver.flush()
+      if (!(await savedForAction())) return
       await store.deleteProject(project.id)
       const list = await store.listProjects()
       setProjects(list)
@@ -562,6 +599,7 @@ export function App() {
     open: (id) => { if (id !== doc?.id) openDocument(id).catch(fail) },
     create: async (area, kind, parentId = null) => {
       try {
+        await requireSaved()
         const created = await store.createDocument({ projectId: project.id, area, kind, parentId, title: t(kind === 'section' ? 'New Section' : 'Untitled') })
         await refresh()
         if (kind === 'document') await openDocument(created.id)
@@ -581,6 +619,7 @@ export function App() {
         for (const file of await pickWord()) {
           try {
             const page = await readWord(project.id, file)
+            await requireSaved()
             const created = await store.createDocument({ projectId: project.id, area, title: page.title, content: page.content })
             first ??= created.id
             skipped += page.skipped
@@ -595,13 +634,13 @@ export function App() {
     move: (id, direction) => { store.moveDocument(id, direction).then(refresh).catch(fail) },
     setParent: (id, parentId) => { store.setParent(id, parentId).then(refresh).catch(fail) },
     duplicate: async (id) => {
-      await saver.flush()
+      if (!(await savedForAction())) return
       const copy = await store.duplicateDocument(id, t('{name} (new draft)', { name: docs.find((d) => d.id === id)?.title ?? '' }))
       await refresh()
-      await openDocument(copy.id)
+      await openDocument(copy.id).catch(fail)
     },
     remove: async (id) => {
-      await saver.flush()
+      if (!(await savedForAction())) return
       const title = docs.find((d) => d.id === id)?.title
       const ids = await store.deleteDocument(id)
       const list = await store.listDocuments(project.id)
@@ -630,7 +669,7 @@ export function App() {
 
   const canPeek = shows('characters') && Boolean(project.characterPeek) && !people && !board
   const togglePeek = () => {
-    if (!peek) { setUi({ panel: null }); reloadCast().catch(fail) }
+    if (!peek) { setUi({ panel: null }); requireSaved().then(reloadCast).catch(fail) }
     setPeek(!peek)
   }
   const person = people?.view === 'profile' ? cast.characters.find((c) => c.id === people.id) : undefined
@@ -667,7 +706,7 @@ export function App() {
               <label className="check"><input type="checkbox" checked={ui.typewriter} onChange={(e) => setUi({ typewriter: e.target.checked })} />{t('Typewriter scrolling')}</label>
             </div>}
           </Popover>
-          <button type="button" className="tool" title={t('Earlier versions of this page')} aria-label={t('Earlier versions')} disabled={!doc} onClick={() => { saver.flush().then(() => setHistoryOpen(true)).catch(fail) }}><Icon name="history" /></button>
+          <button type="button" className="tool" title={t('Earlier versions of this page')} aria-label={t('Earlier versions')} disabled={!doc} onClick={() => { requireSaved().then(() => setHistoryOpen(true)).catch(fail) }}><Icon name="history" /></button>
           <button type="button" className="tool" title={t('Focus mode (Ctrl/⌘ Shift F)')} aria-label={t('Focus mode')} onClick={() => { setPeek(false); setFocus(true) }}><Icon name="focus" /></button>
           {canPeek && <button type="button" className={`tool ${peek ? 'on' : ''}`} title={t('Characters beside the page')} aria-label={t('Characters beside the page')} aria-pressed={peek} onClick={togglePeek}><Icon name="people" /></button>}
           <button type="button" className="tool" title={t('Details and references')} aria-label={t('Toggle details and references')} onClick={() => { setPeek(false); setUi({ panel: ui.panel ? null : 'references' }) }}><Icon name="panel" /></button>

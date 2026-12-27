@@ -137,3 +137,42 @@ test('only the newest automatic backups are kept, and nothing else is touched', 
   assert.ok(names.includes('my photos') && fs.existsSync(manual))
   assert.strictEqual(lastAutoBackup(disk), Date.parse('2026-01-09T00:00:00Z'))
 })
+
+test('missing or empty attachments block restore before the live library is moved', () => {
+  const { store, root } = setup()
+  const projectId = store.createProject('P').id
+  const id = store.importAsset({ projectId, bytes: png, width: 1, height: 1 }).id
+  const backup = store.createFullBackup(temp()).path
+  const original = store.getAsset(id).path
+  const copy = path.join(backup, path.relative(root, original))
+  fs.writeFileSync(copy, '')
+  assert.throws(() => inspectBackup(backup), /attachment/)
+  fs.unlinkSync(copy)
+  assert.throws(() => restoreLibrary(root, backup), /attachment/)
+  assert.deepStrictEqual(fs.readFileSync(original), png)
+  store.close()
+})
+
+test('a flush cannot authorize closing when new typing arrived during a write', async () => {
+  const { createSaver } = await import('../src/lib/saver.js')
+  const writes = []
+  const saver = createSaver({
+    save: async (id, patch) => {
+      writes.push(patch.title)
+      if (writes.length === 1) saver.change(id, { title: 'second' })
+    },
+  })
+  saver.change('page', { title: 'first' })
+  assert.strictEqual(await saver.flush(), false)
+  assert.strictEqual(await saver.flush(), true)
+  assert.deepStrictEqual(writes, ['first', 'second'])
+})
+
+test('same-second automatic copies retain the latest five even after suffix 10', () => {
+  const { store } = setup()
+  const folder = temp()
+  const copies = Array.from({ length: 13 }, () => store.createFullBackup(folder, { auto: true }).path)
+  assert.deepStrictEqual(copies.filter(file => fs.existsSync(file)), copies.slice(-5))
+  assert.strictEqual(lastAutoBackup(folder), Date.parse('2026-01-01T00:00:00Z'))
+  store.close()
+})

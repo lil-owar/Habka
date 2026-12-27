@@ -6,7 +6,7 @@ const path = require('node:path')
 const { MIGRATIONS } = require('./migrations.cjs')
 
 const MANIFEST = 'nibras-backup.json'
-const AUTO = /^Nibras auto backup \d{4}-\d{2}-\d{2} \d{2}-\d{2}-\d{2}$/
+const AUTO = /^(Nibras auto backup \d{4}-\d{2}-\d{2} \d{2}-\d{2}-\d{2})(?: \((\d+)\))?$/
 const AUTO_KEPT = 5
 
 const pad = (n) => String(n).padStart(2, '0')
@@ -18,6 +18,15 @@ const isInside = (parent, child) => {
   return relative === '' || (!relative.startsWith('..') && !path.isAbsolute(relative))
 }
 
+function checkAssets(db, folder) {
+  const base = path.join(folder, 'assets')
+  for (const { file } of db.prepare('SELECT file FROM assets').iterate()) {
+    const target = path.resolve(base, file)
+    const info = isInside(base, target) && fs.statSync(target, { throwIfNoEntry: false })
+    if (!info || !info.isFile() || !info.size) throw new Error('A backup attachment is missing or empty')
+  }
+}
+
 function fullBackupMethods({ db, root, now, get }) {
   return {
     // Written under a temporary name, so a half-finished copy is never mistaken for a backup.
@@ -25,13 +34,23 @@ function fullBackupMethods({ db, root, now, get }) {
       if (isInside(root, parent)) throw new Error('Choose a folder outside the library itself')
       if (!fs.existsSync(parent)) throw new Error('That folder is not available')
       const at = now()
-      let target = path.join(parent, folderName(at, auto))
-      for (let n = 2; fs.existsSync(target); n++) target = path.join(parent, `${folderName(at, auto)} (${n})`)
+      const name = folderName(at, auto)
+      // Pruning can leave gaps. Keep suffixes increasing within each second.
+      let last = 0
+      for (const entry of fs.readdirSync(parent)) {
+        if (entry === name) last = Math.max(last, 1)
+        else if (entry.startsWith(name + ' (') && entry.endsWith(')')) {
+          const suffix = Number(entry.slice(name.length + 2, -1))
+          if (Number.isSafeInteger(suffix)) last = Math.max(last, suffix)
+        }
+      }
+      const target = path.join(parent, last ? `${name} (${last + 1})` : name)
       const partial = `${target}.partial`
       fs.rmSync(partial, { recursive: true, force: true })
       fs.mkdirSync(partial)
       db.prepare('VACUUM INTO ?').run(path.join(partial, 'library.sqlite'))
       fs.cpSync(path.join(root, 'assets'), path.join(partial, 'assets'), { recursive: true })
+      checkAssets(db, partial)
       const manifest = {
         app: 'Nibras', createdAt: at.toISOString(), schema: MIGRATIONS.length,
         projects: get('SELECT COUNT(*) AS n FROM projects WHERE deleted_at IS NULL').n,
@@ -41,7 +60,7 @@ function fullBackupMethods({ db, root, now, get }) {
       fs.renameSync(partial, target)
       if (auto) {
         const old = fs.readdirSync(parent).filter((f) => AUTO.test(f) && fs.existsSync(path.join(parent, f, MANIFEST)))
-          .sort().slice(0, -AUTO_KEPT)
+          .sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).slice(0, -AUTO_KEPT)
         for (const f of old) fs.rmSync(path.join(parent, f), { recursive: true, force: true })
       }
       return { path: target, ...manifest }
@@ -75,6 +94,7 @@ function inspectBackup(folder) {
       const version = db.prepare('PRAGMA user_version').get().user_version
       if (version > MIGRATIONS.length) throw new Error('This backup was made by a newer version of Habka. Update the app first.')
       if (version < 1) throw new Error('This backup is damaged')
+      checkAssets(db, folder)
     } finally { db.close() }
   } finally { fs.rmSync(temp, { recursive: true, force: true }) }
   return { folder, createdAt: manifest.createdAt, projects: manifest.projects, pages: manifest.pages }
@@ -90,6 +110,8 @@ function restoreLibrary(root, folder, at = new Date()) {
   fs.mkdirSync(path.join(staging, 'assets'), { recursive: true })
   fs.copyFileSync(path.join(folder, 'library.sqlite'), path.join(staging, 'library.sqlite'))
   if (fs.existsSync(path.join(folder, 'assets'))) fs.cpSync(path.join(folder, 'assets'), path.join(staging, 'assets'), { recursive: true })
+  const staged = new DatabaseSync(path.join(staging, 'library.sqlite'), { readOnly: true })
+  try { checkAssets(staged, staging) } finally { staged.close() }
   if (fs.existsSync(path.join(root, 'ui.json'))) fs.copyFileSync(path.join(root, 'ui.json'), path.join(staging, 'ui.json'))
   fs.renameSync(root, kept)
   try {
