@@ -1,3 +1,4 @@
+import {useMobileImages} from '../src/editor/ImageView'
 import React,{useEffect,useRef,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {BarcodeScanner,BarcodeFormat} from '@capacitor-mlkit/barcode-scanning'
@@ -80,6 +81,7 @@ function App(){
   }
   if(page){
     const {p,d}=page
+    useMobileImages(p.images||{})
     return <Writer doc={current(p,d)} notice={notice} back={()=>{show(null);run(sync)}} change={patch=>{
       const old=current(p,d)
       state.changes[d.id]={...old,...patch,tag:state.tag,uid:old.uid||crypto.randomUUID()}
@@ -99,3 +101,4 @@ function App(){
     </article>)}</main>
 }
 createRoot(document.getElementById('root')).render(<App/>)
+

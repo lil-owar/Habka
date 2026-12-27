@@ -52,7 +52,8 @@ export function ImageView({ node, editor, getPos }: NodeViewRendererProps) {
   }
 
   const render = () => {
-    if (img.getAttribute('src') !== current.attrs.src) img.src = current.attrs.src
+    const src = mobileImages?.get(current.attrs.src) ?? current.attrs.src
+    if (img.getAttribute('src') !== src) img.src = src
     img.alt = current.attrs.alt || ''
     dom.style.width = `${current.attrs.width}%`
     dom.dataset.align = current.attrs.align
@@ -77,3 +78,6 @@ export function ImageView({ node, editor, getPos }: NodeViewRendererProps) {
     ignoreMutation: () => true,
   }
 }
+
+let mobileImages: Map<string,string> | undefined
+export function useMobileImages(images: Record<string,string>) { mobileImages = new Map(Object.entries(images)) }
