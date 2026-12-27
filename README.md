@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/logo.jpg" width="360" alt="حبكة · Habka">
+  <img src="https://raw.githubusercontent.com/lil-owar/Nibras/2f75d2a102c9f12dd8e4d324a08a6ffc8767888f/public/logo.jpg" width="360" alt="حبكة · Habka">
 </p>
 
 # Habka · حبكة
@@ -28,7 +28,7 @@ Habka is a desktop writing app for Arabic and English. Start with a manuscript, 
 
 Resume the last page or choose a project from the shelf. Right-click a cover to change its image or cloth colour.
 
-![مكتبة حبكة بأغلفة المشاريع وآخر المستندات · Project library and recent documents](docs/home.png)
+![مكتبة حبكة بأغلفة المشاريع وآخر المستندات · Project library and recent documents](https://raw.githubusercontent.com/lil-owar/Nibras/2f75d2a102c9f12dd8e4d324a08a6ffc8767888f/docs/home.png)
 
 ## المحرر · Editor
 
@@ -36,7 +36,7 @@ Resume the last page or choose a project from the shelf. Right-click a cover to 
 
 Organize chapters in the sidebar, format text from the floating toolbar, or enter focus mode to hide the controls.
 
-![محرر رواية بريد البحر · Arabic manuscript with chapter navigation](docs/editor.png)
+![محرر رواية بريد البحر · Arabic manuscript with chapter navigation](https://raw.githubusercontent.com/lil-owar/Nibras/2f75d2a102c9f12dd8e4d324a08a6ffc8767888f/docs/editor.png)
 
 ## الشخصيات · Characters
 
@@ -44,7 +44,7 @@ Organize chapters in the sidebar, format text from the floating toolbar, or ente
 
 Give each character a profile with goals and secrets. Drag characters around the relationship map or keep the cast list beside your manuscript.
 
-![خريطة شخصيات رواية بريد البحر · Relationship map for a sample novel](docs/relationships.png)
+![خريطة شخصيات رواية بريد البحر · Relationship map for a sample novel](https://raw.githubusercontent.com/lil-owar/Nibras/2f75d2a102c9f12dd8e4d324a08a6ffc8767888f/docs/relationships.png)
 
 <a id="arabic"></a>
 ## دليل الاستخدام
