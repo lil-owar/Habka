@@ -4,9 +4,10 @@
 // version in package.json has no entry here.
 export const CHANGELOG = [
   {
-    version: null,
-    date: null,
+    version: '0.4.0',
+    date: '2026-12-27',
     en: [
+      'Nibras is now Habka. Your library stays in its original folder.',
       'A calmer, cleaner library with a side list, and a greeting with the date.',
       'Right-click a book for its options, and four more cover colours.',
       'The formatting bar now floats at the foot of the page, with the rest behind ⋯.',
@@ -16,6 +17,7 @@ export const CHANGELOG = [
       'Search results are grouped by chapters, characters, notes and research.',
     ],
     ar: [
+      'نبراس بقى حبكة. مكتبتك في مكانها المعتاد.',
       'مكتبة أهدأ وأنظف بقائمة جانبية، وترحيب بالتاريخ.',
       'كليك يمين على الكتاب يفتح خياراته، وأربعة ألوان أغلفة جديدة.',
       'بار التنسيق بقى عائماً أسفل الصفحة، وباقي الأدوات خلف ⋯.',

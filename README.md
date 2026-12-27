@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/lil-owar/Nibras/2f75d2a102c9f12dd8e4d324a08a6ffc8767888f/public/logo.jpg" width="360" alt="حبكة · Habka">
+  <img src="https://raw.githubusercontent.com/lil-owar/Habka/2f75d2a102c9f12dd8e4d324a08a6ffc8767888f/public/logo.jpg" width="360" alt="حبكة · Habka">
 </p>
 
 # Habka · حبكة
@@ -16,11 +16,11 @@
 
 Habka is a desktop writing app for Arabic and English. Start with a manuscript, add the sections your project needs, and keep your work on your computer.
 
-[تحميل لويندوز · Windows download](https://github.com/lil-owar/Nibras/releases/latest) · [دليل الاستخدام](#arabic) · [English guide](#english) · [Run from source](#run-from-source)
+[تحميل لويندوز · Windows download](https://github.com/lil-owar/Habka/releases/latest) · [دليل الاستخدام](#arabic) · [English guide](#english) · [Run from source](#run-from-source)
 
-> الصور من الفرع الرئيسي. قد يظهر آخر إصدار منشور باسم نبراس ويفتقد بعض المزايا المعروضة.
+> **حبكة 0.4.0** هو الاسم الجديد لنبراس. خُد نسخة احتياطية كاملة قبل التحديث، لأن الإصدار القديم مش هيفتح المكتبة بعد ترقيتها.
 >
-> Screenshots show the main branch. The latest installer may still say Nibras and lack some features shown here.
+> **Habka 0.4.0** was previously called Nibras. Make a full backup before upgrading. Older versions cannot open an upgraded library.
 
 ## المكتبة · Library
 
@@ -28,7 +28,7 @@ Habka is a desktop writing app for Arabic and English. Start with a manuscript, 
 
 Resume the last page or choose a project from the shelf. Right-click a cover to change its image or cloth colour.
 
-![مكتبة حبكة بأغلفة المشاريع وآخر المستندات · Project library and recent documents](https://raw.githubusercontent.com/lil-owar/Nibras/2f75d2a102c9f12dd8e4d324a08a6ffc8767888f/docs/home.png)
+![مكتبة حبكة بأغلفة المشاريع وآخر المستندات · Project library and recent documents](https://raw.githubusercontent.com/lil-owar/Habka/2f75d2a102c9f12dd8e4d324a08a6ffc8767888f/docs/home.png)
 
 ## المحرر · Editor
 
@@ -36,7 +36,7 @@ Resume the last page or choose a project from the shelf. Right-click a cover to 
 
 Organize chapters in the sidebar, format text from the floating toolbar, or enter focus mode to hide the controls.
 
-![محرر رواية بريد البحر · Arabic manuscript with chapter navigation](https://raw.githubusercontent.com/lil-owar/Nibras/2f75d2a102c9f12dd8e4d324a08a6ffc8767888f/docs/editor.png)
+![محرر رواية بريد البحر · Arabic manuscript with chapter navigation](https://raw.githubusercontent.com/lil-owar/Habka/2f75d2a102c9f12dd8e4d324a08a6ffc8767888f/docs/editor.png)
 
 ## الشخصيات · Characters
 
@@ -44,7 +44,7 @@ Organize chapters in the sidebar, format text from the floating toolbar, or ente
 
 Give each character a profile with goals and secrets. Drag characters around the relationship map or keep the cast list beside your manuscript.
 
-![خريطة شخصيات رواية بريد البحر · Relationship map for a sample novel](https://raw.githubusercontent.com/lil-owar/Nibras/2f75d2a102c9f12dd8e4d324a08a6ffc8767888f/docs/relationships.png)
+![خريطة شخصيات رواية بريد البحر · Relationship map for a sample novel](docs/habka-cast-04.png)
 
 <a id="arabic"></a>
 ## دليل الاستخدام
@@ -53,7 +53,7 @@ Give each character a profile with goals and secrets. Drag characters around the
 
 ### البدء
 
-1. نزّل ملف التثبيت من [صفحة الإصدارات](https://github.com/lil-owar/Nibras/releases/latest). لو عندك نسخة نبراس، هتلاقي مكتبتك في مكانها المعتاد.
+1. نزّل ملف التثبيت من [صفحة الإصدارات](https://github.com/lil-owar/Habka/releases/latest). لو عندك نسخة نبراس، هتلاقي مكتبتك في مكانها المعتاد.
 2. اختَر العربية من الإعدادات، ثم اللغة. أنشئ مشروعًا جديدًا وافتح المخطوطة.
 3. استخدم زر **+** لإضافة قسم الشخصيات أو الملاحظات أو البحث أو لوحة الأفكار. عند إزالة قسم، تنتقل محتوياته إلى المحذوفات.
 
@@ -101,7 +101,7 @@ Choose **Settings → Language** for English or Arabic. New projects start with 
 
 ## Install (Windows)
 
-Get the installer from [GitHub Releases](https://github.com/lil-owar/Nibras/releases/latest). Installed Windows copies check for updates. Existing Nibras libraries and full backups remain compatible.
+Get the installer from [GitHub Releases](https://github.com/lil-owar/Habka/releases/latest). Installed Windows copies check for updates. Existing Nibras libraries and full backups remain compatible.
 
 ## Run from source
 
