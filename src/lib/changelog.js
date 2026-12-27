@@ -4,8 +4,8 @@
 // version in package.json has no entry here.
 export const CHANGELOG = [
   {
-    version: null,
-    date: null,
+    version: '0.4.1',
+    date: '2026-12-28',
     en: [
       'The current page stays open if saving fails. Backups are checked for missing attachments.',
       'The formatting toolbar has its own space below the text, and chapter details adapt to a narrow sidebar.',
