@@ -486,6 +486,8 @@ export function App() {
     restore: async (ids) => { await store.restoreDocuments(ids); await refresh(); setToast(null) },
   }
 
+  const toggleTheme = () => setUi({ theme: ui.theme === 'light' ? 'dark' : 'light' })
+  const AREA_NAMES = { manuscript: 'Manuscript', notes: 'Project notes', research: 'Research' }
   const setup = { ...DEFAULT_PAGE, ...ui.pages[project.id] }
   const [across, down] = setup.landscape ? [paper(setup).height, paper(setup).width] : [paper(setup).width, paper(setup).height]
   const sheet = setup.sheet ? { width: `${across}mm`, minHeight: `${down}mm`, padding: `${setup.marginY}mm ${setup.marginX}mm` } : null
@@ -508,11 +510,14 @@ export function App() {
   return (
     <div className={`app ${focus ? 'focus' : ''}`}
       style={{ '--page-font': `'${ui.font}', 'Amiri', serif`, '--page-size': `${ui.fontSize}px`, '--page-leading': ui.lineHeight, '--measure': `${ui.measure}ch` } as React.CSSProperties}>
-      {ui.sidebar && !focus && <Sidebar boards={boards} boardId={board?.id ?? null} projects={projects} project={project} docs={docs} currentId={doc?.id ?? null} renaming={renaming} setRenaming={setRenaming} actions={actions} width={ui.sidebarWidth} onResize={(sidebarWidth) => setUi({ sidebarWidth })} />}
+      <Sidebar hidden={!ui.sidebar || focus} foot={{ theme: ui.theme, full, offer, onSettings: () => setSettingsOpen(true), onTheme: toggleTheme, onFullScreen: () => bridge.fullScreen() }} boards={boards} boardId={board?.id ?? null} projects={projects} project={project} docs={docs} currentId={doc?.id ?? null} renaming={renaming} setRenaming={setRenaming} actions={actions} width={ui.sidebarWidth} onResize={(sidebarWidth) => setUi({ sidebarWidth })} />
       <main>
         <header className="topbar">
           <button type="button" className="tool" title={t('Show or hide contents (Ctrl/⌘ \\)')} aria-label={t('Toggle sidebar')} onClick={() => setUi({ sidebar: !ui.sidebar })}><Icon name="sidebar" /></button>
           {(!ui.sidebar) && <button type="button" className="tool" title={t('Back to Library')} aria-label={t('Back to Library')} onClick={actions.goHome}><Icon name="library" /></button>}
+          <span className="crumb">
+            {board ? <>{t('Canvas')} / <bdi>{board.title}</bdi></> : doc ? <>{t(AREA_NAMES[doc.area])} / <bdi>{doc.title}</bdi></> : null}
+          </span>
           <span className="spacer" />
           <button type="button" className="tool" title={t('Find and replace in this page (Ctrl/⌘ F)')} aria-label={t('Find in page')} disabled={!doc}
             onClick={() => setFind((f) => ({ replace: false, n: (f?.n ?? 0) + 1 }))}><Icon name="search" /></button>
@@ -528,19 +533,21 @@ export function App() {
               <label className="check"><input type="checkbox" checked={ui.typewriter} onChange={(e) => setUi({ typewriter: e.target.checked })} />{t('Typewriter scrolling')}</label>
             </div>}
           </Popover>
-          <button type="button" className="tool" title={t('Light or dark')} aria-label={t('Toggle theme')} onClick={() => setUi({ theme: ui.theme === 'light' ? 'dark' : 'light' })}><Icon name={ui.theme === 'light' ? 'moon' : 'sun'} /></button>
-          <Popover label={t('Export')} title={t('Export this page')} align="right">
+          <button type="button" className="tool" title={t('Earlier versions of this page')} aria-label={t('Earlier versions')} disabled={!doc} onClick={() => { saver.flush().then(() => setHistoryOpen(true)).catch(fail) }}><Icon name="history" /></button>
+          <button type="button" className="tool" title={t('Focus mode (Ctrl/⌘ Shift F)')} aria-label={t('Focus mode')} onClick={() => setFocus(true)}><Icon name="focus" /></button>
+          <button type="button" className="tool" title={t('Details and references')} aria-label={t('Toggle details and references')} onClick={() => setUi({ panel: ui.panel ? null : 'references' })}><Icon name="panel" /></button>
+          {!ui.sidebar && <>
+            <UpdatePopup offer={offer}><button type="button" className="tool" title={t('Settings')} aria-label={t('Settings')} onClick={() => setSettingsOpen(true)}><Icon name="settings" /></button></UpdatePopup>
+            <button type="button" className="tool" title={t('Light or dark')} aria-label={t('Toggle theme')} onClick={toggleTheme}><Icon name={ui.theme === 'light' ? 'moon' : 'sun'} /></button>
+            <button type="button" className="tool" title={t(full ? 'Leave full screen (Esc)' : 'Full screen (F11)')} aria-label={t('Full screen')} onClick={() => bridge.fullScreen()}><Icon name={full ? 'exitscreen' : 'fullscreen'} /></button>
+          </>}
+          <Popover className="export" label={t('Export')} title={t('Export this page')} align="right">
             {(close) => <>
               {(['pdf', 'docx', 'html'] as const).map((f) => <button type="button" key={f} disabled={!doc} onClick={() => { close(); exportAs(f) }}>{t({ pdf: 'PDF', docx: 'Word (.docx)', html: 'Web page (.html)' }[f])}</button>)}
               <hr />
               <button type="button" onClick={() => { close(); setSetupOpen(true) }}>{t('Page setup…')}</button>
             </>}
           </Popover>
-          <button type="button" className="tool" title={t('Earlier versions of this page')} aria-label={t('Earlier versions')} disabled={!doc} onClick={() => { saver.flush().then(() => setHistoryOpen(true)).catch(fail) }}><Icon name="history" /></button>
-          <UpdatePopup offer={offer}><button type="button" className="tool" title={t('Settings')} aria-label={t('Settings')} onClick={() => setSettingsOpen(true)}><Icon name="settings" /></button></UpdatePopup>
-          <button type="button" className="tool" title={t('Focus mode (Ctrl/⌘ Shift F)')} aria-label={t('Focus mode')} onClick={() => setFocus(true)}><Icon name="focus" /></button>
-          <button type="button" className="tool" title={t(full ? 'Leave full screen (Esc)' : 'Full screen (F11)')} aria-label={t('Full screen')} onClick={() => bridge.fullScreen()}><Icon name={full ? 'exitscreen' : 'fullscreen'} /></button>
-          <button type="button" className="tool" title={t('Details and references')} aria-label={t('Toggle details and references')} onClick={() => setUi({ panel: ui.panel ? null : 'references' })}><Icon name="panel" /></button>
         </header>
 
         {board ? (

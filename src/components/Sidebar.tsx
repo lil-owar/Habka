@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react'
-import { Area, Board, DocMeta, Project } from '../lib/api'
+import { Area, Board, DocMeta, Project, Ui } from '../lib/api'
+import { UpdateOffer } from './UpdatePopup'
 import { Icon } from './icons'
 import { Popover, RenameInput } from './ui'
 import { when } from '../lib/date'
 import { count, t } from '../lib/i18n'
+import { RailFoot } from './RailFoot'
 
 const AREAS: { area: Area; label: string }[] = [
   { area: 'manuscript', label: 'Manuscript' },
@@ -36,7 +38,9 @@ export interface Actions {
   restore(ids: string[]): void
 }
 
-export function Sidebar({ projects, project, docs, currentId, renaming, setRenaming, actions, width, onResize, boards, boardId }: {
+export function Sidebar({ projects, project, docs, currentId, renaming, setRenaming, actions, width, onResize, boards, boardId, hidden, foot }: {
+  hidden: boolean
+  foot: { theme: Ui['theme']; full: boolean; offer: UpdateOffer; onSettings: () => void; onTheme: () => void; onFullScreen: () => void }
   boards: Board[]; boardId: string | null
   width: number; onResize: (w: number) => void
   projects: Project[]; project: Project; docs: DocMeta[]; currentId: string | null
@@ -115,10 +119,10 @@ export function Sidebar({ projects, project, docs, currentId, renaming, setRenam
   }
 
   return (
-    <nav className="sidebar" aria-label={t('Projects and documents')} style={{ width: live ?? width }}>
+    <nav className={`sidebar ${hidden ? 'closed' : ''} ${live ? 'resizing' : ''}`} inert={hidden} aria-label={t('Projects and documents')} style={{ width: live ?? width, '--w': `${live ?? width}px` } as React.CSSProperties}>
       <div className="resizer" title={t('Drag to resize. Double-click to reset.')} onPointerDown={resize} onDoubleClick={() => onResize(262)} />
       <header>
-        <button type="button" className="home-link" onClick={actions.goHome}><Icon name="library" />{t('Library')}</button>
+        <button type="button" className="nav home-link" onClick={actions.goHome}><Icon name="library" />{t('Library')}</button>
         {renaming === project.id ? (
           <RenameInput value={project.title} onDone={(t) => { setRenaming(null); if (t) actions.renameProject(t) }} />
         ) : (
@@ -182,8 +186,10 @@ export function Sidebar({ projects, project, docs, currentId, renaming, setRenam
       </div>
 
       <footer>
-        <button type="button" className="tool" title={t('Search every project (Ctrl/⌘ K)')} onClick={actions.goSearch}><Icon name="search" />{t('Search')}</button>
-        <button type="button" className="tool" onClick={actions.goTrash}><Icon name="trash" />{t('Trash')}</button>
+        <button type="button" className="nav" title={t('Search every project (Ctrl/⌘ K)')} onClick={actions.goSearch}><Icon name="search" />{t('Search')}</button>
+        <button type="button" className="nav" title={t('Trash')} onClick={actions.goTrash}><Icon name="trash" />{t('Trash')}</button>
+        <div className="rail-rule" />
+        <RailFoot {...foot} />
       </footer>
     </nav>
   )

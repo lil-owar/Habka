@@ -4,6 +4,22 @@
 // version in package.json has no entry here.
 export const CHANGELOG = [
   {
+    version: null,
+    date: null,
+    en: [
+      'A calmer, cleaner library with a side list, and a greeting with the date.',
+      'Right-click a book for its options, and four more cover colours.',
+      'The formatting bar now floats at the foot of the page, with the rest behind ⋯.',
+      'A tidier writing sidebar that slides in and out.',
+    ],
+    ar: [
+      'مكتبة أهدأ وأنظف بقائمة جانبية، وترحيب بالتاريخ.',
+      'كليك يمين على الكتاب يفتح خياراته، وأربعة ألوان أغلفة جديدة.',
+      'بار التنسيق بقى عائماً أسفل الصفحة، وباقي الأدوات خلف ⋯.',
+      'قائمة كتابة جانبية أرتب، تنزلق عند الإخفاء والإظهار.',
+    ],
+  },
+  {
     version: '0.3.0',
     date: '2026-12-26',
     en: [

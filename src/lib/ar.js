@@ -85,4 +85,6 @@ export const AR = {
   'Choose a folder outside the library itself': 'اختر مجلداً خارج المكتبة نفسها', 'That folder is not available': 'هذا المجلد غير متاح', 'This folder is not a Nibras backup': 'هذا المجلد ليس نسخة احتياطية من نبراس', 'This backup is damaged': 'هذه النسخة تالفة', 'This backup was made by a newer version of Nibras. Update the app first.': 'هذه النسخة من إصدار أحدث. حدّث البرنامج أولاً.',
   'Image not found': 'الصورة غير موجودة', 'Project not found': 'المشروع غير موجود', 'Select some words first': 'حدّد بعض الكلمات أولاً', 'Only PNG, JPEG, GIF and WebP images are supported': 'المدعوم صور PNG وJPEG وGIF وWebP فقط', 'This is not a PDF file': 'هذا ليس ملف PDF', 'PDF files up to 200 MB can be added': 'أقصى حجم لملف PDF هو 200 ميجابايت', 'Version not found': 'النسخة غير موجودة',
   'This is not a web address': 'هذا ليس عنوان ويب', 'Only http and https links can be opened': 'تُفتح روابط http وhttps فقط', 'This PDF is missing': 'ملف PDF هذا مفقود', 'The picture could not be made': 'تعذّر صنع الصورة',
+  // The new library and writing desk
+  'New page': 'صفحة جديدة', 'Good morning': 'صباح الخير', 'Good evening': 'مساء الخير', 'Dark mode': 'الوضع الليلي', 'Light mode': 'الوضع النهاري', 'More formatting': 'تنسيق أكثر', 'Rust': 'طوبي', 'Olive': 'زيتوني', 'Indigo': 'نيلي', 'Charcoal': 'فحمي',
 }
