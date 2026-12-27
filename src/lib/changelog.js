@@ -4,6 +4,16 @@
 // version in package.json has no entry here.
 export const CHANGELOG = [
   {
+    version: '0.4.2',
+    date: '2026-12-28',
+    en: [
+      'The formatting toolbar floats at the bottom of the page again. The editor scrolls to keep the cursor above it.',
+    ],
+    ar: [
+      'عاد شريط التنسيق ليطفو أسفل صفحة الكتابة، وعند التمرير يظل مؤشر الكتابة فوقه.',
+    ],
+  },
+  {
     version: '0.4.1',
     date: '2026-12-28',
     en: [
