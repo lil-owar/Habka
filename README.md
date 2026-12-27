@@ -1,50 +1,107 @@
 <p align="center">
-  <img src="public/logo.jpg" width="420" alt="حبكة · Habka">
+  <img src="public/logo.jpg" width="360" alt="حبكة · Habka">
 </p>
 
 # Habka · حبكة
 
-**From idea to final draft.**
-
 <div dir="rtl">
 
-**من أول فكرة لآخر سطر.**
+**من أول فكرة لآخر سطر**
 
-حبكة مساحة للكتابة بالعربية والإنجليزية. رتّب أفكارك على لوحة، وقسّم روايتك إلى فصول، واحتفظ بملاحظاتك ومراجعك بجوار النص. تظل كتاباتك على جهازك.
+حبكة تطبيق للكتابة بالعربية والإنجليزية على الكمبيوتر. ابدأ بمخطوطة، وأضف الشخصيات والملاحظات والبحث ولوحة الأفكار وقت ما تحتاجها. تُحفظ مشاريعك على جهازك.
 
 </div>
 
-Habka brings chapters, drafts, notes and references together on your desktop. Map a story on the canvas, write in Arabic or English, then export your manuscript to Word, PDF or HTML.
+**From idea to final draft**
 
-[Download for Windows](https://github.com/lil-owar/Nibras/releases/latest) · [Run from source](#run-from-source) · [Backups](#keeping-your-writing-safe)
+Habka is a desktop writing app for Arabic and English. Start with a manuscript, add the sections your project needs, and keep your work on your computer.
 
-Previously called **Nibras**. Your library stays in its original folder and existing backups still work.
+[تحميل لويندوز · Windows download](https://github.com/lil-owar/Nibras/releases/latest) · [دليل الاستخدام](#arabic) · [English guide](#english) · [Run from source](#run-from-source)
 
-## Features
+> الصور من الفرع الرئيسي. قد يظهر آخر إصدار منشور باسم نبراس ويفتقد بعض المزايا المعروضة.
+>
+> Screenshots show the main branch. The latest installer may still say Nibras and lack some features shown here.
 
-- **Project Management:** Organize your work into projects, chapters, sections, and drafts.
-- **Distraction-Free Writing:** Enjoy a clean writing environment with focus mode and light and dark themes.
-- **Rich Text Editing:** Write and format your content in a flexible, comfortable editor.
-- **Visual Canvas:** Connect cards, pages, images, PDF files and web links; search the canvas and save it as a picture.
-- **Notes & References:** Keep notes, footnotes, and references alongside your writing.
-- **Local-First Storage:** Your projects and files stay stored locally on your device.
-- **Backups & History:** Back up everything to a folder, restore it, and return to earlier versions of a page.
-- **Find & Replace:** Search inside a page, ignoring Arabic vowel marks and letter variants.
-- **Word Import:** Bring in .docx files with their headings, formatting, footnotes and pictures.
-- **Export Options:** Export your work to PDF, Word, and HTML.
-- **Bilingual Support:** Write in both Arabic and English, with an English or a right-to-left Arabic interface (Settings, then Language).
+## المكتبة · Library
 
-## Screenshots
+ارجع لآخر صفحة كتبتها، أو اختَر مشروعًا من الرف. انقر بزر الفأرة الأيمن على الغلاف لتغييره.
 
-These screenshots show the earlier Nibras interface.
+Resume the last page or choose a project from the shelf. Right-click a cover to change its image or cloth colour.
 
-![Library](docs/home.png)
+![مكتبة حبكة بأغلفة المشاريع وآخر المستندات · Project library and recent documents](docs/home.png)
 
-![Writing page](docs/editor.png)
+## المحرر · Editor
+
+رتّب فصولك في الشريط الجانبي، واستخدم شريط التنسيق أسفل الصفحة. فعّل وضع التركيز لإخفاء الأدوات أثناء الكتابة.
+
+Organize chapters in the sidebar, format text from the floating toolbar, or enter focus mode to hide the controls.
+
+![محرر رواية بريد البحر · Arabic manuscript with chapter navigation](docs/editor.png)
+
+## الشخصيات · Characters
+
+أنشئ ملفًا لكل شخصية، وسجّل أهدافها وأسرارها. اسحب الشخصيات على الخريطة لتوضيح العلاقات بينها، أو اعرض قائمة الأسماء بجوار النص.
+
+Give each character a profile with goals and secrets. Drag characters around the relationship map or keep the cast list beside your manuscript.
+
+![خريطة شخصيات رواية بريد البحر · Relationship map for a sample novel](docs/relationships.png)
+
+<a id="arabic"></a>
+## دليل الاستخدام
+
+<div dir="rtl">
+
+### البدء
+
+1. نزّل ملف التثبيت من [صفحة الإصدارات](https://github.com/lil-owar/Nibras/releases/latest). لو عندك نسخة نبراس، هتلاقي مكتبتك في مكانها المعتاد.
+2. اختَر العربية من الإعدادات، ثم اللغة. أنشئ مشروعًا جديدًا وافتح المخطوطة.
+3. استخدم زر **+** لإضافة قسم الشخصيات أو الملاحظات أو البحث أو لوحة الأفكار. عند إزالة قسم، تنتقل محتوياته إلى المحذوفات.
+
+### أثناء الكتابة
+
+- **البحث** — استخدم <kbd>Ctrl+K</kbd> للبحث في المشاريع والشخصيات، و<kbd>Ctrl+F</kbd> داخل الصفحة، و<kbd>Ctrl+H</kbd> للاستبدال. يتجاهل البحث التشكيل واختلاف أشكال الألف.
+- **التركيز** — اضغط <kbd>Ctrl+Shift+F</kbd> للكتابة دون أدوات، و<kbd>Esc</kbd> للعودة. يحفظ التطبيق تعديلاتك تلقائيًا.
+- **الملاحظات والحواشي** — حدّد النص واضغط <kbd>Ctrl+Alt+M</kbd> لملاحظة خاصة لا تظهر عند التصدير، أو <kbd>Ctrl+Alt+F</kbd> لحاشية تظهر في الملف.
+- **لوحة الأفكار** — انقر مرتين لإضافة بطاقة، واسحب من حافتها لرسم سهم. أضف صورًا وروابط وملفات PDF، وصدّر اللوحة كصورة PNG.
+- **الاستيراد والتصدير** — استورد مستند Word من زر الإضافة بجوار المخطوطة. تتحول الجداول إلى فقرات. يمكنك تصدير النص إلى Word أو PDF أو HTML.
+
+### حفظ نسخة احتياطية
+
+من الإعدادات، افتح النسخ الاحتياطي واختر مجلدًا خارج المكتبة. تشمل النسخة الكاملة الكتابات والصور. يمكنك جدولة النسخ يوميًا أو أسبوعيًا أثناء تشغيل التطبيق. يحتفظ البرنامج بآخر خمس نسخ تلقائية وبالمكتبة السابقة عند الاستعادة.
+
+</div>
+
+<a id="english"></a>
+## English guide
+
+Choose **Settings → Language** for English or Arabic. New projects start with a manuscript. Use **+** to add Characters, Project notes, Research or Canvas. Removing a section moves its contents to the Trash. Search groups matches by chapter, character, note and research item.
+
+### Writing tools
+
+| Tool | How to reach it |
+|---|---|
+| Search all projects | Ctrl+K, or Search |
+| Find and replace in a page | Ctrl+F to find, Ctrl+H to replace |
+| Import from Word | The + beside Manuscript, Project notes or Research. Tables become plain paragraphs; alignment and page layout are not kept |
+| Note on selected text | Ctrl+Alt+M (left out of exports) |
+| Footnote | Ctrl+Alt+F (end of document in PDF and HTML, bottom of page in Word) |
+| Page setup | Export, then Page setup (per project) |
+| Canvas | From the sidebar: double-click to add a card, drag from a card's edge to draw an arrow, double-click an arrow to label it. + PDF and + Link add files and web pages, Ctrl+F searches, Export image saves a PNG |
+| Add to references | Right-click selected text or an image |
+| Cut, paste and spelling | Right-click |
+
+### Shortcuts (Ctrl, or ⌘ on macOS)
+
+| Shortcut | Action |
+|---|---|
+| Ctrl+Shift+F | Focus mode (Esc to leave) |
+| Ctrl+\ | Show or hide the sidebar |
+| Ctrl+S | Save now (saving is already automatic) |
+| Ctrl+B / I / U | Bold, italic, underline |
 
 ## Install (Windows)
 
-Download the installer from the [latest release](https://github.com/lil-owar/Nibras/releases/latest). Older releases use the name `Nibras-Setup`.
+Get the installer from [GitHub Releases](https://github.com/lil-owar/Nibras/releases/latest). Installed Windows copies check for updates. Existing Nibras libraries and full backups remain compatible.
 
 ## Run from source
 
@@ -59,33 +116,6 @@ npm start
 The first run needs an internet connection to download the libraries and Electron. Run the tests with `npm test`.
 
 With Node.js installed you can also double-click `Nibras.bat` (Windows) or `Nibras.command` (macOS). On Windows, `Create Shortcut.bat` adds a desktop shortcut.
-
-## Home screen
-
-Habka opens on your library: continue the last page, browse projects by cover, and open recent documents. Projects without a picture get a cloth binding whose colour you can change, and the shelf can be sorted and filtered. Press **Library** at the top of the sidebar to return to it.
-
-## Writing tools
-
-| Tool | How to reach it |
-|---|---|
-| Search all projects | Ctrl+K, or Search |
-| Find and replace in a page | Ctrl+F to find, Ctrl+H to replace |
-| Import from Word | The + beside Manuscript, Project notes or Research. Tables become plain paragraphs; alignment and page layout are not kept |
-| Note on selected text | Ctrl+Alt+M (left out of exports) |
-| Footnote | Ctrl+Alt+F (end of document in PDF and HTML, bottom of page in Word) |
-| Page setup | Export, then Page setup (per project) |
-| Canvas | From the sidebar: double-click to add a card, drag from a card's edge to draw an arrow, double-click an arrow to label it. + PDF and + Link add files and web pages, Ctrl+F searches, Export image saves a PNG |
-| Add to references | Right-click selected text or an image |
-| Cut, paste and spelling | Right-click |
-
-## Shortcuts (Ctrl, or ⌘ on macOS)
-
-| Shortcut | Action |
-|---|---|
-| Ctrl+Shift+F | Focus mode (Esc to leave) |
-| Ctrl+\ | Show or hide the sidebar |
-| Ctrl+S | Save now (saving is already automatic) |
-| Ctrl+B / I / U | Bold, italic, underline |
 
 ## Where your writing is stored
 
