@@ -10,4 +10,4 @@
 
 ---
 
-On Windows, installed copies update themselves. New users: download the `Nibras-Setup` file below.
+On Windows, installed copies update themselves. New users: download the `Habka-Setup` file below.

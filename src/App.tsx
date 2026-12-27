@@ -326,7 +326,7 @@ export function App() {
   async function installUpdate() {
     (document.activeElement as HTMLElement | null)?.blur()
     if (await saver.flush()) {
-      setToast({ text: t('Closing to install the update. Nibras will open again by itself.') })
+      setToast({ text: t('Closing to install the update. Habka will open again by itself.') })
       await bridge.update.install()
     }
     else setToast({ text: t('Not saved yet, so the update is waiting.') })

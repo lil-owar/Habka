@@ -67,7 +67,7 @@ export function Settings({ ui, setUi, languages, update, onInstall, onRestore, o
     if (!info) return
     setQuestion({
       title: t('Restore this backup?'), yes: t('Restore and restart'), run: onRestore,
-      body: t('Backup from {when} (projects: {projects}, pages: {pages}). It replaces your current library, which is kept in a separate folder. Nibras will restart.', { when: when(info.createdAt), projects: info.projects, pages: info.pages }),
+      body: t('Backup from {when} (projects: {projects}, pages: {pages}). It replaces your current library, which is kept in a separate folder. Habka will restart.', { when: when(info.createdAt), projects: info.projects, pages: info.pages }),
     })
   }
 
@@ -109,7 +109,7 @@ export function Settings({ ui, setUi, languages, update, onInstall, onRestore, o
                 {ui.backupEvery !== 'off' && <>
                   <p dir="ltr">{ui.backupFolder}</p>
                   <button type="button" className="text-action" onClick={() => { changeFolder().catch(report) }}>{t('Change folder…')}</button>
-                  <p>{backup.error ? t('Last attempt failed: {why}', { why: t(backup.error) }) : backup.lastAuto ? t('Last automatic backup: {when}.', { when: when(new Date(backup.lastAuto).toISOString()) }) : t('No automatic backup yet.')} {t('The newest 5 are kept. Backups are made while Nibras is open.')}</p>
+                  <p>{backup.error ? t('Last attempt failed: {why}', { why: t(backup.error) }) : backup.lastAuto ? t('Last automatic backup: {when}.', { when: when(new Date(backup.lastAuto).toISOString()) }) : t('No automatic backup yet.')} {t('The newest 5 are kept. Backups are made while Habka is open.')}</p>
                 </>}
                 {message && <p role="status" className="notice" dir="auto">{message}</p>}
               </section>

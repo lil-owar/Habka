@@ -28,7 +28,7 @@ app.whenReady().then(() => {
   try {
     store = openStore(dataRoot)
   } catch (error) {
-    dialog.showErrorBox(say('Nibras could not open your library', 'تعذّر على نبراس فتح مكتبتك'), `${error.message}\n\n${dataRoot}`)
+    dialog.showErrorBox(say('Habka could not open your library', 'تعذّر على حبكة فتح مكتبتك'), `${error.message}\n\n${dataRoot}`)
     return app.exit(1)
   }
   try { store.backup() } catch (error) { console.error('Backup failed', error) }

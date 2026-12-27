@@ -2,7 +2,7 @@
 // A test fails when a t('…') in src/ has no entry here.
 export const AR = {
   // Library
-  'Nibras': 'نبراس',
+  'Habka': 'حبكة',
   'Library': 'المكتبة', 'New document': 'صفحة جديدة', 'In which project?': 'في أي مشروع؟', 'New project': 'مشروع جديد',
   'Search': 'بحث', 'Trash': 'المحذوفات', 'Settings': 'الإعدادات', 'Full screen (F11)': 'ملء الشاشة (F11)', 'Leave full screen (Esc)': 'الخروج من ملء الشاشة (Esc)', 'Full screen': 'ملء الشاشة',
   'Light or dark': 'فاتح أو داكن', 'Toggle theme': 'تبديل المظهر', 'Continue Writing': 'تابع الكتابة', 'Continue writing →': 'تابع الكتابة ←', 'Continue writing': 'تابع الكتابة',
@@ -32,7 +32,7 @@ export const AR = {
   'An empty desk.': 'مكتب خالٍ.', 'Start a new page': 'ابدأ صفحة جديدة',
   // Messages
   'Undo': 'تراجع', 'Dismiss': 'إغلاق', 'Canvas moved to Trash': 'نُقلت اللوحة إلى المحذوفات', 'Deleted “{name}”': 'حُذف «{name}»',
-  'Select the words your note is about first.': 'حدّد أولاً الكلمات التي تخصّها الملاحظة.', 'Closing to install the update. Nibras will open again by itself.': 'سيُغلق البرنامج لتثبيت التحديث ثم يُفتح وحده.', 'Not saved yet, so the update is waiting.': 'لم يكتمل الحفظ بعد، فالتحديث ينتظر.',
+  'Select the words your note is about first.': 'حدّد أولاً الكلمات التي تخصّها الملاحظة.', 'Closing to install the update. Habka will open again by itself.': 'سيُغلق البرنامج لتثبيت التحديث ثم يُفتح وحده.', 'Not saved yet, so the update is waiting.': 'لم يكتمل الحفظ بعد، فالتحديث ينتظر.',
   'Not saved yet, so nothing was restored.': 'لم يكتمل الحفظ، فلم يُستعد شيء.', 'Not saved yet, so the page is staying open.': 'لم يكتمل الحفظ، فستبقى الصفحة مفتوحة.', 'Save failed, so nothing was exported.': 'فشل الحفظ، فلم يُصدَّر شيء.', 'Exported to {path}': 'صُدّر إلى {path}',
   'Could not import {list}': 'تعذّر استيراد {list}', 'Imported. {n} picture(s) in an unsupported format were left out.': 'تم الاستيراد، وتُركت صور بصيغة غير مدعومة (العدد: {n}).', 'Could not add {name}: {why}': 'تعذّرت إضافة {name}: {why}', 'This is not a readable .docx file': 'ليس ملف ‎.docx يمكن قراءته',
   // Toolbar
@@ -75,14 +75,14 @@ export const AR = {
   'Delete old items now?': 'حذف العناصر القديمة الآن؟', '{n} older than {days} in the Trash will be deleted permanently.': 'في المحذوفات {n} أقدم من {days}، وستُحذف نهائياً.',
   'Backup': 'النسخ الاحتياطي', 'A full backup is a folder with all your writing and pictures. Keep one on another disk or a USB stick.': 'النسخة الكاملة مجلد فيه كل كتابتك وصورك. احتفظ بواحدة على قرص آخر أو فلاشة.',
   'Back up now…': 'انسخ الآن…', 'Restore a backup…': 'استعادة نسخة…', 'Automatic': 'تلقائي', 'Automatic backup': 'النسخ التلقائي', 'Off': 'متوقف', 'Every day': 'كل يوم', 'Every week': 'كل أسبوع', 'Change folder…': 'تغيير المجلد…',
-  'Last attempt failed: {why}': 'فشلت المحاولة الأخيرة: {why}', 'Last automatic backup: {when}.': 'آخر نسخة تلقائية: {when}.', 'No automatic backup yet.': 'لا نسخة تلقائية بعد.', 'The newest 5 are kept. Backups are made while Nibras is open.': 'تُحفظ أحدث 5 نسخ. النسخ يعمل أثناء فتح البرنامج.', 'Backup saved in {path}': 'حُفظت النسخة في {path}',
-  'Restore this backup?': 'استعادة هذه النسخة؟', 'Restore and restart': 'استعد وأعد التشغيل', 'Backup from {when} (projects: {projects}, pages: {pages}). It replaces your current library, which is kept in a separate folder. Nibras will restart.': 'نسخة بتاريخ {when} (المشاريع: {projects}، الصفحات: {pages}). ستحل محل مكتبتك الحالية، وتُحفظ الحالية في مجلد منفصل، ثم يُعاد تشغيل البرنامج.',
-  'Updates arrive in the installed app': 'التحديثات تصل في النسخة المثبّتة', 'Checking…': 'جارٍ البحث…', 'You have the latest version': 'عندك أحدث إصدار', 'Version {v} is available': 'الإصدار {v} متاح', 'Downloading {v}… {n}%': 'تنزيل {v}… {n}%', 'Version {v} is ready': 'الإصدار {v} جاهز', 'Could not check for updates': 'تعذّر البحث عن تحديثات', 'Nibras {v}': 'نبراس {v}',
+  'Last attempt failed: {why}': 'فشلت المحاولة الأخيرة: {why}', 'Last automatic backup: {when}.': 'آخر نسخة تلقائية: {when}.', 'No automatic backup yet.': 'لا نسخة تلقائية بعد.', 'The newest 5 are kept. Backups are made while Habka is open.': 'تُحفظ أحدث 5 نسخ. النسخ يعمل أثناء فتح البرنامج.', 'Backup saved in {path}': 'حُفظت النسخة في {path}',
+  'Restore this backup?': 'استعادة هذه النسخة؟', 'Restore and restart': 'استعد وأعد التشغيل', 'Backup from {when} (projects: {projects}, pages: {pages}). It replaces your current library, which is kept in a separate folder. Habka will restart.': 'نسخة بتاريخ {when} (المشاريع: {projects}، الصفحات: {pages}). ستحل محل مكتبتك الحالية، وتُحفظ الحالية في مجلد منفصل، ثم يُعاد تشغيل البرنامج.',
+  'Updates arrive in the installed app': 'التحديثات تصل في النسخة المثبّتة', 'Checking…': 'جارٍ البحث…', 'You have the latest version': 'عندك أحدث إصدار', 'Version {v} is available': 'الإصدار {v} متاح', 'Downloading {v}… {n}%': 'تنزيل {v}… {n}%', 'Version {v} is ready': 'الإصدار {v} جاهز', 'Could not check for updates': 'تعذّر البحث عن تحديثات', 'Habka {v}': 'حبكة {v}',
   'Download': 'تنزيل', 'Restart and update': 'أعد التشغيل وحدّث', 'Check for updates': 'البحث عن تحديثات', 'Update available': 'يوجد تحديث', 'Later': 'لاحقاً', 'Downloading… {n}%': 'جارٍ التنزيل… {n}%',
   'Version {v}': 'الإصدار {v}', 'Not published yet': 'لم يُنشر بعد', 'Installed': 'المثبّت',
   // Errors from the library
   'Canvas not found': 'اللوحة غير موجودة', 'Document not found': 'الصفحة غير موجودة', 'Refusing to save an invalid canvas': 'رُفض حفظ لوحة غير سليمة', 'Refusing to save invalid content': 'رُفض حفظ محتوى غير سليم', 'Sections cannot be nested': 'لا يمكن وضع قسم داخل قسم', 'Invalid section': 'قسم غير صالح',
-  'Choose a folder outside the library itself': 'اختر مجلداً خارج المكتبة نفسها', 'That folder is not available': 'هذا المجلد غير متاح', 'This folder is not a Nibras backup': 'هذا المجلد ليس نسخة احتياطية من نبراس', 'This backup is damaged': 'هذه النسخة تالفة', 'This backup was made by a newer version of Nibras. Update the app first.': 'هذه النسخة من إصدار أحدث. حدّث البرنامج أولاً.',
+  'Choose a folder outside the library itself': 'اختر مجلداً خارج المكتبة نفسها', 'That folder is not available': 'هذا المجلد غير متاح', 'This folder is not a Habka backup': 'هذا المجلد ليس نسخة احتياطية من حبكة', 'This backup is damaged': 'هذه النسخة تالفة', 'This backup was made by a newer version of Habka. Update the app first.': 'هذه النسخة من إصدار أحدث. حدّث البرنامج أولاً.',
   'Image not found': 'الصورة غير موجودة', 'Project not found': 'المشروع غير موجود', 'Select some words first': 'حدّد بعض الكلمات أولاً', 'Only PNG, JPEG, GIF and WebP images are supported': 'المدعوم صور PNG وJPEG وGIF وWebP فقط', 'This is not a PDF file': 'هذا ليس ملف PDF', 'PDF files up to 200 MB can be added': 'أقصى حجم لملف PDF هو 200 ميجابايت', 'Version not found': 'النسخة غير موجودة',
   'This is not a web address': 'هذا ليس عنوان ويب', 'Only http and https links can be opened': 'تُفتح روابط http وhttps فقط', 'This PDF is missing': 'ملف PDF هذا مفقود', 'The picture could not be made': 'تعذّر صنع الصورة',
   // The new library and writing desk
