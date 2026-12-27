@@ -1,0 +1,60 @@
+const {test}=require('node:test')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+test('private sync: single-use, approval, isolation, stale writes, tamper detection and revocation',async()=>{
+  const {PGlite}=await import('@electric-sql/pglite')
+  const db=new PGlite()
+  try {
+    await db.exec('create role anon; create role authenticated;')
+    await db.exec(fs.readFileSync('sync/setup.sql','utf8'))
+    const c=await import('../sync/core.mjs')
+    const a=c.owner(),b=c.owner()
+    const allowed=c.fresh()
+    await db.query('insert into habka_private.activations values ($1)',[await c.hash(allowed)])
+    await db.exec('set role anon')
+    const rpc=async(op,args)=>(await db.query('select public.habka_sync($1,$2::jsonb) as data',[op,JSON.stringify(args)])).rows[0].data
+    await assert.rejects(db.query('select * from habka_private.vaults'))
+    const claim={token:allowed,id:a.id,ownerHash:await c.hash(a.token)}
+    await rpc('claim',claim)
+    await assert.rejects(rpc('claim',{...claim,id:b.id}))
+    await assert.rejects(c.read(rpc,{...b,id:a.id}))
+    const i=await c.invite(rpc,a,{})
+    const phone=await c.join(rpc,JSON.parse(i.qr))
+    assert.equal(await phone.collect(),null)
+    await assert.rejects(c.join(rpc,JSON.parse(i.qr)))
+    const request=await i.pending()
+    assert.equal(await c.code(request),phone.code)
+    await i.approve(request)
+    await assert.rejects(i.approve(request))
+    const d=await phone.collect()
+    assert.equal(d.key,a.key)
+    await assert.rejects(rpc('devices',c.auth(d)))
+    await c.write(rpc,a,{rev:0,projects:[{title:'تجربة'}]})
+    assert.equal((await c.read(rpc,d)).projects[0].title,'تجربة')
+    await assert.rejects(c.write(rpc,d,{rev:0,projects:[]}))
+    const raw=await rpc('read',c.auth(a))
+    assert.ok(!raw.payload.includes('تجربة'))
+    assert.throws(()=>c.open(raw.payload,b.key))
+    await rpc('revoke',{...c.auth(a),hash:request.hash})
+    await assert.rejects(c.read(rpc,d))
+  } finally {await db.close()}
+})
+test('simultaneous edits keep both copies, including after retry',async()=>{
+  const c=await import('../sync/core.mjs')
+  const {openStore}=require('../electron/store/index.cjs')
+  const root=fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'habka-sync-'))
+  const s=openStore(root)
+  try {
+    const projectId=s.createProject('test').id
+    const id=s.createDocument({projectId,title:'one'}).id
+    const doc=s.getDocument(id)
+    const draft={...doc,title:'phone',base:await c.digest(doc),uid:'abc'}
+    s.saveDocument(id,{title:'desktop'})
+    await c.applyDraft(s,draft)
+    await c.applyDraft(s,draft)
+    assert.equal(s.getDocument(id).title,'desktop')
+    assert.equal(s.listDocuments(projectId).length,2)
+    await c.applyDraft(s,{...draft,base:await c.digest(s.getDocument(id))})
+    assert.equal(s.getDocument(id).title,'phone')
+  } finally {s.close();fs.rmSync(root,{recursive:true,force:true})}
+})

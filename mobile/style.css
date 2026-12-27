@@ -1,0 +1,19 @@
+*{box-sizing:border-box}
+body{margin:0;background:#faf5ea;color:#32291f;font:17px/1.8 'IBM Plex Sans Arabic',sans-serif}
+main{max-width:680px;margin:auto;padding:calc(22px + env(safe-area-inset-top)) 22px 100px}
+.welcome{padding-top:22vh}
+h1,h2,input{font:38px/1.6 Amiri,serif;margin:20px 0 10px}
+h2{font-size:29px}
+h3,small{font-size:14px;color:#90603c;overflow-wrap:anywhere}
+article{background:#fffdf7;border:1px solid #e9dece;border-radius:22px;padding:0 20px 24px;margin:10px 0}
+button{font:inherit;color:#fff8ef;background:#574131;border:0;border-radius:14px;padding:8px 18px}
+button:disabled{opacity:.55}
+header,.row,footer{display:flex;align-items:center;justify-content:space-between}
+.row,details{width:100%;background:none;color:inherit;border-top:1px solid #eee4d8;border-radius:0;padding:13px 0;text-align:start}
+summary img{height:44px;width:44px;border-radius:50%;object-fit:cover;vertical-align:middle}
+input{width:100%;background:none;border:none;color:inherit;font-size:30px}
+.tiptap{min-height:55vh;outline:none;font:23px/1.95 Amiri,serif;overflow-wrap:anywhere}
+.tiptap img{max-width:100%}
+.image-bar,.image-handle{display:none}
+footer{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#302720;border-radius:18px;padding:6px}
+footer button{background:none;padding:6px 12px;white-space:nowrap}

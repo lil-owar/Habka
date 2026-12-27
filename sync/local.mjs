@@ -1,0 +1,26 @@
+import {get,set} from 'idb-keyval'
+// A browser-bound, non-exportable wrapping key. Never persist plaintext drafts.
+async function key() {
+  let k=await get('habka-wrap')
+  if(!k) {
+    k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+    await set('habka-wrap',k)
+  }
+  return k
+}
+export async function load() {
+  const rec=await get('habka-state')
+  if(!rec) return null
+  const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:rec.iv},await key(),rec.cipher)
+  return JSON.parse(new TextDecoder().decode(raw))
+}
+let saving=Promise.resolve()
+export function persist(state) {
+  const raw=new TextEncoder().encode(JSON.stringify(state))
+  saving=saving.catch(()=>{}).then(async()=>{
+    const iv=crypto.getRandomValues(new Uint8Array(12))
+    const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(),raw)
+    await set('habka-state',{iv,cipher})
+  })
+  return saving
+}
