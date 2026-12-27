@@ -224,7 +224,6 @@ export function Sidebar({ projects, project, docs, currentId, renaming, setRenam
 
       <footer>
         <button type="button" className="nav" title={t('Trash')} onClick={actions.goTrash}><Icon name="trash" />{t('Trash')}</button>
-        <div className="rail-rule" />
         <RailFoot {...foot} />
       </footer>
     </nav>

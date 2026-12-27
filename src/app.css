@@ -183,7 +183,7 @@ main { flex:1; min-width:0; display:flex; flex-direction:column; }
 .row-menu { opacity:0; padding-top:5px; }
 .row:hover .row-menu, .row-menu:focus-within { opacity:1; }
 .empty { display:block; padding:4px 12px 4px 38px; color:var(--muted); font:italic 13px 'Literata',serif; }
-.sidebar footer { display:flex; justify-content:space-between; padding:10px; border-top:1px solid var(--rule); }
+.sidebar footer { display:flex; justify-content:space-between; padding:8px 12px; border-top:1px solid var(--rule); }
 
 .menu.context { position:fixed; top:0; z-index:60; min-width:210px; max-height:calc(100vh - 16px); }
 .context > button { display:flex; justify-content:space-between; gap:24px; }
@@ -458,9 +458,9 @@ span.nav { cursor:default; }
 .sidebar header { padding:14px 10px 12px; }
 .sidebar header > .popover, .sidebar header > .rename, .sidebar header > .project-meta { margin-inline:10px; }
 .sidebar .home-link { margin:0 0 12px; font-size:13px; }
-.sidebar footer { flex-direction:column; justify-content:flex-start; gap:2px; padding:8px 10px 10px; }
-.sidebar footer .rail-rule { margin:5px 8px; }
-.sidebar footer .nav { height:30px; }
+.sidebar footer .nav { width:36px; height:36px; padding:0; justify-content:center; font-size:0; gap:0; }
+.sidebar footer .nav svg { width:18px; height:18px; }
+.sidebar footer .update-anchor.waiting::before { top:4px; inset-inline-end:4px; }
 .heading h2 { font-size:12px; letter-spacing:0; text-transform:none; }
 .row { border-radius:6px; }
 .row.active { background:var(--hover); box-shadow:none; }
@@ -493,13 +493,6 @@ span.nav { cursor:default; }
 .focus .dock { display:none; }
 .tool:active:not(:disabled), .nav:active { transform:scale(.96); }
 @media (max-width:1100px) { .page:not(.sheet) { padding-inline:32px; } }
-/* A short window: the foot of the writing sidebar becomes a row of icons. */
-@media (max-height:700px) {
-  .sidebar footer { flex-direction:row; justify-content:space-between; }
-  .sidebar footer .rail-rule { display:none; }
-  .sidebar footer .nav { width:32px; padding:0; justify-content:center; font-size:0; gap:0; }
-  .sidebar footer .update-popup { font-size:13px; }
-}
 
 /* Characters: a small private encyclopedia, on the same paper as the page. */
 .solid { display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:7px; background:var(--accent); color:var(--paper); font-weight:600; }
