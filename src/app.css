@@ -634,3 +634,4 @@ span.nav { cursor:default; }
 .match-options button[aria-pressed=true] { color:var(--accent); background:var(--paper); }
 .related-page { display:grid; width:100%; gap:3px; padding:8px; text-align:start; border-radius:6px; overflow-wrap:anywhere; }
 .related-page:hover, .match-options button:hover { background:var(--hover); }
+.pairing textarea,.pairing input { user-select:text; background:var(--paper); color:var(--ink); border:1px solid var(--rule); border-radius:8px; padding:8px; }

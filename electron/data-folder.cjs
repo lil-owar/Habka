@@ -4,6 +4,7 @@ const path = require('node:path')
 
 function chooseDataFolder(app) {
   if (process.env.MIHBAR_DATA) app.setPath('userData', process.env.MIHBAR_DATA)
+  else if (require('../package.json').habkaPreview) app.setPath('userData', path.join(app.getPath('appData'), 'HabkaPreview'))
   else {
     // Keep the same library and Chromium profile when productName changes to Habka.
     app.setPath('userData', path.join(app.getPath('appData'), 'Nibras'))

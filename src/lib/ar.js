@@ -1,6 +1,7 @@
 // Arabic wording of the interface, keyed by the English text used in the code.
 // A test fails when a t('…') in src/ has no entry here.
 export const AR = {
+  'Device sync': 'مزامنة الأجهزة',
   // Library
   'Habka': 'حبكة',
   'Library': 'المكتبة', 'New document': 'صفحة جديدة', 'In which project?': 'في أي مشروع؟', 'New project': 'مشروع جديد',

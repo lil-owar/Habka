@@ -16,7 +16,7 @@ function plainNotes(notes) {
 
 // Only the installed Windows app can replace itself (macOS would need a signed build).
 function setupUpdates(getWindow, beforeInstall) {
-  const supported = app.isPackaged && process.platform === 'win32'
+  const supported = !require('../package.json').habkaPreview && app.isPackaged && process.platform === 'win32'
   let status = { state: supported ? 'idle' : 'unsupported', version: app.getVersion() }
   let notes = '' // what is new in the version being offered
   const report = (next) => {

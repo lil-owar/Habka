@@ -1,3 +1,4 @@
+import { Sync } from './Sync'
 import { useEffect, useState } from 'react'
 import { BackupInfo, FONTS, Ui, UpdateStatus, bridge, store } from '../lib/api'
 import { when } from '../lib/date'
@@ -10,10 +11,11 @@ import { Select } from './ui'
 const TRASH_DAYS = [0, 7, 30, 90, 365]
 const days = (n: number) => n ? t('After {n}', { n: count(n, 'day') }) : t('Never')
 
-export type SettingsTab = 'general' | 'writing' | 'data' | 'updates' | 'news'
-const TABS: [SettingsTab, string][] = [['general', 'General'], ['writing', 'Writing'], ['data', 'Backup and Trash'], ['updates', 'Updates'], ['news', 'What’s new']]
+export type SettingsTab = 'sync' | 'general' | 'writing' | 'data' | 'updates' | 'news'
+const TABS: [SettingsTab, string][] = [['general', 'General'], ['writing', 'Writing'], ['data', 'Backup and Trash'], ['sync', 'Device sync'], ['updates', 'Updates'], ['news', 'What’s new']]
 
-export function Settings({ beforeBackup, ui, setUi, languages, update, onInstall, onRestore, onClose }: {
+export function Settings({ home, beforeBackup, ui, setUi, languages, update, onInstall, onRestore, onClose }: {
+  home: boolean
   beforeBackup: () => Promise<void>
   ui: Ui; setUi: (patch: Partial<Ui>) => void; languages: string[]; update: UpdateStatus | null
   onInstall: () => void; onRestore: () => void; onClose: () => void
@@ -124,6 +126,7 @@ export function Settings({ beforeBackup, ui, setUi, languages, update, onInstall
               <Updates status={update} onInstall={onInstall} />
               {update.notes && ['available', 'downloading', 'ready'].includes(update.state) && <p className="release-notes" dir="auto">{update.notes}</p>}
             </>}
+            {tab === 'sync' && <Sync home={home} beforeBackup={beforeBackup}/>}
             {tab === 'news' && <PatchNotes installed={update?.version} />}
           </div>
         </div>

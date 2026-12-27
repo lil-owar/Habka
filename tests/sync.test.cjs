@@ -58,3 +58,57 @@ test('simultaneous edits keep both copies, including after retry',async()=>{
     assert.equal(s.getDocument(id).title,'phone')
   } finally {s.close();fs.rmSync(root,{recursive:true,force:true})}
 })
+test('clean-profile recovery keeps page IDs, hierarchy, cast, portraits and relationships',async()=>{
+  const {snapshot}=await import('../sync/desktop.mjs')
+  const {openStore}=require('../electron/store/index.cjs')
+  const path=require('node:path')
+  const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'habka-restore-'))
+  const a=openStore(path.join(root,'a')),b=openStore(path.join(root,'b'))
+  const original=global.fetch
+  try {
+    const projectId=a.createProject('sample').id
+    const parentId=a.createDocument({projectId,kind:'section'}).id
+    const doc=a.createDocument({projectId,parentId,title:'title'})
+    const x=a.createCharacter(projectId,'A'),y=a.createCharacter(projectId,'B')
+    const bytes=fs.readFileSync('assets/icon.png')
+    const photo=a.importAsset({projectId,bytes,name:'profile',width:100,height:100})
+    a.saveCharacter(x.id,{portraitId:photo.id})
+    a.createRelationship({fromId:x.id,toId:y.id,type:'friend'})
+    global.fetch=async()=>new Response(bytes,{headers:{'Content-Type':'image/png'}})
+    const data=await snapshot(a)
+    b.recoverLibrary(data)
+    assert.equal(b.getDocument(doc.id).parentId,parentId)
+    assert.deepEqual(fs.readFileSync(b.getAsset(photo.id).path),bytes)
+    assert.equal(b.listCharacters(projectId).relationships[0].type,'friend')
+    assert.throws(()=>b.recoverLibrary(data))
+  }finally{global.fetch=original;a.close();b.close();fs.rmSync(root,{recursive:true,force:true})}
+})
+test('desktop round trip with a pending phone draft and a stale offline draft',async()=>{
+  const c=await import('../sync/core.mjs')
+  const {syncDesktop}=await import('../sync/desktop.mjs')
+  const {openStore}=require('../electron/store/index.cjs')
+  const root=fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'habka-roundtrip-'))
+  const s=openStore(root)
+  let remote={rev:0,payload:null}
+  const rpc=async(op,args)=>{
+    if(op==='read')return remote
+    assert.equal(remote.rev,args.rev)
+    remote={payload:args.payload,rev:remote.rev+1}
+    return remote.rev
+  }
+  try{
+    const a=c.owner(),p=s.createProject('sample')
+    const id=s.createDocument({projectId:p.id,title:'Chapter'}).id
+    await syncDesktop(rpc,a,s)
+    let data=await c.read(rpc,a)
+    const doc=data.projects[0].docs[0]
+    await c.write(rpc,a,await c.submit(data,{id:{...doc,uid:'a',title:'Edited'}}))
+    await syncDesktop(rpc,a,s)
+    assert.equal(s.getDocument(id).title,'Edited')
+    data=await c.read(rpc,a)
+    await c.write(rpc,a,await c.submit(data,{id:{...doc,uid:'b',title:'Offline'}}))
+    assert.equal(await syncDesktop(rpc,a,s),1)
+    assert.equal(s.listDocuments(p.id).length,2)
+    assert.equal((await c.read(rpc,a)).projects[0].docs.length,2)
+  }finally{s.close();fs.rmSync(root,{recursive:true,force:true})}
+})

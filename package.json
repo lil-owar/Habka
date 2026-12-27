@@ -11,6 +11,7 @@
     "dev": "node scripts/dev.mjs",
     "test": "node --test tests/*.test.cjs",
     "dist": "npm run build && electron-builder --publish never",
+    "preview:windows": "npm run build && electron-builder --config preview.cjs --dir --publish never",
     "android": "vite build mobile --outDir ../dist-mobile --emptyOutDir && cap sync android"
   },
   "dependencies": {

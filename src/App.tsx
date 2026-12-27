@@ -12,6 +12,7 @@ import { RelationMap } from './components/RelationMap'
 import { Confirm, Question } from './components/Dialog'
 import { UpdateOffer, UpdatePopup } from './components/UpdatePopup'
 import { Trash } from './components/Trash'
+import { AutoSync } from './components/Sync'
 import { Settings } from './components/Settings'
 import { History } from './components/History'
 import { Search } from './components/Search'
@@ -239,7 +240,7 @@ export function App() {
       setLanguage(uiRef.current.language)
       setUiState(uiRef.current)
       let list = await store.listProjects()
-      if (!list.length && !(await store.listDeletedProjects()).length) {
+      if (!import.meta.env.VITE_HABKA_URL && !list.length && !(await store.listDeletedProjects()).length) {
         const project = await store.createProject(t('My First Book'))
         const p = (text: string) => ({ type: 'paragraph', content: [{ type: 'text', text }] })
         await store.createDocument({
@@ -253,7 +254,7 @@ export function App() {
         })
         list = await store.listProjects()
       }
-      if (!list.length) list = [await store.createProject(t('My First Book'))]
+      if (!import.meta.env.VITE_HABKA_URL && !list.length) list = [await store.createProject(t('My First Book'))]
       setProjects(list)
       const project = list.find((p) => p.id === uiRef.current.projectId) ?? list[0]
       await showHome()
@@ -392,8 +393,9 @@ export function App() {
 
   const offer: UpdateOffer = { status: update, dismissed: dismissedUpdate, onDismiss: setDismissedUpdate, onInstall: () => { installUpdate().catch(fail) } }
   const settingsView = settingsOpen && (
-    <Settings beforeBackup={requireSaved} ui={ui} setUi={setUi} languages={languages} update={update} onClose={() => {
+    <Settings home={!!home} beforeBackup={requireSaved} ui={ui} setUi={setUi} languages={languages} update={update} onClose={() => {
       setSettingsOpen(false)
+      if (home && !trash) showHome().catch(fail)
       if (trash) showTrash().catch(fail)
     }} onInstall={() => { installUpdate().catch(fail) }} onRestore={() => { restoreBackup().catch(fail) }} />
   )
@@ -462,6 +464,11 @@ export function App() {
     }
     return (
       <>
+        {!settingsOpen && <AutoSync refresh={(warning: string) => {
+          if(warning)setToast({text:warning})
+          const turn=uiRef.current.documentId
+          store.home(turn).then(data=>setHome(current=>current?data:null)).catch(fail)
+        }}/>}
         <Home sort={ui.shelfSort} onSort={(shelfSort) => setUi({ shelfSort })} offer={offer} data={home} actions={homeActions} full={full} onSearch={() => setSearching(true)} onSettings={() => setSettingsOpen(true)} theme={ui.theme} onTrash={() => { showTrash().catch(fail) }} onFullScreen={() => bridge.fullScreen()} onTheme={() => setUi({ theme: ui.theme === 'light' ? 'dark' : 'light' })} />
         {settingsView}
         {toastView}

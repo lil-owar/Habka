@@ -85,19 +85,21 @@ export async function submit(data,changes) {
   }
   return data
 }
-export async function applyDraft(store,draft) {
+export async function applyDraft(store,draft,allowed=()=>true) {
   const doc=await store.getDocument(draft.id)
   if(doc.projectId!==draft.projectId || doc.kind!=='document') throw Error('الصفحة غير متطابقة')
   const current=await digest(doc)
   if(current===await digest(draft)) return
   if(current===draft.base) {
-    await store.saveDocument(doc.id,{title:draft.title,content:draft.content})
+    if(!allowed())throw Error('توقفت المزامنة عند فتح المحرر')
+    await store.saveDocument(doc.id,{expectedUpdate:doc.updatedAt,title:draft.title,content:draft.content})
     return
   }
-  const name=draft.title+' · نسخة الهاتف '+draft.uid
+  const name=draft.title+' · نسخة الهاتف '+draft.uid.slice(0,8)
   for(const other of await store.listDocuments(doc.projectId)) {
     if(other.title===name && JSON.stringify((await store.getDocument(other.id)).content)===JSON.stringify(draft.content)) return
   }
+  if(!allowed())throw Error('توقفت المزامنة عند فتح المحرر')
   await store.createDocument({projectId:doc.projectId,area:doc.area,parentId:doc.parentId,title:name,content:draft.content})
   return true
 }

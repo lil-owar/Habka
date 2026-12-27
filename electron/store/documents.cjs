@@ -46,6 +46,7 @@ function documentsMethods({ tx, get, all, run, stamp, now, api }) {
     saveDocument(id, patch) {
       return tx(() => {
         const row = liveDoc(id)
+        if (patch.expectedUpdate && patch.expectedUpdate !== row.updated_at) throw Error('Page changed during sync')
         const content = patch.content === undefined ? row.content : JSON.stringify(patch.content)
         if (patch.content !== undefined && patch.content?.type !== 'doc') throw new Error('Refusing to save invalid content')
         const title = patch.title ?? row.title
