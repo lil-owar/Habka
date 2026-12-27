@@ -57,8 +57,9 @@ export function Page({ doc, ui, onChange, onReady, onError, onNote, onFootnote, 
     textDirection: 'auto', // Arabic and Latin paragraphs each find their own direction
     editorProps: {
       attributes: { class: 'prose', spellcheck: 'true' },
-      scrollThreshold: { top: 24, bottom: 24, left: 0, right: 0 },
-      scrollMargin: { top: 24, bottom: 24, left: 0, right: 0 },
+      // Keeps the caret clear of the toolbar floating at the foot of the page.
+      scrollThreshold: { top: 24, bottom: 96, left: 0, right: 0 },
+      scrollMargin: { top: 24, bottom: 96, left: 0, right: 0 },
       handleClick: (_view, _pos, event) => {
         const word = (event.target as Element).closest?.('span[data-comment]')
         if (word && !penOn.current) setPeek({ id: word.getAttribute('data-comment')!, anchor: word.getBoundingClientRect() })

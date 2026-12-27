@@ -475,7 +475,7 @@ span.nav { cursor:default; }
 .page:not(.sheet) { min-height:calc(100% - 4px); margin-top:4px; max-width:min(calc(var(--measure) + 128px), calc(100% - 40px)); padding-inline:64px; background:var(--menu); border-radius:12px 12px 0 0; box-shadow:0 6px 24px rgba(50,38,20,.09); }
 
 /* Formatting floats at the foot of the page. */
-.dock { position:relative; order:1; flex:none; z-index:20; display:flex; flex-direction:column; align-items:center; gap:8px; padding:10px 12px 14px; pointer-events:none; transition:opacity .4s; }
+.dock { position:absolute; inset-inline:0; bottom:14px; z-index:20; display:flex; flex-direction:column; align-items:center; gap:8px; padding:0 12px; pointer-events:none; transition:opacity .4s; }
 .dock .toolbar { --bar:#27231E; --bar-ink:#FBF6EC; --bar-on:#46403A; flex-wrap:wrap; max-width:100%; gap:2px; padding:5px; background:var(--bar); color:var(--bar-ink); border:0; border-radius:14px; box-shadow:0 12px 30px rgba(20,14,6,.28); pointer-events:auto; }
 :root[data-theme='dark'] .dock .toolbar { --bar:#2C2925; --bar-ink:#EDE6D8; --bar-on:#48423A; }
 .dock .toolbar.extra { animation:dock-in .18s cubic-bezier(.2,.8,.2,1); }
