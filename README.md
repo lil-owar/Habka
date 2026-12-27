@@ -1,14 +1,24 @@
-# Nibras (نبراس)
+<p align="center">
+  <img src="public/logo.jpg" width="420" alt="حبكة · Habka">
+</p>
 
-<img src="assets/icon.png" width="96" alt="Nibras">
+# Habka · حبكة
 
-**A quiet space for your words**
+**From idea to final draft.**
 
-Nibras is a desktop writing application designed to provide a focused and organized environment for literary writing and long-form projects.
+<div dir="rtl">
 
-Whether you're writing a novel, essays, articles, or personal journals, Nibras brings your writing workspace, ideas, notes, and references together in one place.
+**من أول فكرة لآخر سطر.**
 
-Combining a clean, book-inspired interface with practical writing and organization tools, Nibras helps you focus on what matters most: your words.
+حبكة مساحة للكتابة بالعربية والإنجليزية. رتّب أفكارك على لوحة، وقسّم روايتك إلى فصول، واحتفظ بملاحظاتك ومراجعك بجوار النص. تظل كتاباتك على جهازك.
+
+</div>
+
+Habka brings chapters, drafts, notes and references together on your desktop. Map a story on the canvas, write in Arabic or English, then export your manuscript to Word, PDF or HTML.
+
+[Download for Windows](https://github.com/lil-owar/Nibras/releases/latest) · [Run from source](#run-from-source) · [Backups](#keeping-your-writing-safe)
+
+Previously called **Nibras**. Your library stays in its original folder and existing backups still work.
 
 ## Features
 
@@ -24,13 +34,9 @@ Combining a clean, book-inspired interface with practical writing and organizati
 - **Export Options:** Export your work to PDF, Word, and HTML.
 - **Bilingual Support:** Write in both Arabic and English, with an English or a right-to-left Arabic interface (Settings, then Language).
 
-## Philosophy
-
-Nibras is built around a simple idea: writing deserves its own space.
-
-Instead of treating writing as just another document-editing task, Nibras aims to create an environment where ideas can grow, projects can take shape, and words can become finished works.
-
 ## Screenshots
+
+These screenshots show the earlier Nibras interface.
 
 ![Library](docs/home.png)
 
@@ -38,7 +44,7 @@ Instead of treating writing as just another document-editing task, Nibras aims t
 
 ## Install (Windows)
 
-Download `Nibras-Setup` from the [releases page](https://github.com/lil-owar/Nibras/releases/latest) and run it. If Windows warns you, choose **More info**, then **Run anyway**. The app keeps itself up to date after that.
+Download the installer from the [latest release](https://github.com/lil-owar/Nibras/releases/latest). Older releases use the name `Nibras-Setup`.
 
 ## Run from source
 
@@ -56,7 +62,7 @@ With Node.js installed you can also double-click `Nibras.bat` (Windows) or `Nibr
 
 ## Home screen
 
-Nibras opens on your library: continue the last page, browse projects by cover, and open recent documents. Projects without a picture get a cloth binding whose colour you can change, and the shelf can be sorted and filtered. Press **Library** at the top of the sidebar to return to it.
+Habka opens on your library: continue the last page, browse projects by cover, and open recent documents. Projects without a picture get a cloth binding whose colour you can change, and the shelf can be sorted and filtered. Press **Library** at the top of the sidebar to return to it.
 
 ## Writing tools
 
@@ -122,7 +128,7 @@ tests/              data layer, export and interface tests (npm test)
 
 ## Keeping your writing safe
 
-- **Settings → Backup:** save a full backup (writing and pictures), restore one, or back up automatically every day or week to a folder you choose. The newest 5 automatic backups are kept, and they are made while Nibras is open. Restoring keeps the replaced library in a `library-before-restore-…` folder next to it.
+- **Settings → Backup:** save a full backup (writing and pictures), restore one, or back up automatically every day or week to a folder you choose. The newest 5 automatic backups are kept, and they are made while Habka is open. Restoring keeps the replaced library in a `library-before-restore-…` folder next to it.
 - **Earlier versions** (clock icon): see and restore previous versions of a page.
 - **Trash:** delete items permanently, empty it, or have old items removed after 7, 30, 90 or 365 days (off unless you turn it on).
 

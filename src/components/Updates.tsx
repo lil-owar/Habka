@@ -8,7 +8,7 @@ export function Updates({ status, onInstall }: { status: UpdateStatus; onInstall
   }[status.state]
   return (
     <footer className="updates">
-      <span>{t('Nibras {v}', { v: status.version })}</span>
+      <span>{t('Habka {v}', { v: status.version })}</span>
       {text && <span role="status">{text}</span>}
       {status.state === 'available' && <button type="button" className="text-action" onClick={() => bridge.update.download()}>{t('Download')}</button>}
       {status.state === 'ready' && <button type="button" className="text-action" onClick={onInstall}>{t('Restart and update')}</button>}

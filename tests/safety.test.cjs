@@ -122,7 +122,7 @@ test('bad folders are refused and the library is left alone', () => {
   fs.writeFileSync(path.join(broken, 'library.sqlite'), 'not a database')
   store.close()
   assert.throws(() => restoreLibrary(root, broken))
-  assert.throws(() => restoreLibrary(root, temp()), /not a Nibras backup/)
+  assert.throws(() => restoreLibrary(root, temp()), /not a Habka backup/)
   assert.ok(fs.existsSync(path.join(root, 'library.sqlite')))
 })
 

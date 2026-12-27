@@ -62,9 +62,9 @@ function lastAutoBackup(parent) {
 // Throws unless the folder holds a complete backup this version can open.
 function inspectBackup(folder) {
   let manifest
-  try { manifest = JSON.parse(fs.readFileSync(path.join(folder, MANIFEST), 'utf8')) } catch { throw new Error('This folder is not a Nibras backup') }
+  try { manifest = JSON.parse(fs.readFileSync(path.join(folder, MANIFEST), 'utf8')) } catch { throw new Error('This folder is not a Habka backup') }
   const file = path.join(folder, 'library.sqlite')
-  if (manifest.app !== 'Nibras' || !fs.existsSync(file)) throw new Error('This folder is not a Nibras backup')
+  if (manifest.app !== 'Nibras' || !fs.existsSync(file)) throw new Error('This folder is not a Habka backup')
   // Checked on a throwaway copy, so the backup itself is never written to.
   const temp = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'nibras-check-'))
   try {
@@ -73,7 +73,7 @@ function inspectBackup(folder) {
     try {
       if (db.prepare('PRAGMA integrity_check').get().integrity_check !== 'ok') throw new Error('This backup is damaged')
       const version = db.prepare('PRAGMA user_version').get().user_version
-      if (version > MIGRATIONS.length) throw new Error('This backup was made by a newer version of Nibras. Update the app first.')
+      if (version > MIGRATIONS.length) throw new Error('This backup was made by a newer version of Habka. Update the app first.')
       if (version < 1) throw new Error('This backup is damaged')
     } finally { db.close() }
   } finally { fs.rmSync(temp, { recursive: true, force: true }) }

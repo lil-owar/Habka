@@ -5,6 +5,8 @@ const path = require('node:path')
 function chooseDataFolder(app) {
   if (process.env.MIHBAR_DATA) app.setPath('userData', process.env.MIHBAR_DATA)
   else {
+    // Keep the same library and Chromium profile when productName changes to Habka.
+    app.setPath('userData', path.join(app.getPath('appData'), 'Nibras'))
     // The app used to be called Mihbar. Writing done then stays where it is and keeps being used.
     const old = path.join(app.getPath('appData'), 'Mihbar')
     const has = (dir) => fs.existsSync(path.join(dir, 'library', 'library.sqlite'))

@@ -6,7 +6,7 @@ const { say } = require('./say.cjs')
 function createWindow({ devUrl, icon }) {
   let mayClose = false
   const win = new BrowserWindow({
-    width: 1360, height: 860, minWidth: 820, minHeight: 560, backgroundColor: '#F8F5EF', title: 'Nibras', icon,
+    width: 1360, height: 860, minWidth: 820, minHeight: 560, backgroundColor: '#F8F5EF', title: 'Habka', icon,
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true },
   })
   win.webContents.setWindowOpenHandler(({ url }) => {

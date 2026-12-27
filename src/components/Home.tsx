@@ -80,7 +80,7 @@ export function Home({ data, actions, theme, sort, onSort, onTheme, onTrash, onF
   return (
     <div className="library">
       <nav className="rail" aria-label={t('Library')}>
-        <div className="brand"><img className="mark" src="./mark.png" alt="" /><span className="wordmark">{t('Nibras')}</span></div>
+        <div className="brand"><img className="mark" src="./mark.png" alt="" /><span className="wordmark">{t('Habka')}</span></div>
         <button type="button" className="nav strong" onClick={actions.newProject}><Icon name="plus" />{t('New project')}</button>
         {!!projects.length && (
           <Popover className="nav-popover" label={<><Icon name="page" />{t('New page')}</>} title={t('New document')}>

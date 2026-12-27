@@ -11,7 +11,7 @@ const newest = (p) => statSync(p).isDirectory()
 const built = `${root}/dist/index.html`
 
 if (!existsSync(built) || ['src', 'public', 'index.html', 'vite.config.mjs', 'package.json'].some((p) => newest(`${root}/${p}`) > statSync(built).mtimeMs)) {
-  console.log('Preparing Nibras...')
+  console.log('Preparing Habka...')
   const { build } = await import('vite')
   await build({ root })
 }
