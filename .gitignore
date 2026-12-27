@@ -6,3 +6,7 @@ release/
 .env*
 dist-mobile/
 *.apk
+*.invite
+*.p12
+*.dpapi
+*.jks

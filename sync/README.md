@@ -1,24 +1,24 @@
-# Habka Android and Windows preview
+# حبكة على ويندوز وأندرويد
 
-Use disposable projects. This branch is a prototype. No production release is attached to it.
+هذه نسخة تجريبية منفصلة عن إصدار ويندوز المستقر. احتفظ بنسخة احتياطية مستقلة قبل التجربة.
 
-## تشغيل التجربة
+## الانتقال من التجربة الأولى
 
-1. استخدم حساب ويندوز مختلفًا لكل مكتبة. فك ضغط نسخة ويندوز وشغّل Habka Preview.exe. تبدأ التجربة بمكتبة منفصلة عن النسخة المستقرة.
-2. من المكتبة افتح الإعدادات ثم مزامنة الأجهزة. أدخل كود التفعيل الخاص بك مرة واحدة فقط. احفظ مفتاح الاسترداد في مدير كلمات المرور. من يملك المفتاح يستطيع الوصول إلى المكتبة وإدارة الأجهزة.
-3. أنشئ مشروعًا تجريبيًا وفصلًا ثم ارجع إلى المكتبة واضغط «مزامنة الآن». اختر «ربط هاتف أندرويد».
-4. افتح تطبيق أندرويد، وامسح الرمز خلال دقيقة. قد يحتاج ماسح Google إلى التنزيل عند أول استخدام. وافق من الكمبيوتر فقط إذا تطابق الرمزان.
-5. عدّل الفصل على الهاتف ثم ارجع للمكتبة وانتظر تأكيد المزامنة. على الكمبيوتر اضغط «مزامنة الآن» أو فعّل المزامنة الدورية من الإعدادات. تتوقف المزامنة الدورية أثناء تحرير الفصل. اترك التطبيق مفتوحًا حتى يتأكد الحفظ.
-6. للاسترداد استخدم مفتاح الاسترداد مكان كود التفعيل في نسخة فارغة. فصل هاتف يمنع الطلبات الجديدة ولا يمسح البيانات المحفوظة عليه. لا تشارك رمز الربط أو مفتاح الاسترداد.
+1. ارجع إلى المكتبة في تطبيق الهاتف القديم وزامنها. على الكمبيوتر اضغط «مزامنة الآن» وتأكد أن آخر تعديلاتك موجودة. احفظ مفتاح الاسترداد في مكان آمن.
+2. أغلق نسخة ويندوز القديمة وفك ضغط النسخة الجديدة في مجلد مستقل. شغّل Habka Preview.exe من حساب ويندوز نفسه. إذا كانت المكتبة مرتبطة بالفعل، لا تحتاج إلى تفعيل آخر.
+3. لكل مستخدم جديد نسخة خاصة تضم ملف Habka.invite بجوار البرنامج. افتح الإعدادات من المكتبة ثم «مزامنة الأجهزة» واضغط «تفعيل المزامنة». لا تنشر الملف أو الأرشيف الخاص. الدعوة صالحة لمكتبة واحدة فقط. استخدم حساب ويندوز منفصلًا لكل شخص.
+4. على أندرويد يتثبّت التطبيق الجديد بجوار القديم لأن مفتاح التوقيع مختلف. تستطيع الكتابة محليًا من البداية. لربط الجهاز، اضغط «ربط هاتف أندرويد» على الكمبيوتر، ثم امسح الرمز من الهاتف وطابق الرمز الظاهر على الجهازين قبل الموافقة. لا تحذف القديم قبل التأكد من انتقال كتاباتك.
+5. ارجع لمكتبة الهاتف لرفع التغييرات، ثم زامن الكمبيوتر يدويًا أو فعّل المزامنة الدورية أثناء عرض المكتبة. بعد تأكيد الكمبيوتر، زامن الهاتف لتحديث حالة الاستلام. عند انقطاع الاتصال تبقى التعديلات على الهاتف. العمل في الخلفية أثناء إغلاق التطبيق غير متاح.
+6. لفتح مكتبة على كمبيوتر جديد اختر استرداد مكتبة سابقة من ملف مستخدم فارغ وأدخل مفتاح الاسترداد. فصل هاتف يمنع طلباته التالية ولا يمحو النسخ المحلية.
 
-## Preview scope
+## Scope
 
-The desktop is the primary editor. Android edits existing pages and notes. Characters, relationships, portraits and embedded illustrations are supplied by the desktop. No concurrent live editing, canvas, PDF, trash, revision history or independent reference gallery synchronization. Avoid deleting projects during the preview. A missing desktop project stops exchange until restored. Encrypted snapshots have a 12,000,000 character payload limit. Keep independent backups.
+The phone supports projects, sections, rich text, chapters, notes, research, inline images, profiles, portraits, links, map positions and plain-text Word export. Canvas boards, PDFs, trash, independent references, revision history and user preferences are not synced. Desktop and Android editing is asynchronous. Use the matching Windows build to process mobile changes. The old Windows client does not understand the new queue. Missing projects can block synchronization until restored. Keep independent backups. The relay accepts up to 12,000,000 characters per encrypted snapshot, including pending changes.
 
-Each phone holds a random bearer token and a shared vault key. The relay accepts a single pending request per 60-second invitation. Compare the fingerprint on both devices before approval. Device removal denies subsequent reads and writes. It does not rotate the vault key, remotely erase caches or protect against a compromised endpoint. The relay can see metadata and ciphertext sizes. The desktop SQLite library and its backups remain plaintext. Android uses a Keystore-wrapped local key. The APK is debug-signed and the Windows build is unsigned. There has been no independent security review.
+The desktop holds an owner token. A paired phone receives an independent device token and shared encryption key. Revocation does not rotate the shared key. The server sees metadata and payload sizes. The Windows SQLite library is not encrypted. Android wraps the local data key with Android Keystore. This prototype has not received independent security review.
 
-## Development
+## Build
 
-Run npm ci. Use a dedicated Supabase project and apply sync/setup.sql once. A project admin provisions a random 32-byte base64 activation string per person and inserts only the lowercase SHA-256 hex digest of that UTF-8 string into habka_private.activations(digest). Keep activation strings out of Git. Set VITE_HABKA_URL and VITE_HABKA_KEY in .env.local to the HTTPS project origin and public publishable key. Never include privileged credentials. The Android app receives public connection settings through the QR code.
+Run npm ci. Supply VITE_HABKA_URL and VITE_HABKA_KEY locally for the desktop. Apply sync/setup.sql once in a dedicated Supabase project. Store only the lowercase SHA-256 hex digest of each single-use 32-byte base64 invitation string in habka_private.activations. Provide the original invitation privately with its intended desktop build. Never commit it.
 
-Run npm run preview:windows for the isolated Windows build. Run npm run android and then ./gradlew assembleDebug from android with JDK 21 and Android SDK 35. Run node --test tests/sync.test.cjs for a local PostgreSQL-compatible relay and SQLite recovery tests.
+Run npm run preview:windows for Windows. Run npm run android and then ./gradlew assembleRelease from android with JDK 21 and Android SDK 35. Sign the unsigned APK locally with the same private key for subsequent updates. Android gets the public configuration during QR pairing. Run node --test tests/mobile.test.cjs tests/sync.test.cjs for offline round trips, recovery, access and conflict tests.
