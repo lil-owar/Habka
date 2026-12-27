@@ -11,12 +11,18 @@ export const CHANGELOG = [
       'Right-click a book for its options, and four more cover colours.',
       'The formatting bar now floats at the foot of the page, with the rest behind ⋯.',
       'A tidier writing sidebar that slides in and out.',
+      'Characters: profiles, a relationship map you can drag, and an optional list beside the page.',
+      'Each project chooses its sections with the + button; removing one moves what is in it to the Trash.',
+      'Search results are grouped by chapters, characters, notes and research.',
     ],
     ar: [
       'مكتبة أهدأ وأنظف بقائمة جانبية، وترحيب بالتاريخ.',
       'كليك يمين على الكتاب يفتح خياراته، وأربعة ألوان أغلفة جديدة.',
       'بار التنسيق بقى عائماً أسفل الصفحة، وباقي الأدوات خلف ⋯.',
       'قائمة كتابة جانبية أرتب، تنزلق عند الإخفاء والإظهار.',
+      'قسم الشخصيات: ملف لكل شخصية، وخريطة علاقات تتحرك بالسحب، وقائمة اختيارية بجانب الصفحة.',
+      'كل مشروع يختار أقسامه من زر +، وإزالة قسم تنقل محتواه إلى المحذوفات.',
+      'نتائج البحث مقسّمة: فصول وشخصيات وملاحظات ومصادر.',
     ],
   },
   {

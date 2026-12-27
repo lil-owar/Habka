@@ -1,5 +1,6 @@
 // Canvas boards.
 const { randomUUID } = require('node:crypto')
+const { showSection } = require('./shared.cjs')
 
 function boardsMethods({ get, all, run, stamp }) {
   return {
@@ -8,6 +9,7 @@ function boardsMethods({ get, all, run, stamp }) {
     createBoard(projectId, title = 'Untitled canvas') {
       const id = randomUUID(), at = stamp()
       run('INSERT INTO boards VALUES (?,?,?,?,?,?,NULL)', id, projectId, title, JSON.stringify({ nodes: [], edges: [] }), at, at)
+      showSection(get, run, projectId, 'canvas')
       return { id, title }
     },
 
@@ -26,7 +28,11 @@ function boardsMethods({ get, all, run, stamp }) {
 
     deleteBoard(id) { run('UPDATE boards SET deleted_at=? WHERE id=?', stamp(), id) },
 
-    restoreBoard(id) { run('UPDATE boards SET deleted_at=NULL WHERE id=?', id) },
+    restoreBoard(id) {
+      run('UPDATE boards SET deleted_at=NULL WHERE id=?', id)
+      const row = get('SELECT project_id FROM boards WHERE id=?', id)
+      if (row) showSection(get, run, row.project_id, 'canvas')
+    },
   }
 }
 

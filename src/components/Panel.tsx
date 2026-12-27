@@ -45,7 +45,7 @@ export function Panel({ tab, setTab, doc, projectId, projectWords, onMeta, onIns
           <dt>{t('Type')}</dt><dd><Select title={t('Type')} value={doc.docType} options={TYPES.map((v): [string, string] => [v, t(v)])} onChange={(docType) => onMeta({ docType })} /></dd>
           <dt>{t('Status')}</dt><dd><Select title={t('Status')} value={doc.status} options={STATUSES.map((v): [string, string] => [v, t(v)])} onChange={(status) => onMeta({ status })} /></dd>
           <dt>{t('Words')}</dt><dd>{doc.wordCount.toLocaleString()}</dd>
-          <dt>{t('Characters')}</dt><dd>{doc.charCount.toLocaleString()}</dd>
+          <dt>{t('Character count')}</dt><dd>{doc.charCount.toLocaleString()}</dd>
           <dt>{t('Created')}</dt><dd>{date(doc.createdAt)}</dd>
           <dt>{t('Modified')}</dt><dd>{date(doc.updatedAt)}</dd>
           <dt>{t('Manuscript')}</dt><dd>{count(projectWords, 'word')}</dd>

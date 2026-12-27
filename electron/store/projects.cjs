@@ -1,14 +1,16 @@
 // Projects and their covers.
 const { randomUUID } = require('node:crypto')
+const { sectionList } = require('./shared.cjs')
 
 function projectsMethods({ get, all, run, stamp }) {
   return {
-    listProjects: () => all('SELECT id, title FROM projects WHERE deleted_at IS NULL ORDER BY created_at'),
+    listProjects: () => all('SELECT id, title, sections, character_peek FROM projects WHERE deleted_at IS NULL ORDER BY created_at')
+      .map((r) => ({ id: r.id, title: r.title, sections: sectionList(r.sections), characterPeek: Boolean(r.character_peek) })),
 
     createProject(title = 'Untitled Project') {
       const id = randomUUID(), at = stamp()
       run('INSERT INTO projects (id, title, created_at, updated_at) VALUES (?,?,?,?)', id, title, at, at)
-      return { id, title }
+      return { id, title, sections: [], characterPeek: false }
     },
 
     renameProject(id, title) {

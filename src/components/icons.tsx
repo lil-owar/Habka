@@ -1,6 +1,7 @@
 // A handful of hairline icons, so no icon package is needed.
 const PATHS: Record<string, string> = {
   page: 'M5 3h7l3 3v11H5zM12 3v3h3',
+  people: 'M8 4a3 3 0 100 6 3 3 0 000-6zM2.500 17c0-3 2.5-5 5.5-5s5.500 2 5.500 5M13 4.500a3 3 0 010 5M15 12.500c1.6.8 2.5 2.5 2.500 4.500',
   settings: 'M3 6h9M15 6h2M13.500 4.500v3M3 14h3M9 14h8M7.500 12.500v3',
   history: 'M4.500 6.500A6.500 6.500 0 113.500 10M3.500 4v3h3M10 6.500V10l2.500 1.500',
   highlight: 'M12 3l5 5-8 8H4v-5zM10 5l5 5M3 18h14',

@@ -1,7 +1,7 @@
 // Pages and sections: reading, saving and ordering.
 const { randomUUID } = require('node:crypto')
 const { countText } = require('./text.cjs')
-const { docMeta } = require('./shared.cjs')
+const { docMeta, showSection } = require('./shared.cjs')
 
 const EMPTY_DOC = { type: 'doc', content: [{ type: 'paragraph' }] }
 const SNAPSHOT_EVERY_MS = 10 * 60 * 1000
@@ -38,6 +38,7 @@ function documentsMethods({ tx, get, all, run, stamp, now, api }) {
         title ?? (kind === 'section' ? 'New Section' : 'Untitled'),
         docType ?? { manuscript: 'Chapter', notes: 'Note', research: 'Research' }[area],
         'Draft', JSON.stringify(content), words, chars, nextPosition(projectId, area, parentId), at, at)
+      showSection(get, run, projectId, area)
       return docMeta(liveDoc(id))
     },
 

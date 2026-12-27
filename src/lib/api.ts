@@ -1,5 +1,15 @@
 export type Area = 'manuscript' | 'notes' | 'research'
-export interface Project { id: string; title: string }
+export interface Project { id: string; title: string; sections?: Section[]; characterPeek?: boolean }
+// The manuscript is always there; these are added and removed per project.
+export type Section = 'characters' | 'notes' | 'research' | 'canvas'
+export interface Character {
+  id: string; projectId: string; name: string; alias: string; role: string; summary: string
+  portraitId: string | null; tags: string[]; fields: Record<string, string>
+  position: number; x: number | null; y: number | null; createdAt: string; updatedAt: string
+}
+export interface Relationship { id: string; projectId: string; fromId: string; toId: string; type: string; description: string; directed: boolean }
+export interface Cast { characters: Character[]; relationships: Relationship[] }
+export type LinkInput = { fromId: string; toId: string; type: string; description: string; directed: boolean }
 export interface DocMeta {
   id: string; projectId: string; parentId: string | null; kind: 'document' | 'section'; area: Area
   title: string; docType: string; status: string; wordCount: number; charCount: number
@@ -16,9 +26,12 @@ export interface TrashData {
   boards: { id: string; title: string; projectTitle: string; deletedAt: string }[]
   projects: (Project & { deletedAt: string })[]
   documents: (RecentDoc & { deletedAt: string; pagesInside: number })[]
+  characters: { id: string; name: string; projectTitle: string; deletedAt: string }[]
 }
 
-export interface SearchResult { documentId: string; projectId: string; title: string; projectTitle: string; hits: import('../editor/notes').Hit[] }
+export type SearchHit = import('../editor/notes').Hit | { kind: 'field'; field: string; snippet: string; match: string; nth: number }
+// `documentId` is the character's id when the result is a character.
+export interface SearchResult { kind: Area | 'character'; documentId: string; projectId: string; title: string; projectTitle: string; hits: SearchHit[] }
 export interface ContextInfo { x: number; y: number; misspelled: string; suggestions: string[]; editable: boolean; canCut: boolean; canCopy: boolean; canPaste: boolean }
 
 export interface Board { id: string; title: string }
@@ -57,6 +70,20 @@ interface Bridge {
     listSnippets(projectId: string): Promise<Snippet[]>
     removeSnippet(id: string): Promise<void>
     restoreFromTrash(id: string): Promise<void>
+    listCharacters(projectId: string): Promise<Cast>
+    createCharacter(projectId: string, name: string): Promise<Character>
+    saveCharacter(id: string, patch: object): Promise<Character>
+    moveCharacter(id: string, direction: -1 | 1): Promise<void>
+    deleteCharacter(id: string): Promise<void>
+    restoreCharacter(id: string): Promise<void>
+    purgeCharacter(id: string): Promise<number>
+    createRelationship(input: LinkInput): Promise<Relationship>
+    saveRelationship(id: string, patch: Partial<LinkInput>): Promise<Relationship>
+    deleteRelationship(id: string): Promise<void>
+    sectionContents(projectId: string, section: Section): Promise<number>
+    addSection(projectId: string, section: Section): Promise<void>
+    removeSection(projectId: string, section: Section): Promise<number>
+    setCharacterPeek(projectId: string, on: boolean): Promise<void>
     purgeProject(id: string): Promise<number>
     purgeDocument(id: string): Promise<number>
     purgeBoard(id: string): Promise<number>
@@ -106,7 +133,7 @@ export interface Ui {
   paragraphStyle: 'spaced' | 'indented'; typewriter: boolean; sidebar: boolean; sidebarWidth: number; panel: 'details' | 'notes' | 'references' | null
   projectId: string | null; documentId: string | null
   spellcheck: boolean; trashDays: number; backupFolder: string; backupEvery: 'off' | 'daily' | 'weekly'
-  language?: 'en' | 'ar'; shelfSort: 'edited' | 'title' // language is unset until the first run picks one
+  language?: 'en' | 'ar'; shelfSort: 'edited' | 'title'; castView?: 'list' | 'cards' // language is unset until the first run picks one
   highlight: string; pages: Record<string, import('./pages').PageSetup>
 }
 export const DEFAULT_UI: Ui = {

@@ -8,13 +8,15 @@ const { documentsMethods } = require('./documents.cjs')
 const { trashMethods } = require('./trash.cjs')
 const { libraryMethods } = require('./library.cjs')
 const { boardsMethods } = require('./boards.cjs')
+const { charactersMethods } = require('./characters.cjs')
+const { sectionsMethods } = require('./sections.cjs')
 const { referencesMethods, sniffImage } = require('./references.cjs')
 const { backupMethods } = require('./backup.cjs')
 const { purgeMethods } = require('./purge.cjs')
 const { revisionsMethods } = require('./revisions.cjs')
 const { fullBackupMethods } = require('./full-backup.cjs')
 
-const GROUPS = [projectsMethods, documentsMethods, trashMethods, libraryMethods, boardsMethods, referencesMethods, backupMethods,
+const GROUPS = [projectsMethods, documentsMethods, trashMethods, libraryMethods, boardsMethods, charactersMethods, sectionsMethods, referencesMethods, backupMethods,
   purgeMethods, revisionsMethods, fullBackupMethods]
 
 function openStore(root, { now = () => new Date() } = {}) {

@@ -1,6 +1,7 @@
 // Whole-library reads: the Home screen and search.
 const { plainText, fold, findIn, searchable, occurrences } = require('./text.cjs')
 const { docMeta } = require('./shared.cjs')
+const { characterMeta, FIELDS } = require('./characters.cjs')
 
 function libraryMethods({ get, all }) {
   return {
@@ -45,8 +46,28 @@ function libraryMethods({ get, all }) {
         })
         feet.forEach((text, nth) => { const hit = findIn(text, needle)[0]; if (hit) hits.push({ kind: 'footnote', snippet: hit.snippet, match: hit.match, nth }) })
         for (const [noteId, text] of notes) { const hit = findIn(text, needle)[0]; if (hit) hits.push({ kind: 'note', snippet: hit.snippet, match: hit.match, nth: 0, noteId }) }
-        if (hits.length) results.push({ documentId: row.id, projectId: row.project_id, title: row.title, projectTitle: row.project_title, hits })
+        if (hits.length) results.push({ kind: row.area, documentId: row.id, projectId: row.project_id, title: row.title, projectTitle: row.project_title, hits })
         if (results.length >= 50) break
+      }
+
+      const people = all(`SELECT c.*, p.title AS project_title FROM characters c JOIN projects p ON p.id=c.project_id
+        WHERE c.deleted_at IS NULL AND p.deleted_at IS NULL ORDER BY c.updated_at DESC`)
+      let found = 0
+      for (const row of people) {
+        const person = characterMeta(row)
+        const hits = []
+        const name = findIn(person.name, needle)[0]
+        if (name) hits.push({ kind: 'title', snippet: person.name, match: name.match, nth: 0 })
+        const parts = [['alias', person.alias], ['role', person.role], ['summary', person.summary],
+          ...FIELDS.map((key) => [key, person.fields[key]]), ...person.tags.map((tag) => ['tags', tag])]
+        for (const [field, value] of parts) {
+          const hit = findIn(value || '', needle)[0]
+          if (hit && hits.length < 4) hits.push({ kind: 'field', field, snippet: hit.snippet, match: hit.match, nth: 0 })
+        }
+        if (hits.length) {
+          results.push({ kind: 'character', documentId: row.id, projectId: row.project_id, title: person.name, projectTitle: row.project_title, hits })
+          if (++found >= 30) break
+        }
       }
       return results
     },

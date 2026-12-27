@@ -16,6 +16,8 @@ function purgeMethods({ tx, get, all, run, now, root }) {
         WHERE d.deleted_at IS NOT NULL AND d.deleted_at < ? AND p.deleted_at IS NULL`),
       boards: ids(`SELECT b.id FROM boards b JOIN projects p ON p.id=b.project_id
         WHERE b.deleted_at IS NOT NULL AND b.deleted_at < ? AND p.deleted_at IS NULL`),
+      characters: ids(`SELECT c.id FROM characters c JOIN projects p ON p.id=c.project_id
+        WHERE c.deleted_at IS NOT NULL AND c.deleted_at < ? AND p.deleted_at IS NULL`),
     }
   }
 
@@ -30,12 +32,20 @@ function purgeMethods({ tx, get, all, run, now, root }) {
     for (const id of ids) run('DELETE FROM documents WHERE id=?', id)
   }
 
+  function removeCharacters(ids) {
+    for (const id of ids) {
+      run('DELETE FROM relationships WHERE from_id=? OR to_id=?', id, id)
+      run('DELETE FROM characters WHERE id=?', id)
+    }
+  }
+
   // A picture copied into another project is still in use there, so it moves
   // to that project instead of being deleted with this one.
   function removeProject(id, files) {
     removeDocuments(all('SELECT id FROM documents WHERE project_id=?', id).map((r) => r.id))
     run('DELETE FROM snippets WHERE project_id=?', id)
     run('DELETE FROM boards WHERE project_id=?', id)
+    removeCharacters(all('SELECT id FROM characters WHERE project_id=?', id).map((r) => r.id))
     for (const asset of all('SELECT id, file FROM assets WHERE project_id=?', id)) {
       const like = `%${asset.id}%`
       const user = get(`SELECT project_id FROM documents WHERE project_id<>? AND content LIKE ?
@@ -52,21 +62,22 @@ function purgeMethods({ tx, get, all, run, now, root }) {
     run('DELETE FROM projects WHERE id=?', id)
   }
 
-  function purge({ projects = [], documents = [], boards = [] }) {
+  function purge({ projects = [], documents = [], boards = [], characters = [] }) {
     const files = []
     tx(() => {
       removeDocuments(documents)
       if (boards.length) run(`DELETE FROM boards WHERE id IN (${marks(boards)})`, ...boards)
+      removeCharacters(characters)
       for (const id of projects) removeProject(id, files)
     })
     // Files go only after the database no longer mentions them.
     for (const file of files) fs.rmSync(path.join(root, 'assets', file), { force: true })
-    return projects.length + documents.length + boards.length
+    return projects.length + documents.length + boards.length + characters.length
   }
 
   const cutoffFor = (days) => new Date(now() - days * DAY).toISOString()
   const valid = (days) => Number.isInteger(days) && days > 0
-  const count = (t) => t.projects.length + t.documents.length + t.boards.length
+  const count = (t) => t.projects.length + t.documents.length + t.boards.length + t.characters.length
 
   return {
     purgeProject(id) {
@@ -81,6 +92,9 @@ function purgeMethods({ tx, get, all, run, now, root }) {
     },
     purgeBoard(id) {
       return purge({ boards: all('SELECT id FROM boards WHERE id=? AND deleted_at IS NOT NULL', id).map((r) => r.id) })
+    },
+    purgeCharacter(id) {
+      return purge({ characters: all('SELECT id FROM characters WHERE id=? AND deleted_at IS NOT NULL', id).map((r) => r.id) })
     },
     emptyTrash: () => purge(trashed()),
     countExpired: (days) => valid(days) ? count(trashed(cutoffFor(days))) : 0,

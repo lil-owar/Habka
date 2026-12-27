@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Editor } from '@tiptap/react'
-import { DEFAULT_UI, Doc, Board, BoardFull, DocMeta, UpdateStatus, FONTS, HomeData, Project, TrashData, Ui, bridge, store } from './lib/api'
+import { DEFAULT_UI, Doc, Board, BoardFull, Cast, DocMeta, Section, UpdateStatus, FONTS, HomeData, Project, TrashData, Ui, bridge, store } from './lib/api'
 import { createSaver } from './lib/saver.js'
 import { Actions, Sidebar } from './components/Sidebar'
 import { Page, insertAsset } from './components/Page'
 import { Panel } from './components/Panel'
 import { Home, HomeActions } from './components/Home'
 import { Canvas } from './components/Canvas'
+import { CastActions, CastList, CastPeek, Profile } from './components/Characters'
+import { RelationMap } from './components/RelationMap'
+import { Confirm, Question } from './components/Dialog'
 import { UpdateOffer, UpdatePopup } from './components/UpdatePopup'
 import { Trash } from './components/Trash'
 import { Settings } from './components/Settings'
@@ -25,6 +28,9 @@ import { count, errorText, setLanguage, systemLanguage, t } from './lib/i18n'
 
 type SaveState = 'saved' | 'dirty' | 'error'
 interface Toast { text: string; undo?: () => void }
+// The characters screen that has taken the place of the page, if any.
+interface People { view: 'list' | 'profile' | 'map'; id?: string }
+const NO_CAST: Cast = { characters: [], relationships: [] }
 
 export function App() {
   const [ui, setUiState] = useState<Ui | null>(null)
@@ -41,6 +47,14 @@ export function App() {
   const [liveEditor, setLiveEditor] = useState<Editor | null>(null)
   const [boards, setBoards] = useState<Board[]>([])
   const [board, setBoard] = useState<BoardFull | null>(null)
+  const [cast, setCast] = useState<Cast>(NO_CAST)
+  const [people, setPeople] = useState<People | null>(null)
+  const peopleRef = useRef(people)
+  peopleRef.current = people
+  const [peek, setPeek] = useState(false) // never remembered: it opens only when asked for
+  const peekRef = useRef(peek)
+  peekRef.current = peek
+  const [question, setQuestion] = useState<Question | null>(null)
   const [refsVersion, setRefsVersion] = useState(0)
   const [pen, setPen] = useState(false)
   const [find, setFind] = useState<FindRequest | null>(null)
@@ -65,7 +79,9 @@ export function App() {
   const uiRef = useRef<Ui>(DEFAULT_UI)
 
   const saver = useMemo(() => createSaver({
-    save: (id: string, patch: object) => id.startsWith('board:') ? store.saveBoard(id.slice(6), patch) : store.saveDocument(id, patch),
+    save: (id: string, patch: object) => id.startsWith('board:') ? store.saveBoard(id.slice(6), patch)
+      : id.startsWith('char:') ? store.saveCharacter(id.slice(5), patch).then(() => undefined)
+      : store.saveDocument(id, patch),
     onState: (s: SaveState) => setSaveState(s),
     onSaved: (meta: DocMeta | undefined) => {
       if (!meta) return
@@ -92,6 +108,7 @@ export function App() {
     if (id !== doc?.id) setFind(null)
     setDoc(next)
     setBoard(null)
+    setPeople(null)
     setUi({ documentId: id })
     setHome(null)
     setTrash(null)
@@ -106,7 +123,27 @@ export function App() {
     if (doc) saver.capture(doc.id)
     setFind(null)
     setDoc(null)
+    setPeople(null)
     setBoard(next)
+  }
+
+  // Characters are read again each time, after what was typed has been saved.
+  async function openPeople(next: People) {
+    const turn = ++sequence.current
+    await saver.flush()
+    const projectId = uiRef.current.projectId!
+    const data = await store.listCharacters(projectId)
+    if (turn !== sequence.current) return
+    if (doc) saver.capture(doc.id)
+    setCast(data)
+    setFind(null)
+    setFocus(false)
+    setDoc(null)
+    setBoard(null)
+    setHome(null)
+    setTrash(null)
+    setSearching(false)
+    setPeople(next)
   }
 
   async function showHome() {
@@ -130,6 +167,8 @@ export function App() {
     await showHome()
     setDoc(null) // reopening always reads the page fresh from storage
     setBoard(null)
+    setPeople(null)
+    setPeek(false)
     setFocus(false)
     setFind(null)
     setRenaming(null)
@@ -140,6 +179,9 @@ export function App() {
     const list = await store.listDocuments(id)
     setDocs(list)
     setBoards(await store.listBoards(id))
+    setCast(await store.listCharacters(id))
+    setProjects(await store.listProjects())
+    setPeek(false)
     setUi({ projectId: id })
     const first = list.find((d) => d.id === preferred && d.kind === 'document')
       ?? list.find((d) => d.kind === 'document' && d.area === 'manuscript') ?? list.find((d) => d.kind === 'document')
@@ -199,7 +241,7 @@ export function App() {
     const keys = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey
       if (e.key === 'F11' || (e.ctrlKey && e.metaKey && e.code === 'KeyF')) { e.preventDefault(); bridge.fullScreen(); return }
-      if (mod && e.shiftKey && e.code === 'KeyF') { e.preventDefault(); setFocus((f) => !f) }
+      if (mod && e.shiftKey && e.code === 'KeyF') { e.preventDefault(); if (!peopleRef.current) { setPeek(false); setFocus((f) => !f) } }
       else if (mod && e.code === 'KeyS') { e.preventDefault(); saver.flush() }
       else if (mod && e.code === 'Backslash') { e.preventDefault(); setUi({ sidebar: !uiRef.current.sidebar }) }
       else if (mod && e.altKey && e.code === 'KeyM') { e.preventDefault(); shortcuts.current.note() }
@@ -219,6 +261,7 @@ export function App() {
         // One press leaves one thing: the highlighter, then focus, then full screen.
         if (findRef.current) setFind(null)
         else if (penRef.current) setPen(false)
+        else if (peekRef.current) setPeek(false)
         else if (focusRef.current) setFocus(false)
         else bridge.fullScreen(false)
       }
@@ -326,7 +369,10 @@ export function App() {
     return (
       <>
         <Search initial={query.current} onQuery={(q) => { query.current = q }} onBack={() => { showHome().catch(fail) }}
-          onOpen={(result, hit) => { pendingHit.current = { documentId: result.documentId, hit }; openProject(result.projectId, result.documentId).catch(fail) }} />
+          onOpen={(result, hit) => {
+            if (result.kind === 'character') openProject(result.projectId).then(() => openPeople({ view: 'profile', id: result.documentId })).catch(fail)
+            else { pendingHit.current = { documentId: result.documentId, hit: hit as Hit }; openProject(result.projectId, result.documentId).catch(fail) }
+          }} />
         <ContextMenu onReference={addReference} color={ui.highlight} editor={null} onNote={addNote} onFootnote={addFootnote} />
         {toastView}
       </>
@@ -338,9 +384,9 @@ export function App() {
     return (
       <>
         <Trash data={trash} days={ui.trashDays} onSettings={() => setSettingsOpen(true)}
-          onPurge={(kind, id) => after(kind === 'project' ? store.purgeProject(id) : kind === 'board' ? store.purgeBoard(id) : store.purgeDocument(id))}
+          onPurge={(kind, id) => after({ project: store.purgeProject, board: store.purgeBoard, document: store.purgeDocument, character: store.purgeCharacter }[kind](id))}
           onEmpty={() => after(store.emptyTrash())} onBack={() => { showHome().catch(fail) }}
-          onRestoreProject={(id) => after(store.restoreProject(id))} onRestoreDocument={(id) => after(store.restoreFromTrash(id))} onRestoreBoard={(id) => after(store.restoreBoard(id))} />
+          onRestoreProject={(id) => after(store.restoreProject(id))} onRestoreDocument={(id) => after(store.restoreFromTrash(id))} onRestoreBoard={(id) => after(store.restoreBoard(id))} onRestoreCharacter={(id) => after(store.restoreCharacter(id))} />
         {settingsView}
         {toastView}
       </>
@@ -393,7 +439,87 @@ export function App() {
   if (!project) return null
   const refresh = async () => setDocs(await store.listDocuments(uiRef.current.projectId!))
 
+  const shows = (section: Section) => Boolean(project.sections?.includes(section))
+  const reloadCast = async () => setCast(await store.listCharacters(project.id))
+  // Save what was typed first, so a later write cannot undo the change.
+  const castWork = (work: () => Promise<unknown>) => { saver.flush().then(work).then(reloadCast).catch(fail) }
+  const newCharacter = async () => {
+    try {
+      const created = await store.createCharacter(project.id, '')
+      await openPeople({ view: 'profile', id: created.id })
+    } catch (e) { fail(e) }
+  }
+  const castActions: CastActions = {
+    open: (id) => { openPeople({ view: 'profile', id }).catch(fail) },
+    list: () => { openPeople({ view: 'list' }).catch(fail) },
+    map: () => { openPeople({ view: 'map' }).catch(fail) },
+    create: () => { newCharacter() },
+    change: (id, patch) => {
+      setCast((c) => ({ ...c, characters: c.characters.map((x) => x.id === id ? { ...x, ...patch } : x) }))
+      saver.change(`char:${id}`, patch)
+    },
+    move: (id, direction) => castWork(() => store.moveCharacter(id, direction)),
+    remove: (id) => castWork(async () => {
+      const name = cast.characters.find((c) => c.id === id)?.name || t('Unnamed')
+      await store.deleteCharacter(id)
+      if (peopleRef.current?.id === id) setPeople({ view: 'list' })
+      setToast({ text: t('Deleted “{name}”', { name }), undo: () => { castWork(() => store.restoreCharacter(id)); setToast(null) } })
+    }),
+    link: (input) => castWork(() => store.createRelationship(input)),
+    saveLink: (id, input) => castWork(() => store.saveRelationship(id, input)),
+    unlink: (link) => castWork(async () => {
+      await store.deleteRelationship(link.id)
+      setToast({ text: t('Relationship deleted'), undo: () => { castWork(() => store.createRelationship(link)); setToast(null) } })
+    }),
+    fail: (text) => setToast({ text }),
+  }
+
+  // Sections were added or emptied: read everything again and leave a screen that no longer exists.
+  const refreshSections = async () => {
+    const list = await store.listProjects()
+    const sections = list.find((p) => p.id === project.id)?.sections ?? []
+    const pages = await store.listDocuments(project.id)
+    setProjects(list)
+    setDocs(pages)
+    setBoards(await store.listBoards(project.id))
+    await reloadCast()
+    if (!sections.includes('characters')) setPeek(false)
+    const gone = (people && !sections.includes('characters')) || (board && !sections.includes('canvas'))
+      || (doc && doc.area !== 'manuscript' && !sections.includes(doc.area))
+    if (gone) await openDocument(pages.find((d) => d.kind === 'document' && d.area === 'manuscript')?.id ?? null)
+  }
+  const toggleSection = async (section: Section) => {
+    try {
+      if (!shows(section)) {
+        await store.addSection(project.id, section)
+        await refreshSections()
+        if (section === 'characters') await openPeople({ view: 'list' })
+        return
+      }
+      const remove = async () => {
+        (document.activeElement as HTMLElement | null)?.blur()
+        if (!(await saver.flush())) throw new Error(t('Not saved yet, so nothing was removed.'))
+        const n = await store.removeSection(project.id, section)
+        await refreshSections()
+        if (n) setToast({ text: t('Section removed. What was in it is in the Trash.') })
+      }
+      const n = await store.sectionContents(project.id, section)
+      if (!n) return await remove()
+      const name = t({ characters: 'Characters', notes: 'Project notes', research: 'Research', canvas: 'Canvas' }[section])
+      setQuestion({
+        title: t('Remove “{name}”?', { name }), yes: t('Remove section'), run: () => { remove().catch(fail) },
+        body: t('This section has {n} in it. Removing it moves them to the Trash, where you can restore them.', { n: count(n, 'item') }),
+      })
+    } catch (e) { fail(e) }
+  }
+
   const actions: Actions = {
+    toggleSection: (section) => { toggleSection(section) },
+    setPeek: (on) => { if (!on) setPeek(false); store.setCharacterPeek(project.id, on).then(async () => setProjects(await store.listProjects())).catch(fail) },
+    openCast: castActions.list,
+    openMap: castActions.map,
+    newCharacter: castActions.create,
+    openCharacter: castActions.open,
     goHome: () => { goHome().catch(fail) },
     goTrash: () => { goHome().then(showTrash).catch(fail) },
     goSearch: () => shortcuts.current.search(),
@@ -502,6 +628,12 @@ export function App() {
     } catch (e) { fail(e) }
   }
 
+  const canPeek = shows('characters') && Boolean(project.characterPeek) && !people && !board
+  const togglePeek = () => {
+    if (!peek) { setUi({ panel: null }); reloadCast().catch(fail) }
+    setPeek(!peek)
+  }
+  const person = people?.view === 'profile' ? cast.characters.find((c) => c.id === people.id) : undefined
   const projectWords = docs.filter((d) => d.area === 'manuscript').reduce((n, d) => n + d.wordCount, 0)
   const stepper = (label: string, key: 'fontSize' | 'lineHeight' | 'measure', min: number, max: number, step: number) => (
     <label>{label}<input type="range" min={min} max={max} step={step} value={ui[key]} onChange={(e) => setUi({ [key]: Number(e.target.value) })} /><output>{ui[key]}</output></label>
@@ -510,15 +642,17 @@ export function App() {
   return (
     <div className={`app ${focus ? 'focus' : ''}`}
       style={{ '--page-font': `'${ui.font}', 'Amiri', serif`, '--page-size': `${ui.fontSize}px`, '--page-leading': ui.lineHeight, '--measure': `${ui.measure}ch` } as React.CSSProperties}>
-      <Sidebar hidden={!ui.sidebar || focus} foot={{ theme: ui.theme, full, offer, onSettings: () => setSettingsOpen(true), onTheme: toggleTheme, onFullScreen: () => bridge.fullScreen() }} boards={boards} boardId={board?.id ?? null} projects={projects} project={project} docs={docs} currentId={doc?.id ?? null} renaming={renaming} setRenaming={setRenaming} actions={actions} width={ui.sidebarWidth} onResize={(sidebarWidth) => setUi({ sidebarWidth })} />
+      <Sidebar hidden={!ui.sidebar || focus} foot={{ theme: ui.theme, full, offer, onSettings: () => setSettingsOpen(true), onTheme: toggleTheme, onFullScreen: () => bridge.fullScreen() }} boards={boards} boardId={board?.id ?? null} characters={cast.characters} people={people} projects={projects} project={project} docs={docs} currentId={doc?.id ?? null} renaming={renaming} setRenaming={setRenaming} actions={actions} width={ui.sidebarWidth} onResize={(sidebarWidth) => setUi({ sidebarWidth })} />
       <main>
         <header className="topbar">
           <button type="button" className="tool" title={t('Show or hide contents (Ctrl/⌘ \\)')} aria-label={t('Toggle sidebar')} onClick={() => setUi({ sidebar: !ui.sidebar })}><Icon name="sidebar" /></button>
           {(!ui.sidebar) && <button type="button" className="tool" title={t('Back to Library')} aria-label={t('Back to Library')} onClick={actions.goHome}><Icon name="library" /></button>}
           <span className="crumb">
-            {board ? <>{t('Canvas')} / <bdi>{board.title}</bdi></> : doc ? <>{t(AREA_NAMES[doc.area])} / <bdi>{doc.title}</bdi></> : null}
+            {people ? <>{t('Characters')}{person && <> / <bdi>{person.name || t('Unnamed')}</bdi></>}{people.view === 'map' && <> / {t('Relationship map')}</>}</>
+              : board ? <>{t('Canvas')} / <bdi>{board.title}</bdi></> : doc ? <>{t(AREA_NAMES[doc.area])} / <bdi>{doc.title}</bdi></> : null}
           </span>
           <span className="spacer" />
+          {!people && <>
           <button type="button" className="tool" title={t('Find and replace in this page (Ctrl/⌘ F)')} aria-label={t('Find in page')} disabled={!doc}
             onClick={() => setFind((f) => ({ replace: false, n: (f?.n ?? 0) + 1 }))}><Icon name="search" /></button>
           <Popover label="Aa" title={t('Appearance')} align="right">
@@ -534,23 +668,30 @@ export function App() {
             </div>}
           </Popover>
           <button type="button" className="tool" title={t('Earlier versions of this page')} aria-label={t('Earlier versions')} disabled={!doc} onClick={() => { saver.flush().then(() => setHistoryOpen(true)).catch(fail) }}><Icon name="history" /></button>
-          <button type="button" className="tool" title={t('Focus mode (Ctrl/⌘ Shift F)')} aria-label={t('Focus mode')} onClick={() => setFocus(true)}><Icon name="focus" /></button>
-          <button type="button" className="tool" title={t('Details and references')} aria-label={t('Toggle details and references')} onClick={() => setUi({ panel: ui.panel ? null : 'references' })}><Icon name="panel" /></button>
+          <button type="button" className="tool" title={t('Focus mode (Ctrl/⌘ Shift F)')} aria-label={t('Focus mode')} onClick={() => { setPeek(false); setFocus(true) }}><Icon name="focus" /></button>
+          {canPeek && <button type="button" className={`tool ${peek ? 'on' : ''}`} title={t('Characters beside the page')} aria-label={t('Characters beside the page')} aria-pressed={peek} onClick={togglePeek}><Icon name="people" /></button>}
+          <button type="button" className="tool" title={t('Details and references')} aria-label={t('Toggle details and references')} onClick={() => { setPeek(false); setUi({ panel: ui.panel ? null : 'references' }) }}><Icon name="panel" /></button>
+          </>}
           {!ui.sidebar && <>
             <UpdatePopup offer={offer}><button type="button" className="tool" title={t('Settings')} aria-label={t('Settings')} onClick={() => setSettingsOpen(true)}><Icon name="settings" /></button></UpdatePopup>
             <button type="button" className="tool" title={t('Light or dark')} aria-label={t('Toggle theme')} onClick={toggleTheme}><Icon name={ui.theme === 'light' ? 'moon' : 'sun'} /></button>
             <button type="button" className="tool" title={t(full ? 'Leave full screen (Esc)' : 'Full screen (F11)')} aria-label={t('Full screen')} onClick={() => bridge.fullScreen()}><Icon name={full ? 'exitscreen' : 'fullscreen'} /></button>
           </>}
-          <Popover className="export" label={t('Export')} title={t('Export this page')} align="right">
+          {!people && <Popover className="export" label={t('Export')} title={t('Export this page')} align="right">
             {(close) => <>
               {(['pdf', 'docx', 'html'] as const).map((f) => <button type="button" key={f} disabled={!doc} onClick={() => { close(); exportAs(f) }}>{t({ pdf: 'PDF', docx: 'Word (.docx)', html: 'Web page (.html)' }[f])}</button>)}
               <hr />
               <button type="button" onClick={() => { close(); setSetupOpen(true) }}>{t('Page setup…')}</button>
             </>}
-          </Popover>
+          </Popover>}
         </header>
 
-        {board ? (
+        {people?.view === 'map' ? (
+          <RelationMap key={project.id} cast={cast} theme={ui.theme} actions={castActions} />
+        ) : people ? (
+          person ? <Profile key={person.id} character={person} cast={cast} actions={castActions} />
+            : <CastList cast={cast} view={ui.castView ?? 'list'} onView={(castView) => setUi({ castView })} actions={castActions} />
+        ) : board ? (
           <Canvas key={board.id} board={board} docs={docs} theme={ui.theme} onError={(text) => setToast({ text })}
             onOpenPage={(id) => openDocument(id).catch(fail)}
             onChange={(data) => saver.change(`board:${board.id}`, { data })} />
@@ -577,10 +718,13 @@ export function App() {
           <span className="spacer" />
           {doc && <><span>{count(doc.wordCount, 'word')}</span><span>{t('{n} min read', { n: Math.max(1, Math.round(doc.wordCount / 220)) })}</span></>}
           {pen && <button type="button" onClick={() => setPen(false)}>{t('Highlighter on · Esc to stop')}</button>}
+          {focus && canPeek && <button type="button" onClick={togglePeek}>{t('Characters')}</button>}
           {focus && <button type="button" onClick={() => setFocus(false)}>{t('Leave focus (Esc)')}</button>}
         </footer>
       </main>
-      {ui.panel && !focus && <Panel refsVersion={refsVersion} onSource={goToSource} editor={liveEditor} noteFocus={noteFocus} tab={ui.panel} setTab={(panel) => setUi({ panel })} doc={doc} projectId={project.id} projectWords={projectWords}
+      {peek && canPeek && <CastPeek cast={cast} onOpen={castActions.open} onClose={() => setPeek(false)} />}
+      {question && <Confirm question={question} onClose={() => setQuestion(null)} />}
+      {ui.panel && !focus && !people && <Panel refsVersion={refsVersion} onSource={goToSource} editor={liveEditor} noteFocus={noteFocus} tab={ui.panel} setTab={(panel) => setUi({ panel })} doc={doc} projectId={project.id} projectWords={projectWords}
         onMeta={(patch) => { if (!doc) return; saver.change(doc.id, patch); setDoc({ ...doc, ...patch }); saver.flush() }}
         onInsert={(asset) => editor.current && insertAsset(editor.current, asset)} onError={(text) => setToast({ text })} />}
       {settingsView}

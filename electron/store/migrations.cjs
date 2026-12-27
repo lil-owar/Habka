@@ -40,6 +40,25 @@ const MIGRATIONS = [
      document_id TEXT REFERENCES documents(id), text TEXT NOT NULL, created_at TEXT NOT NULL);`,
   // 4: the cloth colour of a cover without a picture.
   `ALTER TABLE projects ADD COLUMN cover_style TEXT;`,
+  // 5: optional sections per project, characters and the links between them.
+  // Projects that already exist keep every section they could see before.
+  `ALTER TABLE projects ADD COLUMN sections TEXT NOT NULL DEFAULT '';
+   UPDATE projects SET sections='notes,research,canvas';
+   ALTER TABLE projects ADD COLUMN character_peek INTEGER NOT NULL DEFAULT 0;
+   CREATE TABLE characters (
+     id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id),
+     name TEXT NOT NULL, alias TEXT NOT NULL DEFAULT '', role TEXT NOT NULL DEFAULT '',
+     summary TEXT NOT NULL DEFAULT '', portrait_asset_id TEXT,
+     tags TEXT NOT NULL DEFAULT '[]', fields TEXT NOT NULL DEFAULT '{}',
+     position INTEGER NOT NULL, x REAL, y REAL,
+     created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT);
+   CREATE INDEX characters_project ON characters(project_id);
+   CREATE TABLE relationships (
+     id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id),
+     from_id TEXT NOT NULL REFERENCES characters(id), to_id TEXT NOT NULL REFERENCES characters(id),
+     type TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', directed INTEGER NOT NULL DEFAULT 0,
+     created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+   CREATE INDEX relationships_project ON relationships(project_id);`,
 ]
 
 module.exports = { MIGRATIONS }
