@@ -1,6 +1,9 @@
 import {get,set} from 'idb-keyval'
 // A browser-bound, non-exportable wrapping key. Never persist plaintext drafts.
+let provider
+export function useKeyProvider(fn){provider=fn}
 async function key() {
+  if(provider)return provider()
   let k=await get('habka-wrap')
   if(!k) {
     k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt'])
@@ -24,3 +27,4 @@ export function persist(state) {
   })
   return saving
 }
+

@@ -1,3 +1,4 @@
+import './key'
 import {useMobileImages} from '../src/editor/ImageView'
 import React,{useEffect,useRef,useState} from 'react'
 import {createRoot} from 'react-dom/client'
@@ -68,8 +69,10 @@ function App(){
     if(!state||page)return
     const refresh=()=>{if(navigator.onLine)run(sync)}
     const timer=setInterval(refresh,60000)
+    const wake=()=>{if(!document.hidden)refresh()}
+    document.addEventListener('visibilitychange',wake)
     window.addEventListener('online',refresh)
-    return ()=>{clearInterval(timer);window.removeEventListener('online',refresh)}
+    return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',wake);window.removeEventListener('online',refresh)}
   },[page,state])
   if(state===undefined)return <main>{notice||'حبكة…'}</main>
   if(!state)return <main className="welcome"><small>حـبـكـة  /  أندرويد تجريبي</small><h1>كمّل حكايتك</h1>
@@ -101,4 +104,5 @@ function App(){
     </article>)}</main>
 }
 createRoot(document.getElementById('root')).render(<App/>)
+
 
