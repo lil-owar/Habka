@@ -1,24 +1,31 @@
-# حبكة على ويندوز وأندرويد
+# حبكة مع تسجيل Google الاختياري
 
-هذه نسخة تجريبية منفصلة عن إصدار ويندوز المستقر. احتفظ بنسخة احتياطية مستقلة قبل التجربة.
+الكتابة والحفظ المحلي متاحان بدون حساب على ويندوز وأندرويد. من المكتبة افتح الإعدادات واختر تسجيل الدخول باستخدام Google على الجهازين بنفس الحساب. تسجيل الخروج يوقف المزامنة ويحتفظ بالنسخة المحلية. يلزم استخدام نفس الحساب لهذه المكتبة عند العودة.
 
-## الانتقال من التجربة الأولى
+## إعداد المشروع مرة واحدة
 
-1. ارجع إلى المكتبة في تطبيق الهاتف القديم وزامنها. على الكمبيوتر اضغط «مزامنة الآن» وتأكد أن آخر تعديلاتك موجودة. احفظ مفتاح الاسترداد في مكان آمن.
-2. أغلق نسخة ويندوز القديمة وفك ضغط النسخة الجديدة في مجلد مستقل. شغّل Habka Preview.exe من حساب ويندوز نفسه. إذا كانت المكتبة مرتبطة بالفعل، لا تحتاج إلى تفعيل آخر.
-3. لكل مستخدم جديد نسخة خاصة تضم ملف Habka.invite بجوار البرنامج. افتح الإعدادات من المكتبة ثم «مزامنة الأجهزة» واضغط «تفعيل المزامنة». لا تنشر الملف أو الأرشيف الخاص. الدعوة صالحة لمكتبة واحدة فقط. استخدم حساب ويندوز منفصلًا لكل شخص.
-4. على أندرويد يتثبّت التطبيق الجديد بجوار القديم لأن مفتاح التوقيع مختلف. تستطيع الكتابة محليًا من البداية. لربط الجهاز، اضغط «ربط هاتف أندرويد» على الكمبيوتر، ثم امسح الرمز من الهاتف وطابق الرمز الظاهر على الجهازين قبل الموافقة. لا تحذف القديم قبل التأكد من انتقال كتاباتك.
-5. ارجع لمكتبة الهاتف لرفع التغييرات، ثم زامن الكمبيوتر يدويًا أو فعّل المزامنة الدورية أثناء عرض المكتبة. بعد تأكيد الكمبيوتر، زامن الهاتف لتحديث حالة الاستلام. عند انقطاع الاتصال تبقى التعديلات على الهاتف. العمل في الخلفية أثناء إغلاق التطبيق غير متاح.
-6. لفتح مكتبة على كمبيوتر جديد اختر استرداد مكتبة سابقة من ملف مستخدم فارغ وأدخل مفتاح الاسترداد. فصل هاتف يمنع طلباته التالية ولا يمحو النسخ المحلية.
+1. افتح [Google Cloud](https://console.cloud.google.com/auth/clients) وحدد مشروع حبكة. فعّل [Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com). اختر اسم التطبيق وبريد الدعم. في وضع الاختبار أضف عناوين حسابات التجربة في Audience.
+2. أضف نطاقات openid وemail وprofile وhttps://www.googleapis.com/auth/drive.appdata إلى Data Access. يستخدم حبكة مساحة بيانات التطبيق فقط لحفظ مفتاح المكتبة. حذف بيانات التطبيق من Drive قد يمنع استعادة مكتبتك على جهاز آخر.
+3. أنشئ OAuth Client من نوع Web application وأضف هذا الرابط ضمن Authorized redirect URIs لمشروع التجربة.
 
-## Scope
+       https://ogceenzcunvsusgycila.supabase.co/auth/v1/callback
 
-The phone supports projects, sections, rich text, chapters, notes, research, inline images, profiles, portraits, links, map positions and plain-text Word export. Canvas boards, PDFs, trash, independent references, revision history and user preferences are not synced. Desktop and Android editing is asynchronous. Use the matching Windows build to process mobile changes. The old Windows client does not understand the new queue. Missing projects can block synchronization until restored. Keep independent backups. The relay accepts up to 12,000,000 characters per encrypted snapshot, including pending changes.
+4. في [Supabase Google provider](https://supabase.com/dashboard/project/ogceenzcunvsusgycila/auth/providers) أدخل Client ID وClient Secret مباشرة وفعّل Google. لا تحفظ السر في ملفات التطبيق أو المستودع أو المحادثة.
+5. في [Redirect URLs](https://supabase.com/dashboard/project/ogceenzcunvsusgycila/auth/url-configuration) أضف الرابطين التاليين كما هما.
 
-The desktop holds an owner token. A paired phone receives an independent device token and shared encryption key. Revocation does not rotate the shared key. The server sees metadata and payload sizes. The Windows SQLite library is not encrypted. Android wraps the local data key with Android Keystore. This prototype has not received independent security review.
+       http://127.0.0.1:43829/auth/callback
+       app.habka.writer://auth/callback
+
+6. جرّب بمشروع صغير على الكمبيوتر ثم سجل الدخول من أندرويد. ارجع إلى شاشة المكتبة على الهاتف لرفع التعديلات ثم زامن الكمبيوتر. أثناء عرض المكتبة المفتوحة يتم الفحص مرة كل دقيقة. لا توجد مزامنة عند إغلاق التطبيق.
+
+## الانتقال من النسخة السابقة
+
+زامن النسخة القديمة على الكمبيوتر أولًا واحتفظ بنسخة احتياطية. لا تستخدم إصدارين لتعديل نفس المكتبة في الوقت نفسه. شغّل النسخة الجديدة على نفس حساب ويندوز ثم سجّل الدخول لنشر المكتبة المحلية على مساحة الحساب الجديدة. استخدم نفس Google على الهاتف. بيانات الربط القديم تظل منفصلة ولا تتحول تلقائيًا إلى حساب.
+
+## حدود التجربة
+
+٦٠ مليون بايت لكل حساب بعد التشفير وتشمل الصور المضمّنة وصور الشخصيات والصفحات والعلاقات والتغييرات غير المؤكدة. لا تشمل المزامنة لوحات التخطيط أو PDF أو سلة المحذوفات أو تاريخ النسخ أو الإعدادات. لا تستخدمها كنسخة احتياطية وحيدة. يتولى جهاز ويندوز الأساسي اعتماد تعديلات الهاتف، والتعديل المتزامن المباشر غير متاح.
 
 ## Build
 
-Run npm ci. Supply VITE_HABKA_URL and VITE_HABKA_KEY locally for the desktop. Apply sync/setup.sql once in a dedicated Supabase project. Store only the lowercase SHA-256 hex digest of each single-use 32-byte base64 invitation string in habka_private.activations. Provide the original invitation privately with its intended desktop build. Never commit it.
-
-Run npm run preview:windows for Windows. Run npm run android and then ./gradlew assembleRelease from android with JDK 21 and Android SDK 35. Sign the unsigned APK locally with the same private key for subsequent updates. Android gets the public configuration during QR pairing. Run node --test tests/mobile.test.cjs tests/sync.test.cjs for offline round trips, recovery, access and conflict tests.
+Use npm ci, then npm run preview:windows or npm run android and ./gradlew assembleRelease from android. Use JDK 21 and Android SDK 35. Sign the APK privately using the same key for subsequent updates. Supply the public VITE_HABKA_URL and VITE_HABKA_KEY in .env.local or CI. Apply sync/google.sql once for a new Supabase project. Never embed Google client secrets. Run node --test tests/*.test.cjs on Linux.
