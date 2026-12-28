@@ -25,7 +25,8 @@ export function newState(){
 export function materialize(state){
   const projects=state.data.projects.map(p=>({...p,docs:[...p.docs],characters:[...p.characters],
     relationships:[...p.relationships],images:{...p.images}}))
-  for(const op of Object.values(state.pending)){
+  const incoming=(state.data.queue||[]).filter(op=>!state.pending[op.id])
+  for(const op of [...incoming,...Object.values(state.pending)]){
     const {kind,id,pid,value}=op
     const p=projects.find(x=>x.id===pid)
     if(kind==='projects'){
@@ -76,7 +77,7 @@ export async function exchange(state,rpc){
     data.queue=queue
     data.rev=await write(rpc,state.device,data)
   }
-  delete data.queue
+  if(!state.device.google)delete data.queue
   return {...state,data,pending}
 }
 

@@ -8,9 +8,9 @@ const path = require('node:path')
 
 function recoveryMethods({get,run,tx,stamp,root}) {
   return {
-    recoverLibrary(projects) {
+    recoverLibrary(projects,append=false) {
       return tx(()=>{
-        if(get('SELECT id FROM projects LIMIT 1')) throw Error('Recovery requires an empty library')
+        if(!append&&get('SELECT id FROM projects LIMIT 1')) throw Error('Recovery requires an empty library')
         const at=stamp()
         for(const p of projects){
           if(!/^[a-f0-9-]{36}$/.test(p.id)) throw Error('Invalid project')

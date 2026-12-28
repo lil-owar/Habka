@@ -35,7 +35,9 @@ export async function syncDesktop(rpc,device,store,allowed=()=>true) {
 async function exchange(rpc,device,store,allowed) {
   const data=await read(rpc,device)
   const local=await store.listProjects()
-  if(data.projects.some(p=>!local.some(x=>x.id===p.id)))throw Error('مشروع مفقود محليًا. استعده من السلة أو من نسخة احتياطية قبل المزامنة.')
+  const missing=data.projects.filter(p=>!local.some(x=>x.id===p.id))
+  if(missing.length&&device.google&&allowed())await store.recoverLibrary(missing,true)
+  else if(missing.length)throw Error('مشروع مفقود محليًا. استعده من السلة أو من نسخة احتياطية قبل المزامنة.')
   let conflicts=0
   for(const p of data.projects){
     for(const d of Object.values(p.drafts||{})){

@@ -5,7 +5,7 @@ const METHODS = ipcRenderer.sendSync('store:methods')
 
 contextBridge.exposeInMainWorld('mihbar', {
   store: Object.fromEntries(METHODS.map((name) => [name, (...args) => ipcRenderer.invoke(`store:${name}`, ...args)])),
-  invitation: () => ipcRenderer.invoke('sync:invitation'),
+  google: url => ipcRenderer.invoke('sync:google',url),
   readUi: () => ipcRenderer.invoke('ui:read'),
   writeUi: (ui) => ipcRenderer.invoke('ui:write', ui),
   update: {

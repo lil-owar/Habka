@@ -36,6 +36,7 @@ export function transport(config) {
 }
 export const auth = ({id,token})=>({id,token})
 export async function read(rpc,device) {
+  if(rpc.pull)return rpc.pull()
   const {rev,payload}=await rpc('read',auth(device))
   if(!rev && !payload) return {rev:0,projects:[]}
   const data=open(payload,device.key)
@@ -43,6 +44,7 @@ export async function read(rpc,device) {
   return data
 }
 export function write(rpc,device,data) {
+  if(rpc.push)return rpc.push(data)
   const payload=seal({...data,id:device.id,rev:data.rev+1},device.key)
   if(payload.length>12000000) throw Error('تخطت المكتبة حد النسخة التجريبية (12 ميجابايت بعد التشفير)')
   return rpc('write',{...auth(device),rev:data.rev,payload})

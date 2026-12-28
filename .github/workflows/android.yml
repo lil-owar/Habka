@@ -19,6 +19,9 @@ jobs:
           java-version: '21'
       - run: npm ci
       - run: npm run android
+        env:
+          VITE_HABKA_URL: ${{ secrets.VITE_HABKA_URL }}
+          VITE_HABKA_KEY: ${{ secrets.VITE_HABKA_KEY }}
       - run: bash gradlew assembleRelease --no-daemon
         working-directory: android
       - uses: actions/upload-artifact@v4

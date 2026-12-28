@@ -3,9 +3,9 @@ import React,{useEffect,useRef,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Capacitor} from '@capacitor/core'
 import {App as NativeApp} from '@capacitor/app'
-import {BarcodeScanner,BarcodeFormat} from '@capacitor-mlkit/barcode-scanning'
-import {ArrowRight,BookOpen,NotebookPen,Users,Network,Settings,Search,Plus,RefreshCw,Library,Trash2,ChevronLeft,CloudOff,Feather,Share2,ScanLine,BookMarked,Pencil} from 'lucide-react'
-import {join,transport,hash} from '../sync/core.mjs'
+import {login,logout,channel} from '../sync/google.mjs'
+import {ArrowRight,BookOpen,NotebookPen,Users,Network,Settings,Search,Plus,RefreshCw,Library,Trash2,ChevronLeft,CloudOff,Feather,Share2,Cloud,BookMarked,Pencil} from 'lucide-react'
+
 import {stage,materialize,newState,exchange} from '../sync/changes.mjs'
 import {persist,load} from '../sync/local.mjs'
 import {setLanguage} from '../src/lib/i18n'
@@ -27,7 +27,7 @@ const tabs=[['manuscript','الفصول',BookOpen],['notes','ملاحظات',Not
 const uuid=()=>crypto.randomUUID()
 const names={projects:'مشروع',manuscript:'فصل',notes:'ملاحظة',research:'بحث',cast:'شخصية',section:'قسم'}
 const count=p=>p.docs.reduce((n,d)=>n+words(d),0)
-const delay=ms=>new Promise(r=>setTimeout(r,ms))
+
 const empty={type:'doc',content:[{type:'paragraph'}]}
 function App(){
   const [state,set]=useState(),[notice,msg]=useState(''),[busy,wait]=useState(false)
@@ -55,14 +55,14 @@ function App(){
     if(!s.device||!navigator.onLine){msg('المكتبة محلية');return}
     const n=++seq.current
     msg('مزامنة…')
-    const next=await exchange(s,transport(s.config))
+    const next=await exchange(s,channel(s.device))
     if(seq.current!==n)return
     await persist(next)
     if(seq.current!==n)return
     set(next);current.current=next
     msg(Object.keys(next.pending).length?'تم الرفع · بانتظار مزامنة الكمبيوتر':'تمت المزامنة')
   }
-  useEffect(()=>{load().then(s=>{set(s||newState());if(s?.device&&navigator.onLine)run(()=>synchronize(s))})
+  useEffect(()=>{load().then(s=>{if(s?.device&&!s.device.google){s={...s,legacy:s.device,device:null}};set(s||newState());if(s?.device&&navigator.onLine)run(()=>synchronize(s))})
     .catch(()=>msg('تعذّر فتح المكتبة المشفّرة'))},[])
   useEffect(()=>{
     if(!state?.device||page||sheet)return
@@ -84,29 +84,33 @@ function App(){
     const listener=NativeApp.addListener('backButton',()=>{if(!lock.current)back()})
     return ()=>{listener.then(x=>x.remove())}
   },[page,pid,sheet,!!state?.device])
-  async function scan(){
-    if(Object.keys(state.pending).length&&!confirm('سيتم رفع المشاريع المحلية إلى المكتبة المرتبطة. متابعة؟'))return
-    if(!Capacitor.isNativePlatform())throw Error("الماسح متاح داخل تطبيق أندرويد")
-    if(!(await BarcodeScanner.isGoogleBarcodeScannerModuleAvailable()).available){
-      await BarcodeScanner.installGoogleBarcodeScannerModule()
-      msg('جارٍ تنزيل ماسح الرموز، أعد المحاولة بعد قليل');return
-    }
-    const {barcodes}=await BarcodeScanner.scan({formats:[BarcodeFormat.QrCode]})
-    if(!barcodes.length)return
-    const qr=JSON.parse(barcodes[0].rawValue)
-    if(qr.app!=='habka1')throw Error('رمز غير صالح')
-    const rpc=transport(qr.config),pending=await join(rpc,qr)
-    msg('طابق الرمز على الكمبيوتر ثم وافق · '+pending.code)
-    for(let i=0;i<40;i++){
-      await delay(1500)
-      const device=await pending.collect()
-      if(device){
-        const next={...state,config:qr.config,device,tag:(await hash(device.token)).slice(0,8)}
-        await persist(next);set(next);current.current=next
-        await synchronize(next);close();return
+  async function signIn(){
+    const device=await login(state.device?.id||state.bound)
+    const rpc=channel(device)
+    const remote=await rpc.pull()
+    const next={...state,device,bound:device.id,data:remote,pending:{...state.pending}}
+    delete next.config
+    for(const p of state.data.projects){
+      if(remote.projects.some(x=>x.id===p.id))continue
+      const local=materialize(state).find(x=>x.id===p.id)
+      if(!local)continue
+      const additions={}
+      const init={data:{projects:[]},pending:additions}
+      stage(init,'projects',p.id,p.id,{id:p.id,title:local.title})
+      for(const kind of ['docs','characters','relationships']){
+        for(const x of local[kind])stage(init,kind,p.id,x.id,x,kind==='docs'?
+          Object.fromEntries(Object.entries(local.images).filter(([src])=>JSON.stringify(x.content).includes(src))):{})
       }
+      for(const id of Object.keys(additions))delete next.pending[id]
+      next.pending={...additions,...next.pending}
     }
-    msg('انتهت مهلة الربط')
+    await persist(next);set(next);current.current=next
+    await synchronize(next);close()
+  }
+  async function signOut(){
+    await logout()
+    const next={...state,bound:state.device.id,device:null}
+    await persist(next);set(next);current.current=next;msg('تم تسجيل الخروج والمكتبة متاحة محليًا')
   }
   if(!state)return <main>{notice||'حبكة…'}</main>
   const save=(kind,value,images)=>{
@@ -175,7 +179,7 @@ function App(){
       {p?<button aria-label="المكتبة" onClick={back}><ArrowRight/></button>:<strong className="brand"><Feather/> حبكة</strong>}
       <span className="grow"/>
       <button disabled={busy} aria-label="مزامنة" onClick={()=>state.device?run(()=>synchronize()):popup('settings')}>
-        {state.device?<RefreshCw className={busy?'spin':''}/>:<ScanLine/>}</button>
+        {state.device?<RefreshCw className={busy?'spin':''}/>:<Cloud/>}</button>
       {settings}
     </header>
     <div className="status" role="status">{notice||(state.device?'مكتبة مرتبطة':'مكتبة محلية · بدون حساب')}</div>
@@ -184,8 +188,8 @@ function App(){
         {p&&<button aria-label="تعديل الاسم" onClick={()=>{type(p.title);popup('rename')}}><Pencil/></button>}</div>
       <small>{p?p.docs.filter(x=>x.kind==='document').length+' صفحة · '+count(p)+' كلمة':projects.length+' مشروع · '+projects.reduce((n,x)=>n+count(x),0)+' كلمة'}</small>
       {projects.length>0&&<label className="search"><Search/><input type="search" placeholder={p?'بحث في الصفحات والشخصيات':'بحث عن مشروع'} value={query} onChange={e=>search(e.target.value)}/></label>}
-      {!p?<>{!projects.length&&<article className="welcome"><BookOpen size={55}/><h2>كل حكاية تبدأ بصفحة</h2><p>اكتب على هاتفك حتى من غير إنترنت، أو اربط مكتبتك بالكمبيوتر.</p>
-        {!state.device&&<button onClick={()=>run(scan)}><ScanLine/> ربط بالكمبيوتر</button>}</article>}
+      {!p?<>{!projects.length&&<article className="welcome"><BookOpen size={55}/><h2>كل حكاية تبدأ بصفحة</h2><p>اكتب بدون حساب. تسجيل الدخول يزامن المكتبة ويحفظ مفتاحها في مساحة حبكة على Google Drive.</p>
+        {!state.device&&<button onClick={()=>run(signIn)}>تسجيل الدخول باستخدام Google</button>}</article>}
         {projects.filter(x=>matches(x.title)).map((x,i)=><button className="book" key={x.id} onClick={()=>nav(()=>{choose(x.id);go('manuscript')})}>
           <span className={'cover color'+i%4}><Feather/><i>حـبـكـة</i></span>
           <span className="grow"><b>{x.title}</b><small>{x.docs.length} صفحة · {x.characters.length} شخصية</small><small>{count(x)} كلمة</small></span><ChevronLeft/></button>)}
@@ -204,10 +208,10 @@ function App(){
     </div>
     {sheet&&<Sheet title={sheet==='settings'?'الإعدادات':sheet==='trash'?'سلة الهاتف':sheet==='rename'?'تعديل العنوان':names[sheet]+' جديد'} close={close}>
       {sheet==='settings'?<fieldset disabled={busy}>
-        <small role="status">{notice}</small>
-        {state.device?<><strong>جهاز مرتبط · {state.tag}</strong><p>{Object.keys(state.pending).length} تعديل بانتظار تأكيد الكمبيوتر</p>
-          <button className="primary" disabled={busy} onClick={()=>run(()=>synchronize())}><RefreshCw/> مزامنة الآن</button></>:
-          <button className="primary" disabled={busy} onClick={()=>run(scan)}><ScanLine/> ربط بالكمبيوتر</button>}
+        <small role="status">{notice}</small><p>تسجيل الدخول اختياري. تتم مزامنة المكتبة المحلية مع نفس حساب Google.</p>
+        {state.device?<><strong>{state.device.email}</strong><p>{Object.keys(state.pending).length} تعديل بانتظار تأكيد الكمبيوتر</p>
+          <button className="primary" disabled={busy} onClick={()=>run(()=>synchronize())}><RefreshCw/> مزامنة الآن</button><button onClick={()=>run(signOut)}>تسجيل الخروج والاحتفاظ بالملفات</button></>:
+          <button className="primary" disabled={busy} onClick={()=>run(signIn)}>تسجيل الدخول باستخدام Google</button>}
         <label>حجم خط الكتابة · {state.size||23}<input type="range" min="16" max="36" value={state.size||23} onChange={e=>commit({...state,size:Number(e.target.value)})}/></label>
         <button onClick={()=>{document.body.classList.toggle('night');localStorage.theme=document.body.className}}>تبديل المظهر الفاتح والداكن</button>
         {p&&<button onClick={()=>wordFile(p.title,p.docs.filter(x=>x.area==='manuscript')).catch(()=>msg('تعذر التصدير'))}><Share2/> تصدير نص الفصول إلى Word</button>}
