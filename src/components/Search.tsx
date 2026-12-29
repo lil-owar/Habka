@@ -18,13 +18,21 @@ export function Search({ initial, onQuery, onBack, onOpen }: {
   onOpen: (result: SearchResult, hit: SearchHit) => void
 }) {
   const [query, setQuery] = useState(initial)
-  const [found, setFound] = useState<{ query: string; results: SearchResult[] }>({ query: '', results: [] })
+  const [limit, setLimit] = useState(50)
+  const [failed, setFailed] = useState(false)
+  const [found, setFound] = useState<{ query: string; results: SearchResult[]; more: boolean }>({ query: '', results: [], more: false })
   const [only, setOnly] = useState<SearchResult['kind'] | null>(null)
   useEffect(() => {
     let current = true
-    const timer = setTimeout(() => store.search(query).then((results) => { if (current) setFound({ query, results }) }), 180)
+    setFailed(false)
+    const timer = setTimeout(() => store.search(query, limit + 1).then(rows => {
+      if (!current) return
+      let people = 0, pages = 0
+      const results = rows.filter(row => (row.kind === 'character' ? ++people : ++pages) <= limit)
+      setFound({ query, results, more: results.length < rows.length })
+    }).catch(() => { if (current) setFailed(true) }), 180)
     return () => { current = false; clearTimeout(timer) }
-  }, [query])
+  }, [query, limit])
 
   const groups = GROUPS.filter(([kind]) => found.results.some((r) => r.kind === kind))
   const shown = groups.some(([kind]) => kind === only) ? only : null
@@ -34,9 +42,10 @@ export function Search({ initial, onQuery, onBack, onOpen }: {
       <div className="home-inner">
         <header className="home-bar"><button type="button" className="text-action" onClick={onBack}>{t('← Library')}</button></header>
         <input className="search-field" autoFocus dir="auto" value={query} placeholder={t('Search every project…')} aria-label={t('Search every project')}
-          onChange={(e) => { setQuery(e.target.value); onQuery(e.target.value) }}
+          onChange={(e) => { setLimit(50); setQuery(e.target.value); onQuery(e.target.value) }}
           onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onBack() } }} />
-        {found.query.trim().length > 1 && !found.results.length && <p className="hint">{t('Nothing matches “{query}”.', { query: found.query })}</p>}
+        {failed && <p role="alert">{t('Search could not finish. Try again.')}</p>}
+        {!failed && found.query.trim().length > 1 && !found.results.length && <p className="hint">{t('Nothing matches “{query}”.', { query: found.query })}</p>}
         {found.results.length > 0 && <div className="chips filters">
           <button type="button" className={!shown ? 'on' : ''} onClick={() => setOnly(null)}>{t('All')} {found.results.length}</button>
           {groups.map(([kind, label]) => <button type="button" key={kind} className={shown === kind ? 'on' : ''} onClick={() => setOnly(kind)}>{t(label)} {found.results.filter((r) => r.kind === kind).length}</button>)}
@@ -47,6 +56,7 @@ export function Search({ initial, onQuery, onBack, onOpen }: {
             {found.results.filter((r) => r.kind === kind).map((r) => (
               <section className="result" key={r.documentId}>
                 <h3><bdi>{r.title || t('Unnamed')}</bdi><small><bdi>{r.projectTitle}</bdi></small></h3>
+                {r.hits.length >= (r.kind === 'character' ? 4 : 6) && <small>{t('Showing the first matches')}</small>}
                 {r.hits.map((hit, i) => (
                   <button type="button" key={i} onClick={() => onOpen(r, hit)}>
                     {where(hit, r.kind) && <em>{t(where(hit, r.kind))}</em>}<Snippet hit={hit} />
@@ -56,6 +66,7 @@ export function Search({ initial, onQuery, onBack, onOpen }: {
             ))}
           </div>
         ))}
+        {found.more && <button type="button" className="text-action" onClick={() => setLimit(n => n + 50)}>{t('Show more results')}</button>}
       </div>
     </div>
   )

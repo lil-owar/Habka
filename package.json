@@ -1,7 +1,7 @@
 {
   "name": "nibras",
   "productName": "Habka",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "private": true,
   "description": "Habka is a local-first writing app for Arabic and English. From idea to final draft.",
   "main": "electron/main.cjs",
@@ -44,7 +44,8 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^7.1.2",
-    "vite": "^8.4.5"
+    "vite": "^8.4.5",
+    "fflate": "0.8.4"
   },
   "author": "omarnasser279-web",
   "build": {
@@ -83,5 +84,11 @@
       "en-US",
       "ar"
     ]
+  },
+  "overrides": {
+    "semver@^7.0.0": "7.8.6",
+    "tar@^7.0.0": "8.2.3",
+    "minimatch@^9.0.0": "11.0.31",
+    "minimatch@^10.0.0": "11.0.31"
   }
 }

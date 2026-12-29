@@ -18,6 +18,7 @@ contextBridge.exposeInMainWorld('mihbar', {
     },
   },
   backup: {
+    cleanup: () => ipcRenderer.invoke('backup:cleanup'),
     pickFolder: () => ipcRenderer.invoke('backup:pickFolder'),
     now: () => ipcRenderer.invoke('backup:now'),
     status: () => ipcRenderer.invoke('backup:status'),

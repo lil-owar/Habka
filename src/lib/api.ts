@@ -44,10 +44,11 @@ export interface Snippet { id: string; text: string; documentId: string | null; 
 export interface UpdateStatus { state: 'unsupported' | 'idle' | 'checking' | 'current' | 'available' | 'downloading' | 'ready' | 'error'; version: string; next?: string; percent?: number; notes?: string }
 
 export interface Revision { id: string; createdAt: string; title: string; words: number; preview: string }
-export interface BackupInfo { folder: string; createdAt: string; projects: number; pages: number }
+export interface BackupInfo { verified: boolean; folder: string; createdAt: string; projects: number; pages: number }
 
 interface Bridge {
   backup: {
+    cleanup(): Promise<number | null>
     pickFolder(): Promise<string | null>
     now(): Promise<string | null>
     status(): Promise<{ lastAuto: number | null; error: string | null }>
@@ -67,7 +68,7 @@ interface Bridge {
     setProjectCover(id: string, assetId: string | null): Promise<void>
     setProjectCoverStyle(id: string, style: string): Promise<void>
     trash(): Promise<TrashData>
-    search(query: string): Promise<SearchResult[]>
+    search(query: string, limit?: number): Promise<SearchResult[]>
     listBoards(projectId: string): Promise<Board[]>
     createBoard(projectId: string, title?: string): Promise<Board>
     getBoard(id: string): Promise<BoardFull>

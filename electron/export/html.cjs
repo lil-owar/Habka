@@ -30,7 +30,8 @@ function fontCss(families) {
 function buildHtml({ title, bodyHtml, font, paragraphStyle, store }) {
   const body = prepareNotes(bodyHtml).replace(ASSET, (match, id) => {
     const asset = store.getAsset(id)
-    return asset && fs.existsSync(asset.path) ? `data:${asset.mime};base64,${fs.readFileSync(asset.path).toString('base64')}` : ''
+    if (!asset || !fs.statSync(asset.path, { throwIfNoEntry: false })?.size) throw new Error('An image is missing or unreadable. Nothing was exported.')
+    return `data:${asset.mime};base64,${fs.readFileSync(asset.path).toString('base64')}`
   })
   const used = new Set([font, 'Amiri', ...Object.keys(FAMILIES).filter((f) => body.includes(f))])
   const content = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'content.css'), 'utf8')

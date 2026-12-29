@@ -71,10 +71,18 @@ export function Page({ doc, ui, onChange, onReady, onError, onNote, onFootnote, 
         setPeek({ pos: nodePos, anchor: (view.nodeDOM(nodePos) as HTMLElement).getBoundingClientRect() })
         return true
       },
-      handlePaste: (_view, event) => {
+      handlePaste: (view, event, slice) => {
         const files = imagesIn(event.clipboardData?.files)
         if (!files.length) return false
-        addImages(files)
+        // The parsed clipboard slice already contains safe rich text and any local images.
+        let embedded = 0
+        slice.content.descendants(node => { if (node.type.name === 'image') embedded++ })
+        if (slice.size) view.dispatch(view.state.tr.replaceSelection(slice).scrollIntoView())
+        else {
+          const text = event.clipboardData?.getData('text/plain')
+          if (text?.trim()) view.dispatch(view.state.tr.insertText(text).scrollIntoView())
+        }
+        if (files.length > embedded) addImages(files.slice(embedded))
         return true
       },
       handleDrop: (view, event, _slice, moved) => {

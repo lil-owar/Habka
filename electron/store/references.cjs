@@ -1,4 +1,5 @@
 // Images and the passages kept as references.
+const { assetPath } = require('./paths.cjs')
 const fs = require('node:fs')
 const path = require('node:path')
 const { randomUUID } = require('node:crypto')
@@ -17,11 +18,11 @@ function referencesMethods({ root, get, all, run, stamp }) {
   function writeAsset({ projectId, buf, type, name, width, height, reference }) {
     const id = randomUUID()
     const file = path.join(projectId, `${id}.${type[1]}`)
-    const full = path.join(root, 'assets', file)
+    const full = assetPath(root, file)
     if (!get('SELECT 1 AS ok FROM projects WHERE id=?', projectId)) throw new Error('Project not found')
     fs.mkdirSync(path.dirname(full), { recursive: true })
     const temp = `${full}.tmp`
-    const fd = fs.openSync(temp, 'w')
+    const fd = fs.openSync(temp, 'wx')
     try { fs.writeFileSync(fd, buf); fs.fsyncSync(fd) } finally { fs.closeSync(fd) }
     fs.renameSync(temp, full)
     run('INSERT INTO assets VALUES (?,?,?,?,?,?,?,?,?,?)', id, projectId, file, name, type[0],
@@ -71,7 +72,7 @@ function referencesMethods({ root, get, all, run, stamp }) {
     getAsset(id) {
       const row = get('SELECT * FROM assets WHERE id=?', id)
       if (!row) return null
-      return { path: path.join(root, 'assets', row.file), mime: row.mime, width: row.width, height: row.height }
+      return { path: assetPath(root, row.file), mime: row.mime, width: row.width, height: row.height }
     },
 
     listReferences: (projectId) =>

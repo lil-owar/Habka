@@ -4,9 +4,13 @@
 // version in package.json has no entry here.
 export const CHANGELOG = [
   {
-    version: null,
-    date: null,
+    version: '0.5.0',
+    date: '2026-12-29',
     en: [
+      'Review unused attachments and their size in Backup and Trash before deciding whether to delete them.',
+      'Improved saving while typing, mixed text and image paste, and background search with more results.',
+      'Automatic backups are separated by library. New copies have file checksums. Restoring pauses automatic trash deletion.',
+      'Exports stop if a local picture is missing. Windows builds and update handling have additional checks.',
       'Choose a folder when creating a project. Add pages from inside a project.',
       'Save a new project with a name, optional book type and multiple genres. Edit details from the project menu and filter your library by both fields.',
       'Home shows your five most recently opened projects and pinned books. Organize the full library into folders with cover previews and switch between covers and a list.',
@@ -15,6 +19,10 @@ export const CHANGELOG = [
       'The general settings now contain all page appearance controls. The duplicate Aa menu was removed.',
     ],
     ar: [
+      'راجع عدد المرفقات غير المستخدمة ومساحتها قبل حذفها من إعدادات النسخ الاحتياطي والمحذوفات.',
+      'تحسين حفظ العناوين أثناء الكتابة ولصق النص والصور معًا، وتشغيل البحث في الخلفية مع إمكانية عرض نتائج أكثر.',
+      'فصل النسخ التلقائية لكل مكتبة والتحقق من بصمات الملفات الجديدة. يتوقف تنظيف المحذوفات تلقائيًا بعد الاستعادة.',
+      'يتوقف التصدير عند فقدان صورة محلية. أضفنا فحوصًا لبناء نسخة ويندوز والتحديثات.',
       'اختر مجلدًا عند إنشاء المشروع، وأضف الصفحات من داخل المشروع.',
       'سمّ مشروعك واختر نوع العمل والجنرات قبل الحفظ. يمكنك تعديل البيانات من قائمة المشروع وتصفية المكتبة حسب النوع والجنرة معًا.',
       'تعرض الرئيسية آخر خمسة مشاريع فتحتها والمشاريع المثبّتة. من «كل المشاريع» يمكنك تنظيم الكتب في مجلدات تعرض أغلفتها والتبديل بين الأغلفة والقائمة.',

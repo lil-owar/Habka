@@ -1,6 +1,7 @@
 // The one window: spelling, links, and holding it open until everything is saved.
 const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron')
 const path = require('node:path')
+const { trustedSender } = require('./trusted-ipc.cjs')
 const { say } = require('./say.cjs')
 
 function createWindow({ devUrl, icon }) {
@@ -27,7 +28,7 @@ function createWindow({ devUrl, icon }) {
       session.setSpellCheckerLanguages([...new Set(wanted.filter((l) => session.availableSpellCheckerLanguages.includes(l)))])
     } catch (error) { console.error('Spell checker languages', error) }
   }
-  win.webContents.on('will-navigate', (e) => { if (!devUrl || !e.url.startsWith(devUrl)) e.preventDefault() })
+  win.webContents.on('will-navigate', (e) => { if (!devUrl || new URL(e.url).origin !== new URL(devUrl).origin) e.preventDefault() })
   if (devUrl) win.loadURL(devUrl)
   else win.loadFile(path.join(__dirname, '..', 'dist', 'index.html'))
 
@@ -51,9 +52,9 @@ function createWindow({ devUrl, icon }) {
       mayClose = true
       win.close()
     }
-    const onFlushed = (_e, ok) => finish(ok)
+    const onFlushed = (event, ok) => { if (trustedSender(event, win, devUrl)) finish(ok === true) }
     const timeout = setTimeout(() => finish(false), 5000)
-    ipcMain.once('flushed', onFlushed)
+    ipcMain.on('flushed', onFlushed)
     win.webContents.send('flush')
   })
 

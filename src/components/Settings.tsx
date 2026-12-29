@@ -56,6 +56,13 @@ export function Settings({ beforeBackup, ui, setUi, languages, update, onInstall
     if (folder) await apply({ backupFolder: folder })
   }
 
+  async function cleanup() {
+    setMessage('')
+    await beforeBackup()
+    const n = await bridge.backup.cleanup()
+    if (n !== null) setMessage(n ? t('Removed {n} unused files.', { n }) : t('No unused files to remove.'))
+  }
+
   async function backupNow() {
     setMessage('')
     await beforeBackup()
@@ -69,7 +76,9 @@ export function Settings({ beforeBackup, ui, setUi, languages, update, onInstall
     if (!info) return
     setQuestion({
       title: t('Restore this backup?'), yes: t('Restore and restart'), run: onRestore,
-      body: t('Backup from {when} (projects: {projects}, pages: {pages}). It replaces your current library, which is kept in a separate folder. Habka will restart.', { when: when(info.createdAt), projects: info.projects, pages: info.pages }),
+      body: t('Backup from {when} (projects: {projects}, pages: {pages}). It replaces your current library, which is kept in a separate folder. Habka will restart.', { when: when(info.createdAt), projects: info.projects, pages: info.pages })
+        + ' ' + t('Automatic trash cleanup will be off until you enable it again.')
+        + (info.verified ? '' : ' ' + t('Older backup without file checksums. Only restore a copy you trust.')),
     })
   }
 
@@ -103,6 +112,7 @@ export function Settings({ beforeBackup, ui, setUi, languages, update, onInstall
               <section>
                 <h3>{t('Backup')}</h3>
                 <p>{t('A full backup is a folder with all your writing and pictures. Keep one on another disk or a USB stick.')}</p>
+                <p>{t('Your library and backups are not encrypted. Use a private, encrypted drive for sensitive work.')}</p>
                 <div className="row-actions">
                   <button type="button" className="text-action" onClick={() => { backupNow().catch(report) }}>{t('Back up now…')}</button>
                   <button type="button" className="text-action" onClick={() => { restore().catch(report) }}>{t('Restore a backup…')}</button>
@@ -113,6 +123,7 @@ export function Settings({ beforeBackup, ui, setUi, languages, update, onInstall
                   <button type="button" className="text-action" onClick={() => { changeFolder().catch(report) }}>{t('Change folder…')}</button>
                   <p>{backup.error ? t('Last attempt failed: {why}', { why: t(backup.error) }) : backup.lastAuto ? t('Last automatic backup: {when}.', { when: when(new Date(backup.lastAuto).toISOString()) }) : t('No automatic backup yet.')} {t('The newest 5 are kept. Backups are made while Habka is open.')}</p>
                 </>}
+                <button type="button" className="text-action" onClick={() => { cleanup().catch(report) }}>{t('Review unused attachments…')}</button>
                 {message && <p role="status" className="notice" dir="auto">{message}</p>}
               </section>
               <section>

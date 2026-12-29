@@ -28,7 +28,13 @@ export function createSaver({ save, onState, onSaved, delay = 600, maxWait = 300
       pending.delete(id)
       try {
         const saved = await save(id, patch)
-        onSaved?.(saved)
+        // Never echo an older field into a controlled input while its next write is queued.
+        const queued = pending.get(id)
+        if (saved && queued) {
+          const current = { ...saved }
+          for (const key of ['title', 'status', 'docType']) if (key in queued) current[key] = queued[key]
+          onSaved?.(current)
+        } else onSaved?.(saved)
       } catch (error) {
         console.error('Save failed', error)
         pending.set(id, { ...patch, ...pending.get(id) }) // newer edits win

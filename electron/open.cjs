@@ -1,5 +1,5 @@
 // Hands a link or a stored PDF to the system, and saves a canvas picture.
-const { dialog, shell } = require('electron')
+const { app, dialog, shell } = require('electron')
 const fs = require('node:fs')
 const path = require('node:path')
 
@@ -24,7 +24,7 @@ async function savePicture(win, { name, bytes }) {
   const data = Buffer.from(bytes)
   if (data.toString('latin1', 1, 4) !== 'PNG') throw new Error('The picture could not be made')
   const safe = String(name).replace(/[\\/:*?"<>|]/g, ' ').trim() || 'Canvas'
-  let target = process.env.MIHBAR_EXPORT_DIR && path.join(process.env.MIHBAR_EXPORT_DIR, `${safe}.png`)
+  let target = !app.isPackaged && process.env.MIHBAR_EXPORT_DIR && path.join(process.env.MIHBAR_EXPORT_DIR, `${safe}.png`)
   if (!target) {
     const picked = await dialog.showSaveDialog(win, { defaultPath: `${safe}.png`, filters: [{ name: 'PNG', extensions: ['png'] }] })
     if (picked.canceled) return null

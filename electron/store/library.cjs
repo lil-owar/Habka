@@ -29,7 +29,7 @@ function libraryMethods({ get, all }) {
       }
     },
 
-    search(query) {
+    search(query, limit = 50) {
       const needle = fold(String(query).trim()).out
       if (needle.length < 2) return []
       const rows = all(`SELECT d.*, p.title AS project_title FROM documents d JOIN projects p ON p.id=d.project_id
@@ -40,17 +40,18 @@ function libraryMethods({ get, all }) {
         const hits = []
         const title = findIn(row.title, needle)[0]
         if (title) hits.push({ kind: 'title', snippet: row.title, match: title.match, nth: 0 })
-        blocks.forEach((block, i) => {
+        for (const [i, block] of blocks.entries()) {
+          if (hits.length >= 6) break
           for (const hit of findIn(block, needle)) {
-            if (hits.length >= 6) return
+            if (hits.length >= 6) break
             const nth = blocks.slice(0, i).reduce((n, b) => n + occurrences(b, hit.match, Infinity), 0) + occurrences(block, hit.match, hit.start)
             hits.push({ kind: 'text', snippet: hit.snippet, match: hit.match, nth })
           }
-        })
+        }
         feet.forEach((text, nth) => { const hit = findIn(text, needle)[0]; if (hit) hits.push({ kind: 'footnote', snippet: hit.snippet, match: hit.match, nth }) })
         for (const [noteId, text] of notes) { const hit = findIn(text, needle)[0]; if (hit) hits.push({ kind: 'note', snippet: hit.snippet, match: hit.match, nth: 0, noteId }) }
         if (hits.length) results.push({ kind: row.area, documentId: row.id, projectId: row.project_id, title: row.title, projectTitle: row.project_title, hits })
-        if (results.length >= 50) break
+        if (results.length >= limit) break
       }
 
       const people = all(`SELECT c.*, p.title AS project_title FROM characters c JOIN projects p ON p.id=c.project_id
@@ -69,7 +70,7 @@ function libraryMethods({ get, all }) {
         }
         if (hits.length) {
           results.push({ kind: 'character', documentId: row.id, projectId: row.project_id, title: person.name, projectTitle: row.project_title, hits })
-          if (++found >= 30) break
+          if (++found >= limit) break
         }
       }
       return results

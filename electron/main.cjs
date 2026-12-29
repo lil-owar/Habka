@@ -19,7 +19,7 @@ app.setAppUserModelId('Nibras')
 if (!app.requestSingleInstanceLock()) app.quit()
 
 let store, current // current: the open window and its close control
-const devUrl = process.env.MIHBAR_DEV_URL // set only by `npm run dev`
+const devUrl = !app.isPackaged && process.env.MIHBAR_DEV_URL // set only by `npm run dev`
 const getWindow = () => current?.win
 const openWindow = () => { current = createWindow({ devUrl, icon: ICON }) }
 
@@ -34,19 +34,22 @@ app.whenReady().then(() => {
   try { store.backup() } catch (error) { console.error('Backup failed', error) }
 
   protocol.handle('mihbar-asset', (request) => {
-    const asset = store.getAsset(new URL(request.url).pathname.slice(1))
+    const url = new URL(request.url)
+    if (url.hostname !== 'a' || !/^\/[a-f0-9-]{36}$/.test(url.pathname)) return new Response('', { status: 404 })
+    const asset = store.getAsset(url.pathname.slice(1))
     return asset ? net.fetch(pathToFileURL(asset.path).toString()) : new Response('', { status: 404 })
   })
 
-  registerIpc({ store, dataRoot, getWindow })
+  const ipcMain = require('./trusted-ipc.cjs').trustedIpc(require('electron').ipcMain, getWindow, devUrl)
+  registerIpc({ store, dataRoot, getWindow, ipcMain })
 
   // The standard roles keep copy, paste and quit working on every platform.
   Menu.setApplicationMenu(process.platform === 'darwin'
     ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]) : null)
   if (process.platform === 'darwin') app.dock.setIcon(ICON)
   openWindow()
-  setupBackups({ store, dataRoot, preferences: preferences(dataRoot), getWindow, allowClose: () => current.allowClose() })
-  setupUpdates(getWindow, () => current.allowClose())
+  setupBackups({ ipcMain, store, dataRoot, preferences: preferences(dataRoot), getWindow, allowClose: () => current.allowClose() })
+  setupUpdates(getWindow, () => current.allowClose(), ipcMain)
   // The dev script asks for a normal close, so pending words are saved first.
   if (devUrl) process.on('message', (m) => { if (m === 'restart') { getWindow().close(); app.once('window-all-closed', () => app.quit()) } })
   app.on('activate', () => BrowserWindow.getAllWindows().length === 0 && openWindow())

@@ -1,6 +1,6 @@
 // Permanent deletion. Only things already in the Trash can ever be removed here.
 const fs = require('node:fs')
-const path = require('node:path')
+const { assetPath } = require('./paths.cjs')
 
 const DAY = 24 * 60 * 60 * 1000
 
@@ -55,7 +55,7 @@ function purgeMethods({ tx, get, all, run, now, root }) {
       if (user) run('UPDATE assets SET project_id=?, in_reference=0 WHERE id=?', user.project_id, asset.id)
       else {
         run('DELETE FROM assets WHERE id=?', asset.id)
-        files.push(asset.file)
+        files.push(assetPath(root, asset.file))
       }
     }
     run('DELETE FROM external_links WHERE source_id=?', id)
@@ -71,7 +71,7 @@ function purgeMethods({ tx, get, all, run, now, root }) {
       for (const id of projects) removeProject(id, files)
     })
     // Files go only after the database no longer mentions them.
-    for (const file of files) fs.rmSync(path.join(root, 'assets', file), { force: true })
+    for (const file of files) fs.rmSync(file, { force: true })
     return projects.length + documents.length + boards.length + characters.length
   }
 

@@ -26,9 +26,10 @@ async function renderPdf(html, setup) {
 
 const A4 = { width: 210, height: 297, marginX: 23, marginY: 23 }
 async function exportDocument({ store, win }, { id, format, bodyHtml, font, paragraphStyle, page = A4 }) {
+  if (!['docx', 'pdf', 'html'].includes(format)) throw new Error('Unsupported export format')
   const doc = store.getDocument(id)
   const safe = doc.title.replace(/[\\/:*?"<>|]/g, ' ').trim() || 'Untitled'
-  let target = process.env.MIHBAR_EXPORT_DIR && path.join(process.env.MIHBAR_EXPORT_DIR, `${safe}.${format}`)
+  let target = !app.isPackaged && process.env.MIHBAR_EXPORT_DIR && path.join(process.env.MIHBAR_EXPORT_DIR, `${safe}.${format}`)
   if (!target) {
     const picked = await dialog.showSaveDialog(win, { defaultPath: `${safe}.${format}`, filters: [{ name: format.toUpperCase(), extensions: [format] }] })
     if (picked.canceled) return null

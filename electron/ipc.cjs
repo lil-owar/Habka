@@ -1,14 +1,15 @@
 // Every request the interface can make of the main process.
-const { ipcMain } = require('electron')
 const { METHODS } = require('./store/methods.cjs')
 const { preferences } = require('./preferences.cjs')
 const { exportDocument } = require('./export-file.cjs')
 const { openLink, openPdf, savePicture } = require('./open.cjs')
 
-function registerIpc({ store, dataRoot, getWindow }) {
+function registerIpc({ ipcMain, store, dataRoot, getWindow }) {
   const ui = preferences(dataRoot)
   ipcMain.on('store:methods', (event) => { event.returnValue = METHODS })
-  for (const name of METHODS) ipcMain.handle(`store:${name}`, (_e, ...args) => store[name](...args))
+  const search = require('./search.cjs').createSearch(dataRoot)
+  for (const name of METHODS.filter(name => name !== 'search')) ipcMain.handle(`store:${name}`, (_e, ...args) => store[name](...args))
+  ipcMain.handle('store:search', (_e, query, limit) => search(String(query), limit))
   ipcMain.handle('ui:read', () => ui.read())
   ipcMain.handle('ui:write', (_e, value) => ui.write(value))
   ipcMain.handle('export', (_e, request) => exportDocument({ store, win: getWindow() }, request))

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { HomeData, ShelfProject, Ui } from '../lib/api'
 import { classification } from './ProjectDialog'
 import { ProjectFolders } from './ProjectFolders'
@@ -52,6 +52,10 @@ export function Home({ page, view, data, actions, theme, sort, onSort, onTheme, 
   ]
   const bookTypes = options(projects.map(p => p.bookType), t('All types'))
   const genres = options(projects.flatMap(p => p.genres), t('All genres'))
+  useEffect(() => {
+    if (type && !projects.some(p => p.bookType === type)) setType('')
+    if (genre && !projects.some(p => p.genres.includes(genre))) setGenre('')
+  }, [projects, type, genre])
   const folders = folderMode ? groups.filter(g => !needle || fold(g.name).out.includes(needle)) : []
   const shown = home
     ? [...projects].sort((a, b) => (b.openedAt ?? '').localeCompare(a.openedAt ?? '')).slice(0, 5)

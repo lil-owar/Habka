@@ -3,7 +3,7 @@ const assert = require('node:assert')
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
-const { execFileSync } = require('node:child_process')
+const { unzipSync, strFromU8 } = require('fflate')
 const { buildDocx, buildHtml } = require('../electron/export/index.cjs')
 
 const text = (t, ...marks) => ({ type: 'text', text: t, marks: marks.map((type) => ({ type })) })
@@ -22,7 +22,7 @@ test('rich formatting reaches the Word file', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'docx-'))
   const file = path.join(dir, 'a.docx')
   fs.writeFileSync(file, await buildDocx({ title: 'T', content, font: 'Literata', store }))
-  const xml = execFileSync('unzip', ['-p', file, 'word/document.xml']).toString()
+  const xml = strFromU8(unzipSync(fs.readFileSync(file))['word/document.xml'])
   for (const piece of ['Heading2', '<w:b/>', '<w:i/>', '<w:strike/>', '<w:u ', '<w:numPr>', 'nested', 'quoted', '• • •', '<w:bidi/>', 'w:val="center"']) {
     assert.ok(xml.includes(piece), piece)
   }
@@ -46,10 +46,11 @@ test('footnotes are exported, private notes are not, page setup reaches Word', a
     { type: 'footnote', attrs: { text: 'the source' } } ] }] }
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'docx-')), 'b.docx')
   fs.writeFileSync(file, await buildDocx({ title: 'T', content: doc, font: 'Lora', store, page: { width: 148, height: 210, marginX: 15, marginY: 20, numbers: true } }))
-  const read = (part) => execFileSync('unzip', ['-p', file, part]).toString()
+  const parts = unzipSync(fs.readFileSync(file))
+  const read = (part) => strFromU8(parts[part])
   const xml = read('word/document.xml')
   for (const piece of ['w:footnoteReference', 'w:highlight', '<w:bidi/>', 'w:w="8391"']) assert.ok(xml.includes(piece), piece)
   assert.ok(read('word/footnotes.xml').includes('the source'))
   assert.ok(!xml.includes('SECRET'))
-  assert.ok(execFileSync('unzip', ['-l', file]).toString().includes('footer'))
+  assert.ok(Object.keys(parts).some(name => name.includes('footer')))
 })

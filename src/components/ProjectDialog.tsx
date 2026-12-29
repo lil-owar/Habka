@@ -10,7 +10,7 @@ const unique = (values: string[]) => [...new Set(values.filter(Boolean))]
 
 export function ProjectDialog({ project, projects, folders, initialFolder, save, close }: {
   folders: ProjectGroup[]; initialFolder?: string
-  project?: ShelfProject; projects: ShelfProject[]; save: (v: ProjectDetails & { groupId?: string }) => Promise<void>; close: () => void
+  project?: ShelfProject; projects: Pick<ShelfProject, 'bookType' | 'genres'>[]; save: (v: ProjectDetails & { groupId?: string }) => Promise<void>; close: () => void
 }) {
   const [title, setTitle] = useState(project?.title ?? '')
   const [folder, setFolder] = useState(initialFolder ?? '')

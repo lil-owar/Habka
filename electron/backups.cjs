@@ -1,12 +1,12 @@
 // Full backups from the interface, the automatic schedule, and restoring.
-const { app, dialog, ipcMain } = require('electron')
-const { inspectBackup, restoreLibrary, lastAutoBackup } = require('./store/full-backup.cjs')
+const { app, dialog } = require('electron')
+const { inspectBackup, restoreLibrary } = require('./store/full-backup.cjs')
 const { say } = require('./say.cjs')
 
 const HOUR = 60 * 60 * 1000
 const EVERY = { daily: 24 * HOUR, weekly: 7 * 24 * HOUR }
 
-function setupBackups({ store, dataRoot, preferences, getWindow, allowClose }) {
+function setupBackups({ ipcMain, store, dataRoot, preferences, getWindow, allowClose }) {
   let lastError = null
 
   const pickFolder = async (title) => {
@@ -21,7 +21,7 @@ function setupBackups({ store, dataRoot, preferences, getWindow, allowClose }) {
     const every = EVERY[settings.backupEvery]
     if (!every || !settings.backupFolder) { lastError = null; return }
     try {
-      if (Date.now() - lastAutoBackup(settings.backupFolder) >= every) store.createFullBackup(settings.backupFolder, { auto: true })
+      if (Date.now() - store.lastAutoBackup(settings.backupFolder) >= every) store.createFullBackup(settings.backupFolder, { auto: true })
       lastError = null
     } catch (error) {
       console.error('Automatic backup failed', error)
@@ -36,11 +36,27 @@ function setupBackups({ store, dataRoot, preferences, getWindow, allowClose }) {
   })
   ipcMain.handle('backup:status', () => {
     const folder = preferences.read().backupFolder
-    return { lastAuto: folder ? lastAutoBackup(folder) || null : null, error: lastError }
+    return { lastAuto: folder ? store.lastAutoBackup(folder) || null : null, error: lastError }
   })
   ipcMain.handle('backup:run', () => { tidy(); return lastError })
+  ipcMain.handle('backup:cleanup', async () => {
+    const files = store.unusedAssets()
+    if (!files.length) return 0
+    const mb = (files.reduce((sum, f) => sum + f.bytes, 0) / 1048576).toFixed(2)
+    const choice = await dialog.showMessageBox(getWindow(), {
+      type: 'warning', defaultId: 0, cancelId: 0,
+      buttons: [say('Cancel', 'إلغاء'), say('Delete permanently', 'حذف نهائي')],
+      message: say('Delete unused attachments?', 'حذف المرفقات غير المستخدمة؟'),
+      detail: files.length + ' ' + say('files', 'ملفات') + ' (' + mb + ' MB)\n' +
+        say('Files added in the past day and files used in the Trash, revisions or local snapshots are kept.',
+          'هنحتفظ بملفات آخر يوم وأي ملف مستخدم في السلة أو الإصدارات السابقة أو النسخ المحلية.'),
+    })
+    if (choice.response !== 1) return null
+    return store.cleanUnused(files)
+  })
   let chosen = null // only a folder the writer picked and was shown can be restored
   ipcMain.handle('backup:choose', async () => {
+    chosen = null
     const folder = await pickFolder(say('Choose a backup to restore', 'اختر نسخة لاستعادتها'))
     if (!folder) return null
     const info = inspectBackup(folder)

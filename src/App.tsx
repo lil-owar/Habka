@@ -41,8 +41,8 @@ export function App() {
   const [projects, setProjects] = useState<Project[]>([])
   const [docs, setDocs] = useState<DocMeta[]>([])
   const [projectForm, setProjectForm] = useState<{ project?: ShelfProject } | null>(null)
-  // Keep folder choices available when the editor replaces Home.
-  const [folders, setFolders] = useState<HomeData['groups']>([])
+  // Keep folder and genre choices available when the editor replaces Home.
+  const [catalog, setCatalog] = useState<{ groups: HomeData['groups']; projects: Pick<ShelfProject, 'bookType' | 'genres'>[] }>({ groups: [], projects: [] })
   const [shelfPage, setShelfPage] = useState('home')
   const [home, setHome] = useState<HomeData | null>(null) // non-null while the Home screen is showing
   const [doc, setDoc] = useState<Doc | null>(null)
@@ -193,7 +193,7 @@ export function App() {
     const [data, list] = await Promise.all([store.home(uiRef.current.documentId), store.listProjects()])
     if (turn !== undefined && !canSwitch(turn)) return
     setProjects(list)
-    setFolders(data.groups)
+    setCatalog({ groups: data.groups, projects: data.projects })
     setHome(data)
     setTrash(null)
     setSearching(false)
@@ -384,8 +384,8 @@ export function App() {
   const toastView = toast && <div className="toast" role="alert"><span dir="auto">{toast.text}</span>{toast.undo && <button type="button" onClick={toast.undo}>{t('Undo')}</button>}<button type="button" aria-label={t('Dismiss')} onClick={() => setToast(null)}>×</button></div>
 
   const offer: UpdateOffer = { status: update, dismissed: dismissedUpdate, onDismiss: setDismissedUpdate, onInstall: () => { installUpdate().catch(fail) } }
-  const projectDialog = projectForm && <ProjectDialog project={projectForm.project} projects={home?.projects ?? []}
-    folders={folders} initialFolder={home?.groups.find(g => g.id === shelfPage)?.id}
+  const projectDialog = projectForm && <ProjectDialog project={projectForm.project} projects={catalog.projects}
+    folders={catalog.groups} initialFolder={home?.groups.find(g => g.id === shelfPage)?.id}
     close={() => setProjectForm(null)} save={async details => {
       await requireSaved()
       const id = await store.saveProjectDetails({
@@ -394,7 +394,10 @@ export function App() {
       setProjectForm(null)
       // Once committed, a failure to open the editor must not invite a duplicate save.
       if (projectForm.project) showHome().catch(fail)
-      else openProject(id).catch(fail)
+      else {
+        setCatalog(current => ({ ...current, projects: [...current.projects, details] }))
+        openProject(id).catch(fail)
+      }
     }} />
   const settingsView = settingsOpen && (
     <Settings beforeBackup={requireSaved} ui={ui} setUi={setUi} languages={languages} update={update} onClose={() => {

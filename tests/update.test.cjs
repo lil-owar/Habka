@@ -23,7 +23,7 @@ test('nothing downloads or installs until the writer asks', async (t) => {
 
   const { setupUpdates } = require('../electron/update.cjs')
   const win = { isDestroyed: () => false, webContents: { send: (_channel, s) => seen.push(s) } }
-  setupUpdates(() => win, () => calls.push('allow close'))
+  setupUpdates(() => win, () => calls.push('allow close'), stand.electron.ipcMain)
   assert.strictEqual(updater.autoDownload, false)
   assert.strictEqual(updater.autoInstallOnAppQuit, false)
 

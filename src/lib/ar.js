@@ -1,6 +1,10 @@
 // Arabic wording of the interface, keyed by the English text used in the code.
 // A test fails when a t('…') in src/ has no entry here.
 export const AR = {
+  'Your library and backups are not encrypted. Use a private, encrypted drive for sensitive work.': 'المكتبة والنسخ الاحتياطية غير مشفّرة. لو كتاباتك حسّاسة، احفظها على قرص خاص ومشفّر.',
+  'Review unused attachments…': 'مراجعة المرفقات غير المستخدمة…',
+  'Removed {n} unused files.': 'عدد الملفات غير المستخدمة اللي اتحذفت هو {n}.',
+  'No unused files to remove.': 'مفيش ملفات غير مستخدمة متاحة للحذف.',
   'Move to draft': 'نقل إلى المسودة', 'Moved to draft': 'اتنقل النص للمسودة',
   'Draft saved. The original was left unchanged.': 'اتحفظت نسخة في المسودة والنص الأصلي فضل زي ما هو.',
   'Select text without images, notes or footnotes.': 'حدّد نص من غير صور أو ملاحظات أو حواشي.',
@@ -29,6 +33,11 @@ export const AR = {
   'Fantasy': 'فانتازيا', 'Science fiction': 'خيال علمي', 'Mystery': 'غموض', 'Thriller': 'تشويق',
   'Horror': 'رعب', 'Romance': 'رومانسي', 'Drama': 'دراما', 'Adventure': 'مغامرة', 'Historical': 'تاريخي',
   'Crime': 'جريمة', 'Comedy': 'كوميديا', 'Social fiction': 'اجتماعي',
+  'An image is missing or unreadable. Nothing was exported.': 'إحدى الصور مفقودة أو غير قابلة للقراءة. لم يتم التصدير.',
+  'Show more results': 'عرض نتائج أكتر', 'Showing the first matches': 'أول التطابقات', 'Search could not finish. Try again.': 'تعذّر إكمال البحث. حاول مرة أخرى.',
+  'Automatic trash cleanup will be off until you enable it again.': 'سيُوقف التنظيف التلقائي للمحذوفات بعد الاستعادة حتى تفعّله مرة أخرى.',
+  'Older backup without file checksums. Only restore a copy you trust.': 'نسخة قديمة بلا بصمات للتحقق من الملفات. استعد فقط نسخة تثق بها.',
+  'A backup attachment is damaged': 'يوجد مرفق تالف في النسخة الاحتياطية',
   // Library
   'Habka': 'حبكة',
   'Library': 'المكتبة', 'New project': 'مشروع جديد',

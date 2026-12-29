@@ -1,5 +1,5 @@
 // Checks GitHub Releases. Nothing is downloaded or installed until the writer asks.
-const { app, ipcMain } = require('electron')
+const { app } = require('electron')
 
 // GitHub sends release notes as HTML. The page gets plain lines only, never markup.
 // Anything after a horizontal rule is for people downloading by hand, so it is left out.
@@ -15,7 +15,7 @@ function plainNotes(notes) {
 }
 
 // Only the installed Windows app can replace itself (macOS would need a signed build).
-function setupUpdates(getWindow, beforeInstall) {
+function setupUpdates(getWindow, beforeInstall, ipcMain) {
   const supported = app.isPackaged && process.platform === 'win32'
   let status = { state: supported ? 'idle' : 'unsupported', version: app.getVersion() }
   let notes = '' // what is new in the version being offered

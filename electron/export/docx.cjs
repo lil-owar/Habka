@@ -70,7 +70,7 @@ function buildDocx({ title, content, font, store, page = { width: 210, height: 2
   function image(node) {
     const id = [...String(node.attrs.src).matchAll(ASSET)][0]?.[1]
     const asset = id && store.getAsset(id)
-    if (!asset || asset.mime === 'image/webp' || !fs.existsSync(asset.path)) return []
+    if (!asset || asset.mime === 'image/webp' || !fs.statSync(asset.path, { throwIfNoEntry: false })?.size) throw new Error('An image is missing or unreadable. Nothing was exported.')
     const width = Math.round(column * (node.attrs.width || 100) / 100)
     const height = Math.round(width * (asset.height || 1) / (asset.width || 1))
     return [new docx.Paragraph({
