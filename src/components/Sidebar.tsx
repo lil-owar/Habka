@@ -17,6 +17,7 @@ const AREAS: { area: Area; label: string }[] = [
 const SECTIONS: [Section, string][] = [['characters', 'Characters'], ['notes', 'Project notes'], ['research', 'Research'], ['canvas', 'Canvas']]
 
 export interface Actions {
+  openDrafts(): void
   toggleSection(section: Section): void
   setPeek(on: boolean): void
   openCast(): void
@@ -224,6 +225,7 @@ export function Sidebar({ projects, project, docs, currentId, renaming, setRenam
         </section>}
       </div>
 
+      <button type="button" className="nav draft-open" onClick={actions.openDrafts}><Icon name="note" />{t('Draft')}</button>
       <footer>
         <button type="button" className="nav" title={t('Trash')} onClick={actions.goTrash}><Icon name="trash" />{t('Trash')}</button>
         <RailFoot {...foot} />

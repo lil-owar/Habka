@@ -634,3 +634,11 @@ span.nav { cursor:default; }
 .match-options button[aria-pressed=true] { color:var(--accent); background:var(--paper); }
 .related-page { display:grid; width:100%; gap:3px; padding:8px; text-align:start; border-radius:6px; overflow-wrap:anywhere; }
 .related-page:hover, .match-options button:hover { background:var(--hover); }
+
+.sidebar .draft-open { margin:4px 10px; width:auto; flex:none; }
+.topbar .travel { min-width:25px; width:25px; padding:0; }
+.topbar .travel:disabled { opacity:.3; cursor:default; }
+[dir="rtl"] .travel svg { transform:scaleX(-1); }
+.draft-item { padding:14px 0; border-top:1px solid var(--rule); overflow-wrap:anywhere; }
+.draft-item small { color:var(--muted); }
+.draft-item p { margin:6px 0; line-height:1.7; white-space:pre-wrap; max-height:32vh; overflow:auto; }

@@ -4,6 +4,20 @@
 // version in package.json has no entry here.
 export const CHANGELOG = [
   {
+    version: null,
+    date: null,
+    en: [
+      'Right-click selected text to move it to Draft. Insert saved passages from the bottom of the sidebar.',
+      'Use the back and forward arrows or Alt+Left and Alt+Right to revisit pages, characters and canvases in this project.',
+      'The general settings now contain all page appearance controls. The duplicate Aa menu was removed.',
+    ],
+    ar: [
+      'حدّد نصًا واضغط بزر الفأرة الأيمن لنقله إلى المسودة. أعد إدراج المقاطع من «مسودة» أسفل الشريط الجانبي.',
+      'تنقّل بين الصفحات والشخصيات ولوحات الأفكار داخل المشروع بالسهمين أو باختصاري Alt+← وAlt+→.',
+      'خيارات مظهر الصفحة موجودة في الإعدادات العامة، وأُزيلت قائمة Aa المكررة.',
+    ],
+  },
+  {
     version: '0.4.2',
     date: '2026-12-28',
     en: [

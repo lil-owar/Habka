@@ -36,6 +36,7 @@ export interface ContextInfo { x: number; y: number; misspelled: string; suggest
 
 export interface Board { id: string; title: string }
 export interface BoardFull extends Board { projectId: string; data: { nodes: any[]; edges: any[]; viewport?: { x: number; y: number; zoom: number } } }
+export interface Draft { id: string; title: string; text: string; fragment: object }
 export interface Snippet { id: string; text: string; documentId: string | null; title: string | null }
 
 export interface UpdateStatus { state: 'unsupported' | 'idle' | 'checking' | 'current' | 'available' | 'downloading' | 'ready' | 'error'; version: string; next?: string; percent?: number; notes?: string }
@@ -66,6 +67,9 @@ interface Bridge {
     saveBoard(id: string, patch: { title?: string; data?: object }): Promise<void>
     deleteBoard(id: string): Promise<void>
     restoreBoard(id: string): Promise<void>
+    addDraft(input: { projectId: string; documentId: string; text: string; fragment: object }): Promise<void>
+    listDrafts(projectId: string): Promise<Draft[]>
+    removeDraft(projectId: string, id: string): Promise<void>
     addSnippet(input: { projectId: string; documentId: string; text: string }): Promise<void>
     listSnippets(projectId: string): Promise<Snippet[]>
     removeSnippet(id: string): Promise<void>

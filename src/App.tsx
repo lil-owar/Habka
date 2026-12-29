@@ -15,6 +15,8 @@ import { Trash } from './components/Trash'
 import { Settings } from './components/Settings'
 import { History } from './components/History'
 import { Search } from './components/Search'
+import { Drafts, moveToDraft } from './components/Drafts'
+import { Navigation } from './components/Navigation'
 import { ContextMenu } from './components/ContextMenu'
 import { PageSetupDialog } from './components/PageSetup'
 import { Hit, jumpToHit } from './editor/notes'
@@ -98,6 +100,8 @@ export function App() {
   const fail = (error: unknown) => setToast({ text: errorText(error) })
 
   // Every navigation goes through here: save first, then swap the page.
+  const [draftsOpen, setDraftsOpen] = useState(false)
+  const positions = useRef(new Map<string, { cursor: number; scroll: number }>())
   const sequence = useRef(0)
   async function requireSaved() {
     if (!(await saver.flush())) {
@@ -119,6 +123,10 @@ export function App() {
     if (turn !== sequence.current) return false
     // A keystroke may have landed while the next screen was loading.
     if (saver.isDirty()) throw new Error(t('Not saved yet, so the page is staying open.'))
+    const e = editor.current
+    if (doc && e && !e.isDestroyed) {
+      positions.current.set(doc.id, { cursor: e.state.selection.head, scroll: e.view.dom.closest('.scroller')?.scrollTop ?? 0 })
+    }
     return true
   }
 
@@ -128,6 +136,7 @@ export function App() {
     const next = id ? await store.getDocument(id) : null
     if (!canSwitch(turn)) return
     displayDocument(next)
+    return true
   }
 
   function displayDocument(next: Doc | null) {
@@ -151,6 +160,7 @@ export function App() {
     setDoc(null)
     setPeople(null)
     setBoard(next)
+    return true
   }
 
   // Characters are read again each time, after what was typed has been saved.
@@ -170,6 +180,7 @@ export function App() {
     setTrash(null)
     setSearching(false)
     setPeople(next)
+    return true
   }
 
   async function showHome(turn?: number) {
@@ -550,6 +561,7 @@ export function App() {
   }
 
   const actions: Actions = {
+    openDrafts: () => setDraftsOpen(true),
     toggleSection: (section) => { toggleSection(section) },
     setPeek: (on) => { if (!on) setPeek(false); store.setCharacterPeek(project.id, on).then(async () => setProjects(await store.listProjects())).catch(fail) },
     openCast: castActions.list,
@@ -682,6 +694,14 @@ export function App() {
         <header className="topbar">
           <button type="button" className="tool" title={t('Show or hide contents (Ctrl/⌘ \\)')} aria-label={t('Toggle sidebar')} onClick={() => setUi({ sidebar: !ui.sidebar })}><Icon name="sidebar" /></button>
           {(!ui.sidebar) && <button type="button" className="tool" title={t('Back to Library')} aria-label={t('Back to Library')} onClick={actions.goHome}><Icon name="library" /></button>}
+          <Navigation key={project.id} fail={fail}
+            current={doc ? { view: 'page', id: doc.id } : board ? { view: 'board', id: board.id }
+              : people?.view === 'profile' ? { view: 'profile', id: people.id! } : people ? { view: people.view } : null}
+            available={v => v.view === 'page' ? docs.some(d => d.id === v.id)
+              : v.view === 'board' ? shows('canvas') && boards.some(b => b.id === v.id)
+              : shows('characters') && (v.view !== 'profile' || cast.characters.some(c => c.id === v.id))}
+            open={v => v.view === 'page' ? openDocument(v.id) : v.view === 'board' ? openBoard(v.id)
+              : openPeople({ view: v.view, id: v.id })} />
           <span className="crumb">
             {people ? <>{t('Characters')}{person && <> / <bdi>{person.name || t('Unnamed')}</bdi></>}{people.view === 'map' && <> / {t('Relationship map')}</>}</>
               : board ? <>{t('Canvas')} / <bdi>{board.title}</bdi></> : doc ? <>{t(AREA_NAMES[doc.area])} / <bdi>{doc.title}</bdi></> : null}
@@ -726,6 +746,12 @@ export function App() {
               if (!e) saver.capture(doc.id)
               editor.current = e
               setLiveEditor(e)
+              const position = positions.current.get(doc.id)
+              if (e && position && pendingHit.current?.documentId !== doc.id) {
+                e.commands.setTextSelection(Math.min(position.cursor, e.state.doc.content.size))
+                const scroller = e.view.dom.closest('.scroller')
+                if (scroller) scroller.scrollTop = position.scroll
+              }
               const pending = pendingHit.current
               if (e && pending?.documentId === doc.id) setTimeout(() => {
                 pendingHit.current = null
@@ -754,7 +780,11 @@ export function App() {
       {historyOpen && doc && <History documentId={doc.id} onClose={() => setHistoryOpen(false)} onError={(text) => setToast({ text })}
         onRestore={(revisionId) => { restoreVersion(revisionId).catch(fail) }} />}
       {setupOpen && <PageSetupDialog value={setup} onClose={() => setSetupOpen(false)} onChange={(next) => setUi({ pages: { ...ui.pages, [project.id]: next } })} />}
-      <ContextMenu onReference={addReference} color={ui.highlight} editor={liveEditor && !liveEditor.isDestroyed ? liveEditor : null} onNote={addNote} onFootnote={addFootnote} />
+      {draftsOpen && <Drafts key={project.id} projectId={project.id} editor={doc ? liveEditor : null}
+        close={() => setDraftsOpen(false)} fail={fail} />}
+      <ContextMenu onDraft={doc && liveEditor ? () => {
+        moveToDraft(liveEditor, project.id, doc.id).then(text => setToast({ text })).catch(fail)
+      } : undefined} onReference={addReference} color={ui.highlight} editor={liveEditor && !liveEditor.isDestroyed ? liveEditor : null} onNote={addNote} onFootnote={addFootnote} />
       {toastView}
     </div>
   )

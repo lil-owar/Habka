@@ -121,7 +121,7 @@ test('an existing library upgrades without losing anything, and Home reflects it
   // Rewind the file to the first schema, as an earlier version left it.
   const { DatabaseSync } = require('node:sqlite')
   const raw = new DatabaseSync(path.join(root, 'library.sqlite'))
-  raw.exec('ALTER TABLE projects DROP COLUMN cover_asset_id; ALTER TABLE projects DROP COLUMN cover_style; DROP TABLE boards; DROP TABLE snippets; ALTER TABLE projects DROP COLUMN sections; ALTER TABLE projects DROP COLUMN character_peek; DROP TABLE relationships; DROP TABLE characters; PRAGMA user_version=1')
+  raw.exec('ALTER TABLE projects DROP COLUMN cover_asset_id; ALTER TABLE projects DROP COLUMN cover_style; DROP TABLE boards; DROP TABLE snippets; DROP TABLE drafts; ALTER TABLE projects DROP COLUMN sections; ALTER TABLE projects DROP COLUMN character_peek; DROP TABLE relationships; DROP TABLE characters; PRAGMA user_version=1')
   raw.close()
   store = openStore(root)
   assert.ok(fs.existsSync(path.join(root, 'backups', 'before-upgrade-v1.sqlite')))
@@ -234,4 +234,49 @@ test('only web addresses can be handed to the system', () => {
   const { webUrl } = require('../electron/open.cjs')
   assert.equal(webUrl('https://example.com/a'), 'https://example.com/a')
   for (const bad of ['file:///C:/Windows/notepad.exe', 'javascript:alert(1)', 'ms-settings:', 'C:\\run.bat', '']) assert.throws(() => webUrl(bad))
+})
+
+test('drafts preserve formatting, survive deletion of the source and stay inside their project', () => {
+  const root = temp()
+  let store = openStore(root)
+  const projectId = store.createProject('First').id
+  const other = store.createProject('Second').id
+  const documentId = store.createDocument({ projectId, title: 'Intro' }).id
+  const text = ' نص '
+  const fragment = { content: [{ type: 'text', text, marks: [{ type: 'bold' }] }] }
+  const passage = { projectId, documentId, text, fragment }
+  assert.throws(() => store.addDraft({ ...passage, projectId: other }))
+  store.addDraft(passage)
+  store.deleteDocument(documentId)
+  store.purgeDocument(documentId)
+  store.close()
+  store = openStore(root)
+  const [draft] = store.listDrafts(projectId)
+  assert.deepStrictEqual(draft, { id: draft.id, title: 'Intro', text, fragment })
+  assert.deepStrictEqual(store.listDrafts(other), [])
+  store.removeDraft(other, draft.id)
+  assert.strictEqual(store.listDrafts(projectId).length, 1)
+  store.removeDraft(projectId, draft.id)
+  assert.deepStrictEqual(store.listDrafts(projectId), [])
+  store.close()
+})
+
+test('upgrading a v5 library keeps pages and creates a pre-draft backup', () => {
+  const { DatabaseSync } = require('node:sqlite')
+  const root = temp()
+  let store = openStore(root)
+  const projectId = store.createProject('Existing').id
+  const page = store.createDocument({ projectId, content: para('Original') })
+  store.close()
+  const db = new DatabaseSync(path.join(root, 'library.sqlite'))
+  db.exec('DROP TABLE drafts; PRAGMA user_version=5')
+  db.close()
+  store = openStore(root)
+  assert.deepStrictEqual(store.getDocument(page.id).content, para('Original'))
+  assert.deepStrictEqual(store.listDrafts(projectId), [])
+  const before = new DatabaseSync(path.join(root, 'backups', 'before-upgrade-v5.sqlite'), { readOnly: true })
+  assert.strictEqual(before.prepare('PRAGMA user_version').get().user_version, 5)
+  assert.strictEqual(before.prepare('SELECT title FROM projects WHERE id=?').get(projectId).title, 'Existing')
+  before.close()
+  store.close()
 })

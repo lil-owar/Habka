@@ -59,6 +59,11 @@ const MIGRATIONS = [
      type TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', directed INTEGER NOT NULL DEFAULT 0,
      created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
    CREATE INDEX relationships_project ON relationships(project_id);`,
+  // 6: reusable rich-text passages, independent of their source page.
+  `CREATE TABLE drafts (
+     id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+     title TEXT NOT NULL, text TEXT NOT NULL, fragment TEXT NOT NULL, created_at TEXT NOT NULL);
+   CREATE INDEX drafts_project ON drafts(project_id, created_at);`,
 ]
 
 module.exports = { MIGRATIONS }

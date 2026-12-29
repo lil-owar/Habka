@@ -3,7 +3,7 @@ import type { Editor } from '@tiptap/react'
 import { ContextInfo, bridge } from '../lib/api'
 import { t } from '../lib/i18n'
 
-export function ContextMenu({ editor, color, onNote, onFootnote, onReference }: { onReference: (ref: { text?: string; assetId?: string }) => void; color: string; editor: Editor | null; onNote: () => void; onFootnote: () => void }) {
+export function ContextMenu({ editor, color, onNote, onFootnote, onReference, onDraft }: { onDraft?: () => void; onReference: (ref: { text?: string; assetId?: string }) => void; color: string; editor: Editor | null; onNote: () => void; onFootnote: () => void }) {
   const [menu, setMenu] = useState<(ContextInfo & { inPage: boolean; assetId?: string }) | null>(null)
   const ref = useRef<HTMLDivElement>(null)
   const target = useRef<Element | null>(null)
@@ -69,6 +69,7 @@ export function ContextMenu({ editor, color, onNote, onFootnote, onReference }: 
       {item(t('Select all'), () => bridge.edit('selectAll'), false, `${mod}A`)}
       {menu.inPage && editor && <>
         <hr />
+        {onDraft && !menu.assetId && !editor.state.selection.empty && item(t('Move to draft'), onDraft)}
         {menu.assetId
           ? item(t('Add image to references'), () => onReference({ assetId: menu.assetId }))
           : item(t('Add to references'), () => onReference({ text: editor.state.doc.textBetween(editor.state.selection.from, editor.state.selection.to, '\n') }), editor.state.selection.empty)}

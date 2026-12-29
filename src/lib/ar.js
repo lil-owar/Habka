@@ -1,6 +1,13 @@
 // Arabic wording of the interface, keyed by the English text used in the code.
 // A test fails when a t('…') in src/ has no entry here.
 export const AR = {
+  'Move to draft': 'نقل إلى المسودة', 'Moved to draft': 'اتنقل النص للمسودة',
+  'Draft saved. The original was left unchanged.': 'اتحفظت نسخة في المسودة والنص الأصلي فضل زي ما هو.',
+  'Select text without images, notes or footnotes.': 'حدّد نص من غير صور أو ملاحظات أو حواشي.',
+  'Select text and right-click to move it here.': 'حدّد نص في الصفحة واضغط كليك يمين لنقله للمسودة.',
+  'Insert at cursor': 'إدراج عند المؤشر', 'Open a page to insert text.': 'افتح صفحة لإدراج النص.',
+  'Delete this passage permanently?': 'حذف المقطع من المسودة نهائيًا؟',
+  'Go back': 'رجوع', 'Go forward': 'تقدّم',
   // Library
   'Habka': 'حبكة',
   'Library': 'المكتبة', 'New document': 'صفحة جديدة', 'In which project?': 'في أي مشروع؟', 'New project': 'مشروع جديد',

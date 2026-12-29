@@ -30,6 +30,17 @@ function referencesMethods({ root, get, all, run, stamp }) {
   }
 
   return {
+    addDraft({ projectId, documentId, text, fragment }) {
+      const page = get('SELECT title FROM documents WHERE project_id=? AND id=? AND deleted_at IS NULL', projectId, documentId)
+      if (!page || !text.trim() || !fragment?.content?.length) throw new Error('Invalid draft')
+      run('INSERT INTO drafts VALUES (?,?,?,?,?,?)', randomUUID(), projectId, page.title, text, JSON.stringify(fragment), stamp())
+    },
+    listDrafts(projectId) {
+      return all('SELECT id, title, text, fragment FROM drafts WHERE project_id=? ORDER BY created_at DESC, rowid DESC', projectId)
+        .map(row => ({ ...row, fragment: JSON.parse(row.fragment) }))
+    },
+    removeDraft(projectId, id) { run('DELETE FROM drafts WHERE project_id=? AND id=?', projectId, id) },
+
     addSnippet({ projectId, documentId, text }) {
       if (!String(text).trim()) throw new Error('Select some words first')
       run('INSERT INTO snippets VALUES (?,?,?,?,?)', randomUUID(), projectId, documentId ?? null, String(text).trim(), stamp())
