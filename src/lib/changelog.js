@@ -7,13 +7,13 @@ export const CHANGELOG = [
     version: null,
     date: null,
     en: [
-      'Home shows your five most recently opened projects and pinned books. Organize the full library into groups and switch between covers and a list.',
+      'Home shows your five most recently opened projects and pinned books. Organize the full library into folders with cover previews and switch between covers and a list.',
       'Right-click selected text to move it to Draft. Insert saved passages from the bottom of the sidebar.',
       'Use the back and forward arrows or Alt+Left and Alt+Right to revisit pages, characters and canvases in this project.',
       'The general settings now contain all page appearance controls. The duplicate Aa menu was removed.',
     ],
     ar: [
-      'تعرض الرئيسية آخر خمسة مشاريع فتحتها والمشاريع المثبّتة. من «كل المشاريع» يمكنك تنظيم الكتب في مجموعات والتبديل بين الأغلفة والقائمة.',
+      'تعرض الرئيسية آخر خمسة مشاريع فتحتها والمشاريع المثبّتة. من «كل المشاريع» يمكنك تنظيم الكتب في مجلدات تعرض أغلفتها والتبديل بين الأغلفة والقائمة.',
       'حدّد نصًا واضغط بزر الفأرة الأيمن لنقله إلى المسودة. أعد إدراج المقاطع من «مسودة» أسفل الشريط الجانبي.',
       'تنقّل بين الصفحات والشخصيات ولوحات الأفكار داخل المشروع بالسهمين أو باختصاري Alt+← وAlt+→.',
       'خيارات مظهر الصفحة موجودة في الإعدادات العامة، وأُزيلت قائمة Aa المكررة.',

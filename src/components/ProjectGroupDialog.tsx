@@ -28,13 +28,13 @@ export function ProjectGroupDialog({ data, edit, actions, close }: {
       close()
     } catch (err) { setError(errorText(err)); setSaving(false) }
   }
-  return <Dialog title={group ? t('Edit group') : t('New group')} onClose={() => !saving && close()}>
+  return <Dialog title={group ? t('Edit folder') : t('New folder')} onClose={() => !saving && close()}>
     <form className="group-editor" onSubmit={e => { e.preventDefault(); save() }}>
-      <input autoFocus dir="auto" maxLength={80} value={name} aria-label={t('Group name')} placeholder={t('Group name')}
+      <input autoFocus dir="auto" maxLength={80} value={name} aria-label={t('Folder name')} placeholder={t('Folder name')}
         onChange={e => setName(e.target.value)} />
-      {duplicate && <p role="alert">{t('This group name is already used.')}</p>}
+      {duplicate && <p role="alert">{t('This folder name is already used.')}</p>}
       {data.projects.length > 0 && <>
-        <p>{t('Selected projects will move here from their current groups.')}</p>
+        <p>{t('Selected projects will move here from their current folders.')}</p>
         {data.projects.length > 5 && <input type="search" dir="auto" value={filter} placeholder={t('Filter projects')}
           aria-label={t('Filter projects')} onChange={e => setFilter(e.target.value)} />}
         <div className="group-members">
