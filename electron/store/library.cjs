@@ -8,10 +8,11 @@ function libraryMethods({ get, all }) {
     // Everything the Home screen shows, in one read.
     home(lastDocumentId) {
       const projects = all(`SELECT p.id, p.title, p.cover_asset_id AS coverId, p.cover_style AS coverStyle,
+          s.group_id AS groupId, COALESCE(s.pinned,0) AS pinned, s.opened_at AS openedAt,
           COUNT(d.id) AS pages,
           COALESCE(SUM(CASE WHEN d.area='manuscript' THEN d.word_count ELSE 0 END),0) AS words,
           MAX(p.updated_at, COALESCE(MAX(d.updated_at), p.updated_at)) AS updatedAt
-        FROM projects p LEFT JOIN documents d ON d.project_id=p.id AND d.kind='document' AND d.deleted_at IS NULL
+        FROM projects p LEFT JOIN shelf s ON s.project_id=p.id LEFT JOIN documents d ON d.project_id=p.id AND d.kind='document' AND d.deleted_at IS NULL
         WHERE p.deleted_at IS NULL GROUP BY p.id ORDER BY updatedAt DESC`)
       const live = `SELECT d.*, p.title AS project_title FROM documents d JOIN projects p ON p.id=d.project_id
         WHERE d.kind='document' AND d.deleted_at IS NULL AND p.deleted_at IS NULL`
@@ -21,6 +22,7 @@ function libraryMethods({ get, all }) {
       const excerpt = last && plainText(JSON.parse(last.content)).join('').split('\n').map((l) => l.trim()).filter(Boolean).pop()
       return {
         projects,
+        groups: all('SELECT id, name FROM project_groups ORDER BY name COLLATE NOCASE'),
         resume: last ? { ...withProject(last), excerpt: [...(excerpt || '')].slice(-240).join('') } : null,
         recent: recent.filter((r) => r.id !== last?.id).slice(0, 6).map(withProject),
       }

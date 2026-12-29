@@ -2,8 +2,35 @@
 const { randomUUID } = require('node:crypto')
 const { sectionList } = require('./shared.cjs')
 
-function projectsMethods({ get, all, run, stamp }) {
+function projectsMethods({ get, all, run, stamp, tx }) {
+  function assign(id, group) {
+    run('INSERT INTO shelf(project_id,group_id) VALUES (?,?) ON CONFLICT(project_id) DO UPDATE SET group_id=excluded.group_id', id, group)
+  }
   return {
+    saveGroup(id, name, members) {
+      const title = name.trim()
+      if (!title || title.length > 80) throw new Error('Invalid group name')
+      return tx(() => {
+        if (id) {
+          if (!get('SELECT id FROM project_groups WHERE id=?', id)) throw new Error('Unknown group')
+          run('UPDATE project_groups SET name=? WHERE id=?', title, id)
+          run('UPDATE shelf SET group_id=NULL WHERE group_id=? AND project_id IN (SELECT id FROM projects WHERE deleted_at IS NULL)', id)
+        } else {
+          id = randomUUID()
+          run('INSERT INTO project_groups VALUES (?, ?)', id, title)
+        }
+        for (const projectId of members) assign(projectId, id)
+        return id
+      })
+    },
+    deleteGroup(id) { run('DELETE FROM project_groups WHERE id=?', id) },
+    groupProject: assign,
+    pinProject(id, pinned) {
+      run('INSERT INTO shelf(project_id,pinned) VALUES (?,?) ON CONFLICT(project_id) DO UPDATE SET pinned=excluded.pinned', id, pinned ? 1 : 0)
+    },
+    markOpened(id) {
+      run('INSERT INTO shelf(project_id,opened_at) VALUES (?,?) ON CONFLICT(project_id) DO UPDATE SET opened_at=excluded.opened_at', id, stamp())
+    },
     listProjects: () => all('SELECT id, title, sections, character_peek FROM projects WHERE deleted_at IS NULL ORDER BY created_at')
       .map((r) => ({ id: r.id, title: r.title, sections: sectionList(r.sections), characterPeek: Boolean(r.character_peek) })),
 

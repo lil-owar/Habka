@@ -642,3 +642,63 @@ span.nav { cursor:default; }
 .draft-item { padding:14px 0; border-top:1px solid var(--rule); overflow-wrap:anywhere; }
 .draft-item small { color:var(--muted); }
 .draft-item p { margin:6px 0; line-height:1.7; white-space:pre-wrap; max-height:32vh; overflow:auto; }
+
+/* Home keeps one row of books. Only the full library changes layout. */
+.rail .nav small { margin-inline-start:auto; font-size:12px; color:var(--muted); }
+.shelf.latest { grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(12px,1.8vw,24px); }
+.shelf .book-title { display:block; width:100%; text-align:start; }
+.shelf .book-title:hover, .pinned-row button:hover { color:var(--accent); }
+.shelf .book-meta { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.shelf .book-line { flex-wrap:wrap; }
+.shelf .book-line > div:first-child { flex-basis:calc(100% - 36px); }
+.shelf .book-line > .popover { margin-inline-start:auto; }
+.book .group-tag { order:3; max-width:100%; padding:2px 8px; border-radius:5px; background:var(--desk); color:var(--muted); font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.book .group-tag:hover { color:var(--accent); }
+.pin-badge { position:absolute; top:6px; inset-inline-end:6px; display:grid; place-items:center; width:24px; height:24px; border-radius:50%; color:var(--accent); background:var(--paper); pointer-events:none; }
+.pinned-row, .pinned-label, .pinned-row > div, .pinned-row span, .new-group, .group-header, .shelf-views { display:flex; align-items:center; gap:8px; }
+.pinned-row { margin-block-start:20px; gap:14px; font-size:13px; }
+.pinned-row > div { min-width:0; overflow-x:auto; padding-block:3px; }
+.pinned-row span { flex:none; border:1px solid var(--rule); border-radius:18px; padding:4px 10px; }
+.pinned-row span button:first-child { max-width:170px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pinned-row span button:last-child, .older-pages summary { color:var(--muted); }
+.pinned-label { color:var(--accent); flex:none; }
+.older-pages { margin-top:28px; border-top:1px solid var(--rule); }
+.older-pages summary { padding:14px 0; cursor:pointer; font-size:13px; }
+.library .new-group { margin-inline-start:auto; }
+.shelf-filters { flex-wrap:wrap; }
+.shelf-filters input { flex:1; min-width:120px; }
+.shelf-filters .select > .tool { width:auto; max-width:158px; }
+.shelf-filters .select > .tool span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.shelf-filters .select svg { flex:none; }
+.shelf-views { border-radius:7px; gap:1px; padding:2px; background:var(--desk); }
+.shelf-views [aria-pressed=true] { background:var(--paper); color:var(--accent); box-shadow:0 1px 3px #0001; }
+.group-header h2 { min-width:0; margin:10px 0; }
+.group-header bdi, .move-groups bdi, .group-members bdi, .group-members small { overflow-wrap:anywhere; }
+.group-header { margin-bottom:12px; }
+.shelf-list { display:block; }
+.shelf-list .book { display:flex; align-items:center; gap:16px; padding:10px; border-bottom:1px solid var(--rule); }
+.shelf-list .book:hover { background:var(--hover); }
+.shelf-list .cover { flex:none; width:40px; }
+.shelf-list .stamp { font-size:7px; padding:0; }
+.shelf-list .pin-badge { position:static; background:transparent; }
+.shelf-list .book-line { flex:1; min-width:0; align-items:center; gap:12px; padding:0; flex-wrap:nowrap; }
+.shelf-list .book-line > div:first-child { flex:1; }
+.shelf-list .book-meta { display:inline; margin-inline-end:12px; white-space:normal; }
+.shelf-list .group-tag { order:0; max-width:25%; }
+.group-editor input:not([type=checkbox]) { width:100%; border:1px solid var(--rule); background:var(--paper); color:var(--ink); border-radius:6px; padding:8px 10px; }
+.group-editor p { font-size:13px; color:var(--muted); line-height:1.7; }
+.move-groups, .group-members { max-height:36vh; overflow:auto; margin:10px 0; }
+.group-members label, .move-groups button { display:flex; width:100%; gap:10px; align-items:center; padding:8px; text-align:start; border-radius:5px; cursor:pointer; }
+.group-members label:hover, .move-groups button:hover { background:var(--hover); }
+.group-members small { margin-inline-start:auto; color:var(--muted); }
+.group-members input { flex:none; accent-color:var(--accent); }
+@media (max-width:980px) {
+  .latest .book-line { gap:0; }
+  .latest .book-line > .popover > .tool { min-width:21px; padding:0 2px; }
+  .latest .book-meta { font-size:10.5px; }
+}
+
+@media (max-width:980px) {
+  .latest .stamp { font-size:16px; line-height:1.4; }
+  .latest .book-meta { display:none; }
+}

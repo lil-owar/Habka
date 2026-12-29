@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { HomeData, ShelfProject, Ui } from '../lib/api'
+import { GroupEdit, ProjectGroupDialog } from './ProjectGroupDialog'
+import { Dialog, Confirm } from './Dialog'
 import { Icon } from './icons'
 import { Popover, RenameInput, Select } from './ui'
 import { UpdateOffer } from './UpdatePopup'
@@ -10,6 +12,12 @@ import { count, locale, t } from '../lib/i18n'
 import { fold } from '../lib/find.js'
 
 export interface HomeActions {
+  navigate(page: string): void
+  changeView(view: Ui['shelfView']): void
+  pin(id: string, pinned: boolean): void
+  move(id: string, group: string | null): void
+  saveGroup(id: string | null, name: string, members: string[]): Promise<void>
+  deleteGroup(id: string): void
   openDocument(projectId: string, documentId: string): void
   openProject(id: string): void
   newProject(): void
@@ -21,13 +29,27 @@ export interface HomeActions {
   remove(id: string, title: string): void
 }
 
-export function Home({ data, actions, theme, sort, onSort, onTheme, onTrash, onFullScreen, onSearch, onSettings, full, offer }: { data: HomeData; actions: HomeActions; theme: Ui['theme']; sort: Ui['shelfSort']; onSort: (s: Ui['shelfSort']) => void; onTheme: () => void; onTrash: () => void; onFullScreen: () => void; onSearch: () => void; onSettings: () => void; full: boolean; offer: UpdateOffer }) {
+export function Home({ page, view, data, actions, theme, sort, onSort, onTheme, onTrash, onFullScreen, onSearch, onSettings, full, offer }: { page: string; view: 'grid' | 'list'; data: HomeData; actions: HomeActions; theme: Ui['theme']; sort: Ui['shelfSort']; onSort: (s: Ui['shelfSort']) => void; onTheme: () => void; onTrash: () => void; onFullScreen: () => void; onSearch: () => void; onSettings: () => void; full: boolean; offer: UpdateOffer }) {
   const [renaming, setRenaming] = useState<string | null>(null)
   const [filter, setFilter] = useState('')
-  const { resume, projects, recent } = data
+  const [edit, setEdit] = useState<GroupEdit | null>(null)
+  const [moving, setMoving] = useState<ShelfProject | null>(null)
+  const [deleting, setDeleting] = useState(false)
+  const { resume, projects, recent, groups } = data
+  const home = page === 'home'
+  const group = groups.find(g => g.id === page)
+  const groupNames = new Map(groups.map(g => [g.id, g.name]))
+  const pinned = projects.filter(p => p.pinned)
   const needle = fold(filter.trim()).out
-  const shown = projects.filter((p) => !needle || fold(p.title).out.includes(needle))
-  if (sort === 'title') shown.sort((a, b) => a.title.localeCompare(b.title, ['ar', 'en']))
+  const shown = home
+    ? [...projects].sort((a, b) => (b.openedAt ?? '').localeCompare(a.openedAt ?? '')).slice(0, 5)
+    : projects.filter(p => (!needle || fold(p.title).out.includes(needle)) &&
+        (group ? p.groupId === group.id : page === 'none' ? !p.groupId : page === 'pins' ? p.pinned : true))
+  if (!home && sort === 'title') shown.sort((a, b) => a.title.localeCompare(b.title, ['ar', 'en']))
+  function navigate(to: string) {
+    setFilter('')
+    actions.navigate(to)
+  }
   const now = new Date()
 
   // Right-click a book for the same options as its ⋯ button.
@@ -43,18 +65,23 @@ export function Home({ data, actions, theme, sort, onSort, onTheme, onTrash, onF
         <button type="button" className="cover" aria-label={t('Open {name}', { name: p.title })} onClick={() => actions.openProject(p.id)}>
           <BookCover project={p} />
         </button>
+        {!!p.pinned && <span className="pin-badge" title={t('Pinned')}><Icon name="pin" /></span>}
         <div className="book-line">
           <div>
             {renaming === p.id
               ? <RenameInput value={p.title} onDone={(title) => { setRenaming(null); if (title) actions.rename(p.id, title) }} />
-              : <div className="book-title" dir="auto" title={p.title}>{p.title}</div>}
+              : <button type="button" className="book-title" dir="auto" title={p.title} onClick={() => actions.openProject(p.id)}>{p.title}</button>}
             <div className="book-meta">{count(p.pages, 'page')} · {count(p.words, 'word')}</div>
             <div className="book-meta">{t('Edited {when}', { when: when(p.updatedAt) })}</div>
           </div>
+          {!home && p.groupId && <button type="button" className="group-tag" dir="auto" onClick={() => navigate(p.groupId!)}>{groupNames.get(p.groupId)}</button>}
           <Popover label={<Icon name="more" />} title={t('Options for {name}', { name: p.title })} align="right">
             {(close) => {
               const item = (label: string, fn: () => void, className = '') => <button type="button" className={className} onClick={() => { close(); fn() }}>{label}</button>
               return <>
+                {item(p.pinned ? t('Unpin project') : t('Pin project'), () => actions.pin(p.id, !p.pinned))}
+                {item(t('Move to group'), () => groups.length ? setMoving(p) : setEdit({ project: p }))}
+                <hr />
                 {!p.coverId && <>
                   <p>{t('Cover colour')}</p>
                   <div className="swatches cloths">
@@ -91,16 +118,33 @@ export function Home({ data, actions, theme, sort, onSort, onTheme, onTrash, onF
           </Popover>
         )}
         <div className="rail-rule" />
-        <span className="nav on" aria-current="page"><Icon name="library" />{t('Library')}</span>
+        <button type="button" className={home ? 'nav on' : 'nav'} aria-current={home ? 'page' : undefined} onClick={() => navigate('home')}><Icon name="home" />{t('Home')}</button>
+        <button type="button" className={!home ? 'nav on' : 'nav'} aria-current={!home ? 'page' : undefined} onClick={() => navigate('all')}><Icon name="library" />{t('All projects')}<small>{projects.length}</small></button>
         <button type="button" className="nav" onClick={onSearch}><Icon name="search" />{t('Search')}</button>
         <button type="button" className="nav" onClick={onTrash}><Icon name="trash" />{t('Trash')}</button>
         <span className="spacer" />
         <div className="rail-rule" />
         <RailFoot theme={theme} full={full} offer={offer} onSettings={onSettings} onTheme={onTheme} onFullScreen={onFullScreen} />
       </nav>
+      {edit && <ProjectGroupDialog edit={edit} data={data} actions={actions} close={() => { setFilter(''); setEdit(null) }} />}
+      {group && deleting && <Confirm onClose={() => setDeleting(false)} question={{
+        title: t('Delete group'), body: t('The projects will stay in your library without a group.'),
+        yes: t('Delete group'), run: () => actions.deleteGroup(group.id)
+      }} />}
+      {moving && <Dialog title={t('Move to group')} onClose={() => setMoving(null)}>
+        <p dir="auto">{moving.title}</p>
+        <div className="move-groups">
+          {[{ id: '', name: t('Ungrouped') }, ...groups].map(g => <button type="button" key={g.id}
+            disabled={g.id === (moving.groupId ?? '')} onClick={() => { actions.move(moving.id, g.id || null); setMoving(null) }}>
+            <bdi>{g.name}</bdi>{g.id === (moving.groupId ?? '') && ' ✓'}
+          </button>)}
+        </div>
+        <button type="button" className="text-action" onClick={() => { setEdit({ project: moving }); setMoving(null) }}>{t('New group')}</button>
+      </Dialog>}
 
-      <div className="home">
+      <div className="home" key={page}>
         <div className="lib-inner">
+          {home && <>
           <header className="greeting">
             <h1>{t(now.getHours() < 12 ? 'Good morning' : 'Good evening')}</h1>
             <span>{now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })}</span>
@@ -121,28 +165,54 @@ export function Home({ data, actions, theme, sort, onSort, onTheme, onTrash, onF
             </section>
           )}
 
-          <section aria-label={t('My Projects')}>
-            <div className="shelf-head">
-              <h2>{t('My Projects')}</h2>
-              {projects.length > 4 && <input dir="auto" value={filter} placeholder={t('Filter projects')} aria-label={t('Filter projects')}
-                onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape' && filter) { e.stopPropagation(); setFilter('') } }} />}
-              {projects.length > 1 && <>
-                <span className="label">{t('Sort')}</span>
-                <Select title={t('Sort')} value={sort} align="right" options={[['edited', t('Last edited')], ['title', t('Title')]]} onChange={(v) => onSort(v as Ui['shelfSort'])} />
-              </>}
-            </div>
+          {!!pinned.length && <div className="pinned-row">
+            <button type="button" className="pinned-label" onClick={() => navigate('pins')}><Icon name="pin" />{t('Pinned')}</button>
+            <div>{pinned.map(p => <span key={p.id}>
+              <button type="button" dir="auto" title={p.title} onClick={() => actions.openProject(p.id)}>{p.title}</button>
+              <button type="button" title={t('Unpin project')} aria-label={t('Unpin project')} onClick={() => actions.pin(p.id, false)}>×</button>
+            </span>)}</div>
+          </div>}
+          </>}
+          <section aria-label={home ? t('Recent projects') : t('All projects')}>
+            {home ? <div className="shelf-head">
+              <h2>{t('Recent projects')}</h2>
+              <button type="button" className="text-action" onClick={() => navigate('all')}>{t('All projects')} ({projects.length})</button>
+            </div> : <>
+              <header className="greeting">
+                <h1>{t('All projects')}</h1><span dir="ltr">{shown.length === projects.length ? projects.length : shown.length + ' / ' + projects.length}</span>
+                <button type="button" className="text-action new-group" onClick={() => setEdit({})}><Icon name="plus" />{t('New group')}</button>
+              </header>
+              <div className="shelf-head shelf-filters">
+                <input dir="auto" type="search" value={filter} placeholder={t('Filter projects')} aria-label={t('Filter projects')}
+                  onChange={e => setFilter(e.target.value)} />
+                <Select title={t('Project group')} value={page} options={[
+                  ['all', t('All projects')], ['pins', t('Pinned')], ['none', t('Ungrouped')],
+                  ...groups.map((g): [string, string] => [g.id, g.name])
+                ]} onChange={navigate} />
+                <Select title={t('Sort')} value={sort} align="right" options={[['edited', t('Last edited')], ['title', t('Title')]]} onChange={v => onSort(v as Ui['shelfSort'])} />
+                <div className="shelf-views">
+                  {(['grid', 'list'] as const).map(mode => <button type="button" key={mode} className="tool" aria-pressed={view === mode}
+                    title={mode === 'grid' ? t('Grid view') : t('List view')} aria-label={mode === 'grid' ? t('Grid view') : t('List view')}
+                    onClick={() => actions.changeView(mode)}><Icon name={mode} /></button>)}
+                </div>
+              </div>
+              {group && <div className="group-header">
+                <h2><bdi>{group.name}</bdi></h2>
+                <button type="button" className="text-action" onClick={() => setEdit({ group })}>{t('Edit group')}</button>
+                <button type="button" className="tool" title={t('Delete group')} aria-label={t('Delete group')} onClick={() => setDeleting(true)}><Icon name="trash" /></button>
+              </div>}
+            </>}
             {!projects.length ? <p className="hint">{t('The shelf is empty.')} <button type="button" className="text-action" onClick={actions.newProject}>{t('Start a project')}</button></p>
               : shown.length ? (
-                <div className="shelf">
+                <div className={home ? 'shelf latest' : view === 'grid' ? 'shelf' : 'shelf shelf-list'}>
                   {shown.map(book)}
-                  {!needle && <div><button type="button" className="new-book" onClick={actions.newProject}><Icon name="plus" />{t('New project')}</button></div>}
                 </div>
-              ) : <p className="hint">{t('No project matches.')}</p>}
+              ) : <p className="hint">{group && !needle ? t('No projects in this group.') : t('No project matches.')}</p>}
           </section>
 
-          {!!recent.length && (
-            <section aria-label={t('Recent Documents')}>
-              <h2>{t('Recent Documents')}</h2>
+          {home && !!recent.length && (
+            <details className="older-pages">
+              <summary>{t('Recent Documents')}</summary>
               <ul className="recent">
                 {recent.map((d) => (
                   <li key={d.id}>
@@ -152,7 +222,7 @@ export function Home({ data, actions, theme, sort, onSort, onTheme, onTrash, onF
                   </li>
                 ))}
               </ul>
-            </section>
+            </details>
           )}
         </div>
       </div>

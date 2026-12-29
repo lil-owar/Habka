@@ -18,9 +18,10 @@ export interface DocMeta {
 export interface Doc extends DocMeta { content: object }
 export interface Asset { id: string; name: string; caption: string; width: number; height: number }
 
-export interface ShelfProject extends Project { coverId: string | null; coverStyle: string | null; pages: number; words: number; updatedAt: string }
+export interface ProjectGroup { id: string; name: string }
+export interface ShelfProject extends Project { pinned: number; openedAt: string | null; groupId: string | null; coverId: string | null; coverStyle: string | null; pages: number; words: number; updatedAt: string }
 export interface RecentDoc extends DocMeta { projectTitle: string }
-export interface HomeData { projects: ShelfProject[]; resume: (RecentDoc & { excerpt: string }) | null; recent: RecentDoc[] }
+export interface HomeData { groups: ProjectGroup[]; projects: ShelfProject[]; resume: (RecentDoc & { excerpt: string }) | null; recent: RecentDoc[] }
 
 export interface TrashData {
   boards: { id: string; title: string; projectTitle: string; deletedAt: string }[]
@@ -55,6 +56,11 @@ interface Bridge {
   }
   update: { status(): Promise<UpdateStatus>; check(): Promise<void>; download(): Promise<void>; install(): Promise<void>; onStatus(handler: (s: UpdateStatus) => void): void }
   store: {
+    saveGroup(id: string | null, name: string, members: string[]): Promise<string>
+    deleteGroup(id: string): Promise<void>
+    groupProject(id: string, group: string | null): Promise<void>
+    pinProject(id: string, pinned: boolean): Promise<void>
+    markOpened(id: string): Promise<void>
     listProjects(): Promise<Project[]>
     home(lastDocumentId: string | null): Promise<HomeData>
     setProjectCover(id: string, assetId: string | null): Promise<void>
@@ -137,6 +143,7 @@ export interface Ui {
   paragraphStyle: 'spaced' | 'indented'; typewriter: boolean; sidebar: boolean; sidebarWidth: number; panel: 'details' | 'notes' | 'references' | null
   projectId: string | null; documentId: string | null
   spellcheck: boolean; trashDays: number; backupFolder: string; backupEvery: 'off' | 'daily' | 'weekly'
+  shelfView?: 'grid' | 'list'
   language?: 'en' | 'ar'; shelfSort: 'edited' | 'title'; castView?: 'list' | 'cards' // language is unset until the first run picks one
   highlight: string; pages: Record<string, import('./pages').PageSetup>
 }

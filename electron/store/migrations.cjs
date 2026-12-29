@@ -64,6 +64,12 @@ const MIGRATIONS = [
      id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
      title TEXT NOT NULL, text TEXT NOT NULL, fragment TEXT NOT NULL, created_at TEXT NOT NULL);
    CREATE INDEX drafts_project ON drafts(project_id, created_at);`,
+  // 7: library organization is backed up with the books, independently of their edit dates.
+  `CREATE TABLE project_groups (id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE);
+   CREATE TABLE shelf (
+     project_id TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+     group_id TEXT REFERENCES project_groups(id) ON DELETE SET NULL,
+     pinned INTEGER NOT NULL DEFAULT 0, opened_at TEXT);`,
 ]
 
 module.exports = { MIGRATIONS }

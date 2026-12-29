@@ -15,7 +15,7 @@ export function cloth(project: { id: string; coverStyle: string | null }) {
 }
 
 export function BookCover({ project }: { project: ShelfProject }) {
-  if (project.coverId) return <img src={assetUrl(project.coverId)} alt="" />
+  if (project.coverId) return <img loading="lazy" src={assetUrl(project.coverId)} alt="" />
   return (
     <span className="binding" style={{ '--cloth': cloth(project)[2] } as React.CSSProperties}>
       <span className="stamp" dir="auto">{project.title}</span>

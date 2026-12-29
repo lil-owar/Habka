@@ -1,5 +1,9 @@
 // A handful of hairline icons, so no icon package is needed.
 const PATHS: Record<string, string> = {
+  home: 'M2 9l8-7 8 7M4 8v9h4v-5h4v5h4V8',
+  pin: 'M8 3h8l-2 2-1 5 2 3H5l2-3 1-5-2-2zM10 13v5',
+  grid: 'M3 3h5v5H3zM12 3h5v5h-5zM3 12h5v5H3zM12 12h5v5h-5z',
+  list: 'M3 5h1m3 0h10M3 10h1m3 0h10M3 15h1m3 0h10',
   back: 'M16 10H4l5-5M4 10l5 5', forward: 'M4 10h12l-5-5M16 10l-5 5',
   page: 'M5 3h7l3 3v11H5zM12 3v3h3',
   people: 'M8 4a3 3 0 100 6 3 3 0 000-6zM2.500 17c0-3 2.5-5 5.5-5s5.500 2 5.500 5M13 4.500a3 3 0 010 5M15 12.500c1.6.8 2.5 2.5 2.500 4.500',

@@ -11,7 +11,7 @@ export function Popover({ label, title, className = '', align = 'left', children
   useLayoutEffect(() => {
     const node = menu.current
     const trigger = ref.current?.querySelector('button')
-    if (!open || !node || !trigger?.closest('.sidebar, .panel')) return
+    if (!open || !node || !trigger?.closest('.sidebar, .panel, .library')) return
     node.popover = 'manual'
     node.showPopover()
     const place = () => {

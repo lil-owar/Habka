@@ -38,6 +38,7 @@ export function App() {
   const [ui, setUiState] = useState<Ui | null>(null)
   const [projects, setProjects] = useState<Project[]>([])
   const [docs, setDocs] = useState<DocMeta[]>([])
+  const [shelfPage, setShelfPage] = useState('home')
   const [home, setHome] = useState<HomeData | null>(null) // non-null while the Home screen is showing
   const [doc, setDoc] = useState<Doc | null>(null)
   const [saveState, setSaveState] = useState<SaveState>('saved')
@@ -227,6 +228,7 @@ export function App() {
     setCast(cast)
     setProjects(projects)
     setPeek(false)
+    store.markOpened(id).catch(fail)
     setUi({ projectId: id })
     displayDocument(next)
   }
@@ -440,6 +442,18 @@ export function App() {
   if (home) {
     const reload = () => showHome()
     const homeActions: HomeActions = {
+      navigate: setShelfPage,
+      changeView: (shelfView) => setUi({ shelfView }),
+      pin: (id, pinned) => { store.pinProject(id, pinned).then(reload).catch(fail) },
+      move: (id, group) => { store.groupProject(id, group).then(reload).catch(fail) },
+      saveGroup: async (id, name, members) => {
+        const groupId = await store.saveGroup(id, name, members)
+        await reload()
+        setShelfPage(groupId)
+      },
+      deleteGroup: (id) => {
+        store.deleteGroup(id).then(reload).then(() => setShelfPage('all')).catch(fail)
+      },
       openDocument: (projectId, documentId) => { openProject(projectId, documentId).catch(fail) },
       openProject: (id) => { openProject(id, uiRef.current.documentId).catch(fail) },
       newProject: () => { newProject().then((p) => setRenaming(p.id)).catch(fail) },
@@ -473,7 +487,7 @@ export function App() {
     }
     return (
       <>
-        <Home sort={ui.shelfSort} onSort={(shelfSort) => setUi({ shelfSort })} offer={offer} data={home} actions={homeActions} full={full} onSearch={() => setSearching(true)} onSettings={() => setSettingsOpen(true)} theme={ui.theme} onTrash={() => { showTrash().catch(fail) }} onFullScreen={() => bridge.fullScreen()} onTheme={() => setUi({ theme: ui.theme === 'light' ? 'dark' : 'light' })} />
+        <Home page={shelfPage} view={ui.shelfView ?? 'grid'} sort={ui.shelfSort} onSort={(shelfSort) => setUi({ shelfSort })} offer={offer} data={home} actions={homeActions} full={full} onSearch={() => setSearching(true)} onSettings={() => setSettingsOpen(true)} theme={ui.theme} onTrash={() => { showTrash().catch(fail) }} onFullScreen={() => bridge.fullScreen()} onTheme={() => setUi({ theme: ui.theme === 'light' ? 'dark' : 'light' })} />
         {settingsView}
         {toastView}
       </>
