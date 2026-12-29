@@ -7,12 +7,14 @@ export const CHANGELOG = [
     version: null,
     date: null,
     en: [
+      'Save a new project with a name, optional book type and multiple genres. Edit details from the project menu and filter your library by both fields.',
       'Home shows your five most recently opened projects and pinned books. Organize the full library into folders with cover previews and switch between covers and a list.',
       'Right-click selected text to move it to Draft. Insert saved passages from the bottom of the sidebar.',
       'Use the back and forward arrows or Alt+Left and Alt+Right to revisit pages, characters and canvases in this project.',
       'The general settings now contain all page appearance controls. The duplicate Aa menu was removed.',
     ],
     ar: [
+      'سمّ مشروعك واختر نوع العمل والجنرات قبل الحفظ. يمكنك تعديل البيانات من قائمة المشروع وتصفية المكتبة حسب النوع والجنرة معًا.',
       'تعرض الرئيسية آخر خمسة مشاريع فتحتها والمشاريع المثبّتة. من «كل المشاريع» يمكنك تنظيم الكتب في مجلدات تعرض أغلفتها والتبديل بين الأغلفة والقائمة.',
       'حدّد نصًا واضغط بزر الفأرة الأيمن لنقله إلى المسودة. أعد إدراج المقاطع من «مسودة» أسفل الشريط الجانبي.',
       'تنقّل بين الصفحات والشخصيات ولوحات الأفكار داخل المشروع بالسهمين أو باختصاري Alt+← وAlt+→.',

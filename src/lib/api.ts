@@ -19,7 +19,8 @@ export interface Doc extends DocMeta { content: object }
 export interface Asset { id: string; name: string; caption: string; width: number; height: number }
 
 export interface ProjectGroup { id: string; name: string }
-export interface ShelfProject extends Project { pinned: number; openedAt: string | null; groupId: string | null; coverId: string | null; coverStyle: string | null; pages: number; words: number; updatedAt: string }
+export interface ProjectDetails { title: string; bookType: string; genres: string[] }
+export interface ShelfProject extends Project, ProjectDetails { pinned: number; openedAt: string | null; groupId: string | null; coverId: string | null; coverStyle: string | null; pages: number; words: number; updatedAt: string }
 export interface RecentDoc extends DocMeta { projectTitle: string }
 export interface HomeData { groups: ProjectGroup[]; projects: ShelfProject[]; resume: (RecentDoc & { excerpt: string }) | null; recent: RecentDoc[] }
 
@@ -104,6 +105,7 @@ interface Bridge {
     getRevision(documentId: string, id: string): Promise<{ id: string; title: string; content: object; createdAt: string }>
     restoreRevision(documentId: string, id: string): Promise<DocMeta>
     placeDocument(id: string, targetId: string | null): Promise<void>
+    saveProjectDetails(data: ProjectDetails & { id?: string; chapter: string; groupId?: string }): Promise<string>
     createProject(title?: string): Promise<Project>
     renameProject(id: string, title: string): Promise<void>
     deleteProject(id: string): Promise<void>

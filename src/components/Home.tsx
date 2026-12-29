@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { HomeData, ShelfProject, Ui } from '../lib/api'
+import { classification } from './ProjectDialog'
 import { ProjectFolders } from './ProjectFolders'
 import { GroupEdit, ProjectGroupDialog } from './ProjectGroupDialog'
 import { Dialog, Confirm } from './Dialog'
@@ -21,6 +22,7 @@ export interface HomeActions {
   deleteGroup(id: string): void
   openDocument(projectId: string, documentId: string): void
   openProject(id: string): void
+  editDetails(project: ShelfProject): void
   newProject(): void
   newDocument(projectId: string): void
   rename(id: string, title: string): void
@@ -32,6 +34,8 @@ export interface HomeActions {
 
 export function Home({ page, view, data, actions, theme, sort, onSort, onTheme, onTrash, onFullScreen, onSearch, onSettings, full, offer }: { page: string; view: 'grid' | 'list'; data: HomeData; actions: HomeActions; theme: Ui['theme']; sort: Ui['shelfSort']; onSort: (s: Ui['shelfSort']) => void; onTheme: () => void; onTrash: () => void; onFullScreen: () => void; onSearch: () => void; onSettings: () => void; full: boolean; offer: UpdateOffer }) {
   const [renaming, setRenaming] = useState<string | null>(null)
+  const [type, setType] = useState('')
+  const [genre, setGenre] = useState('')
   const [filter, setFilter] = useState('')
   const [edit, setEdit] = useState<GroupEdit | null>(null)
   const [moving, setMoving] = useState<ShelfProject | null>(null)
@@ -42,15 +46,23 @@ export function Home({ page, view, data, actions, theme, sort, onSort, onTheme, 
   const groupNames = new Map(groups.map(g => [g.id, g.name]))
   const pinned = projects.filter(p => p.pinned)
   const needle = fold(filter.trim()).out
-  const folderMode = page === 'all' && groups.length > 0
+  const filtering = !home && Boolean(type || genre)
+  const folderMode = page === 'all' && groups.length > 0 && !filtering
+  const options = (values: string[], label: string): [string, string][] => [
+    ['', label], ...[...new Set(values.filter(Boolean))].map((v): [string, string] => [v, classification(v)]),
+  ]
+  const bookTypes = options(projects.map(p => p.bookType), t('All types'))
+  const genres = options(projects.flatMap(p => p.genres), t('All genres'))
   const folders = folderMode ? groups.filter(g => !needle || fold(g.name).out.includes(needle)) : []
   const shown = home
     ? [...projects].sort((a, b) => (b.openedAt ?? '').localeCompare(a.openedAt ?? '')).slice(0, 5)
-    : projects.filter(p => (!needle || fold(p.title).out.includes(needle)) &&
+    : projects.filter(p => (!type || type === p.bookType) && (!genre || p.genres.includes(genre)) && (!needle || fold(p.title).out.includes(needle)) &&
         (group ? p.groupId === group.id : (page === 'none' || (folderMode && !needle)) ? !p.groupId : page === 'pins' ? p.pinned : true))
   if (!home && sort === 'title') shown.sort((a, b) => a.title.localeCompare(b.title, ['ar', 'en']))
   function navigate(to: string) {
     setFilter('')
+    setType('')
+    setGenre('')
     actions.navigate(to)
   }
   const now = new Date()
@@ -63,6 +75,7 @@ export function Home({ page, view, data, actions, theme, sort, onSort, onTheme, 
   }
 
   function book(p: ShelfProject) {
+    const categories = [p.bookType, ...p.genres].filter(Boolean).map(classification).join(' · ')
     return (
       <div className="book" key={p.id} onContextMenu={renaming === p.id ? undefined : openMenu}>
         <button type="button" className="cover" aria-label={t('Open {name}', { name: p.title })} onClick={() => actions.openProject(p.id)}>
@@ -74,6 +87,7 @@ export function Home({ page, view, data, actions, theme, sort, onSort, onTheme, 
             {renaming === p.id
               ? <RenameInput value={p.title} onDone={(title) => { setRenaming(null); if (title) actions.rename(p.id, title) }} />
               : <button type="button" className="book-title" dir="auto" title={p.title} onClick={() => actions.openProject(p.id)}>{p.title}</button>}
+            {categories && <div className="book-categories" title={categories} dir="auto">{categories}</div>}
             <div className="book-meta">{count(p.pages, 'page')} · {count(p.words, 'word')}</div>
             <div className="book-meta">{t('Edited {when}', { when: when(p.updatedAt) })}</div>
           </div>
@@ -82,6 +96,7 @@ export function Home({ page, view, data, actions, theme, sort, onSort, onTheme, 
             {(close) => {
               const item = (label: string, fn: () => void, className = '') => <button type="button" className={className} onClick={() => { close(); fn() }}>{label}</button>
               return <>
+                {item(t('Project details'), () => actions.editDetails(p))}
                 {item(p.pinned ? t('Unpin project') : t('Pin project'), () => actions.pin(p.id, !p.pinned))}
                 {item(t('Move to folder'), () => groups.length ? setMoving(p) : setEdit({ project: p }))}
                 <hr />
@@ -161,6 +176,9 @@ export function Home({ page, view, data, actions, theme, sort, onSort, onTheme, 
                 <span className="resume-text">
                   <strong dir="auto">{resume.title}</strong>
                   <small><bdi>{resume.projectTitle}</bdi> · {count(resume.wordCount, 'word')} · {t('Edited {when}', { when: when(resume.updatedAt) })}</small>
+                  {resumed && (resumed.bookType || resumed.genres.length > 0) && <span className="book-categories" dir="auto">
+                    {[resumed.bookType, ...resumed.genres].filter(Boolean).map(classification).join(' · ')}
+                  </span>}
                   {resume.excerpt && <span className="excerpt" dir="auto">{resume.excerpt}</span>}
                   <span className="go">{t('Continue writing →')}</span>
                 </span>
@@ -199,6 +217,11 @@ export function Home({ page, view, data, actions, theme, sort, onSort, onTheme, 
                     onClick={() => actions.changeView(mode)}><Icon name={mode} /></button>)}
                 </div>
               </div>
+              {(bookTypes.length > 1 || genres.length > 1 || filtering) && <div className="category-filters">
+                {(bookTypes.length > 1 || type) && <Select title={t('Book type')} value={type} options={bookTypes} onChange={setType} />}
+                {(genres.length > 1 || genre) && <Select title={t('Genre')} value={genre} options={genres} onChange={setGenre} />}
+                {filtering && <button type="button" className="text-action quiet" onClick={() => { setType(''); setGenre('') }}>{t('Clear filters')}</button>}
+              </div>}
               {!!folders.length && <ProjectFolders groups={folders} projects={projects} open={navigate} list={view === 'list'} />}
               {folderMode && !!shown.length && <h2>{needle ? t('Matching projects') : t('Outside folders')}</h2>}
               {group && <div className="group-header">
@@ -213,7 +236,7 @@ export function Home({ page, view, data, actions, theme, sort, onSort, onTheme, 
                 <div className={home ? 'shelf latest' : view === 'grid' ? 'shelf' : 'shelf shelf-list'}>
                   {shown.map(book)}
                 </div>
-              ) : folders.length ? null : <p className="hint">{group && !needle ? t('No projects in this folder.') : t('No project matches.')}</p>}
+              ) : folders.length ? null : <p className="hint">{group && !needle && !filtering ? t('No projects in this folder.') : t('No project matches.')}</p>}
           </section>
 
           {home && !!recent.length && (

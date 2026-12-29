@@ -2,7 +2,7 @@
 const { randomUUID } = require('node:crypto')
 const { sectionList } = require('./shared.cjs')
 
-function projectsMethods({ get, all, run, stamp, tx }) {
+function projectsMethods({ get, all, run, stamp, tx, api }) {
   function assign(id, group) {
     run('INSERT INTO shelf(project_id,group_id) VALUES (?,?) ON CONFLICT(project_id) DO UPDATE SET group_id=excluded.group_id', id, group)
   }
@@ -33,6 +33,28 @@ function projectsMethods({ get, all, run, stamp, tx }) {
     },
     listProjects: () => all('SELECT id, title, sections, character_peek FROM projects WHERE deleted_at IS NULL ORDER BY created_at')
       .map((r) => ({ id: r.id, title: r.title, sections: sectionList(r.sections), characterPeek: Boolean(r.character_peek) })),
+
+    saveProjectDetails({ id, title, bookType, genres, chapter, groupId }) {
+      const name = title.trim()
+      if (!name || typeof bookType !== 'string' || !Array.isArray(genres) || genres.some(g => typeof g !== 'string')) {
+        throw new Error('Invalid project details')
+      }
+      return tx(() => {
+        if (id) {
+          const current = get('SELECT title FROM projects WHERE id=? AND deleted_at IS NULL', id)
+          if (!current) throw new Error('Project not found')
+          if (current.title !== name) api.renameProject(id, name)
+        } else {
+          id = api.createProject(name).id
+          api.createDocument({ projectId: id, title: chapter })
+          if (groupId) assign(id, groupId)
+        }
+        const tags = [...new Set(genres.map(g => g.trim()).filter(Boolean))]
+        run(`INSERT INTO project_details VALUES (?,?,?) ON CONFLICT(project_id)
+          DO UPDATE SET book_type=excluded.book_type, genres=excluded.genres`, id, bookType.trim(), JSON.stringify(tags))
+        return id
+      })
+    },
 
     createProject(title = 'Untitled Project') {
       const id = randomUUID(), at = stamp()

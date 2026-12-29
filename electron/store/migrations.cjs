@@ -70,6 +70,10 @@ const MIGRATIONS = [
      project_id TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
      group_id TEXT REFERENCES project_groups(id) ON DELETE SET NULL,
      pinned INTEGER NOT NULL DEFAULT 0, opened_at TEXT);`,
+  // 8: optional classification, also for existing projects.
+  `CREATE TABLE project_details (
+     project_id TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+     book_type TEXT NOT NULL, genres TEXT NOT NULL);`,
 ]
 
 module.exports = { MIGRATIONS }

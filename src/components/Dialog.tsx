@@ -6,7 +6,7 @@ export function Dialog({ title, onClose, wide, children }: { title: string; onCl
   const close = useRef(onClose)
   close.current = onClose
   useEffect(() => {
-    box.current?.focus()
+    if (!box.current?.contains(document.activeElement)) box.current?.focus()
     const esc = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       // An open list, or a question on top of this dialog, takes Escape first.

@@ -5,6 +5,8 @@ import { createSaver } from './lib/saver.js'
 import { Actions, Sidebar } from './components/Sidebar'
 import { Page, insertAsset } from './components/Page'
 import { Panel } from './components/Panel'
+import { ProjectDialog } from './components/ProjectDialog'
+import type { ShelfProject } from './lib/api'
 import { Home, HomeActions } from './components/Home'
 import { Canvas } from './components/Canvas'
 import { CastActions, CastList, CastPeek, Profile } from './components/Characters'
@@ -38,6 +40,7 @@ export function App() {
   const [ui, setUiState] = useState<Ui | null>(null)
   const [projects, setProjects] = useState<Project[]>([])
   const [docs, setDocs] = useState<DocMeta[]>([])
+  const [projectForm, setProjectForm] = useState<{ project?: ShelfProject } | null>(null)
   const [shelfPage, setShelfPage] = useState('home')
   const [home, setHome] = useState<HomeData | null>(null) // non-null while the Home screen is showing
   const [doc, setDoc] = useState<Doc | null>(null)
@@ -233,15 +236,6 @@ export function App() {
     displayDocument(next)
   }
 
-  async function newProject(title = t('Untitled Project')) {
-    await requireSaved()
-    const project = await store.createProject(title)
-    await store.createDocument({ projectId: project.id, title: t('Chapter One') })
-    setProjects(await store.listProjects())
-    await openProject(project.id)
-    return project
-  }
-
   const booted = useRef(false)
   useEffect(() => {
     if (booted.current) return
@@ -251,24 +245,6 @@ export function App() {
       uiRef.current.language ??= systemLanguage()
       setLanguage(uiRef.current.language)
       setUiState(uiRef.current)
-      let list = await store.listProjects()
-      if (!list.length && !(await store.listDeletedProjects()).length) {
-        const project = await store.createProject(t('My First Book'))
-        const p = (text: string) => ({ type: 'paragraph', content: [{ type: 'text', text }] })
-        await store.createDocument({
-          projectId: project.id, title: t('A Quiet Beginning'),
-          content: { type: 'doc', content: [
-            p(t('This is your desk. Nothing here asks to be filled in, ticked off or formatted before you start.')),
-            p(t('Press Focus when you want only the page. Everything you write is saved on this computer as you go.')),
-            { type: 'horizontalRule', attrs: { variant: 'asterism' } },
-            p('والكتابة بالعربية تأخذ اتجاهها من نفسها، فاكتب كما تشاء.'),
-          ] },
-        })
-        list = await store.listProjects()
-      }
-      if (!list.length) list = [await store.createProject(t('My First Book'))]
-      setProjects(list)
-      const project = list.find((p) => p.id === uiRef.current.projectId) ?? list[0]
       await showHome()
     })().catch(fail)
   }, [])
@@ -287,6 +263,7 @@ export function App() {
     const keys = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey
       if (e.key === 'F11' || (e.ctrlKey && e.metaKey && e.code === 'KeyF')) { e.preventDefault(); bridge.fullScreen(); return }
+      if (document.querySelector('.project-fields')) return
       if (mod && e.shiftKey && e.code === 'KeyF') { e.preventDefault(); if (!peopleRef.current) { setPeek(false); setFocus((f) => !f) } }
       else if (mod && e.code === 'KeyS') { e.preventDefault(); saver.flush() }
       else if (mod && e.code === 'Backslash') { e.preventDefault(); setUi({ sidebar: !uiRef.current.sidebar }) }
@@ -404,6 +381,18 @@ export function App() {
   const toastView = toast && <div className="toast" role="alert"><span dir="auto">{toast.text}</span>{toast.undo && <button type="button" onClick={toast.undo}>{t('Undo')}</button>}<button type="button" aria-label={t('Dismiss')} onClick={() => setToast(null)}>×</button></div>
 
   const offer: UpdateOffer = { status: update, dismissed: dismissedUpdate, onDismiss: setDismissedUpdate, onInstall: () => { installUpdate().catch(fail) } }
+  const projectDialog = projectForm && <ProjectDialog project={projectForm.project} projects={home?.projects ?? []}
+    close={() => setProjectForm(null)} save={async details => {
+      await requireSaved()
+      const id = await store.saveProjectDetails({
+        ...details, id: projectForm.project?.id, chapter: t('Chapter One'),
+        groupId: home?.groups.find(g => g.id === shelfPage)?.id,
+      })
+      setProjectForm(null)
+      // Once committed, a failure to open the editor must not invite a duplicate save.
+      if (projectForm.project) showHome().catch(fail)
+      else openProject(id).catch(fail)
+    }} />
   const settingsView = settingsOpen && (
     <Settings beforeBackup={requireSaved} ui={ui} setUi={setUi} languages={languages} update={update} onClose={() => {
       setSettingsOpen(false)
@@ -443,6 +432,7 @@ export function App() {
     const reload = () => showHome()
     const homeActions: HomeActions = {
       navigate: setShelfPage,
+      editDetails: project => setProjectForm({ project }),
       changeView: (shelfView) => setUi({ shelfView }),
       pin: (id, pinned) => { store.pinProject(id, pinned).then(reload).catch(fail) },
       move: (id, group) => { store.groupProject(id, group).then(reload).catch(fail) },
@@ -456,7 +446,7 @@ export function App() {
       },
       openDocument: (projectId, documentId) => { openProject(projectId, documentId).catch(fail) },
       openProject: (id) => { openProject(id, uiRef.current.documentId).catch(fail) },
-      newProject: () => { newProject().then((p) => setRenaming(p.id)).catch(fail) },
+      newProject: () => setProjectForm({}),
       newDocument: async (projectId) => {
         try {
           await requireSaved()
@@ -487,6 +477,7 @@ export function App() {
     }
     return (
       <>
+        {projectDialog}
         <Home page={shelfPage} view={ui.shelfView ?? 'grid'} sort={ui.shelfSort} onSort={(shelfSort) => setUi({ shelfSort })} offer={offer} data={home} actions={homeActions} full={full} onSearch={() => setSearching(true)} onSettings={() => setSettingsOpen(true)} theme={ui.theme} onTrash={() => { showTrash().catch(fail) }} onFullScreen={() => bridge.fullScreen()} onTheme={() => setUi({ theme: ui.theme === 'light' ? 'dark' : 'light' })} />
         {settingsView}
         {toastView}
@@ -610,7 +601,7 @@ export function App() {
     },
     place: (id, targetId) => { store.placeDocument(id, targetId).then(refresh).catch(fail) },
     openProject: (id) => { openProject(id).catch(fail) },
-    newProject: () => { newProject().then((p) => setRenaming(p.id)).catch(fail) },
+    newProject: () => setProjectForm({}),
     renameProject: (title) => { store.renameProject(project.id, title).then(async () => setProjects(await store.listProjects())).catch(fail) },
     deleteProject: async () => {
       if (!(await savedForAction())) return
@@ -618,7 +609,7 @@ export function App() {
       const list = await store.listProjects()
       setProjects(list)
       if (list[0]) await openProject(list[0].id)
-      else await newProject()
+      else await goHome()
       setToast({ text: t('Deleted “{name}”', { name: project.title }), undo: () => actions.restoreProject(project.id) })
     },
     restoreProject: async (id) => { await store.restoreProject(id); setProjects(await store.listProjects()); await openProject(id); setToast(null) },
@@ -794,6 +785,7 @@ export function App() {
       {historyOpen && doc && <History documentId={doc.id} onClose={() => setHistoryOpen(false)} onError={(text) => setToast({ text })}
         onRestore={(revisionId) => { restoreVersion(revisionId).catch(fail) }} />}
       {setupOpen && <PageSetupDialog value={setup} onClose={() => setSetupOpen(false)} onChange={(next) => setUi({ pages: { ...ui.pages, [project.id]: next } })} />}
+      {projectDialog}
       {draftsOpen && <Drafts key={project.id} projectId={project.id} editor={doc ? liveEditor : null}
         close={() => setDraftsOpen(false)} fail={fail} />}
       <ContextMenu onDraft={doc && liveEditor ? () => {
