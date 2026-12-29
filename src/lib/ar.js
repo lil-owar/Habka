@@ -31,7 +31,7 @@ export const AR = {
   'Crime': 'جريمة', 'Comedy': 'كوميديا', 'Social fiction': 'اجتماعي',
   // Library
   'Habka': 'حبكة',
-  'Library': 'المكتبة', 'New document': 'صفحة جديدة', 'In which project?': 'في أي مشروع؟', 'New project': 'مشروع جديد',
+  'Library': 'المكتبة', 'New project': 'مشروع جديد',
   'Search': 'بحث', 'Trash': 'المحذوفات', 'Settings': 'الإعدادات', 'Full screen (F11)': 'ملء الشاشة (F11)', 'Leave full screen (Esc)': 'الخروج من ملء الشاشة (Esc)', 'Full screen': 'ملء الشاشة',
   'Light or dark': 'فاتح أو داكن', 'Toggle theme': 'تبديل المظهر', 'Continue Writing': 'تابع الكتابة', 'Continue writing →': 'تابع الكتابة ←', 'Continue writing': 'تابع الكتابة',
   'My Projects': 'مشاريعي', 'The shelf is empty.': 'الرف فارغ.', 'Start a project': 'ابدأ مشروعاً', 'Recent Documents': 'آخر الصفحات',
@@ -118,7 +118,7 @@ export const AR = {
   'Image not found': 'الصورة غير موجودة', 'Project not found': 'المشروع غير موجود', 'Select some words first': 'حدّد بعض الكلمات أولاً', 'Only PNG, JPEG, GIF and WebP images are supported': 'المدعوم صور PNG وJPEG وGIF وWebP فقط', 'This is not a PDF file': 'هذا ليس ملف PDF', 'PDF files up to 200 MB can be added': 'أقصى حجم لملف PDF هو 200 ميجابايت', 'Version not found': 'النسخة غير موجودة',
   'This is not a web address': 'هذا ليس عنوان ويب', 'Only http and https links can be opened': 'تُفتح روابط http وhttps فقط', 'This PDF is missing': 'ملف PDF هذا مفقود', 'The picture could not be made': 'تعذّر صنع الصورة',
   // The new library and writing desk
-  'New page': 'صفحة جديدة', 'Good morning': 'صباح الخير', 'Good evening': 'مساء الخير', 'Dark mode': 'الوضع الليلي', 'Light mode': 'الوضع النهاري', 'More formatting': 'تنسيق أكثر', 'Rust': 'طوبي', 'Olive': 'زيتوني', 'Indigo': 'نيلي', 'Charcoal': 'فحمي',
+  'Good morning': 'صباح الخير', 'Good evening': 'مساء الخير', 'Dark mode': 'الوضع الليلي', 'Light mode': 'الوضع النهاري', 'More formatting': 'تنسيق أكثر', 'Rust': 'طوبي', 'Olive': 'زيتوني', 'Indigo': 'نيلي', 'Charcoal': 'فحمي',
   // Characters and optional sections
   'Character count': 'الحروف',
   'Character': 'شخصية',

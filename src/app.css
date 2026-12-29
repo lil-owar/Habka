@@ -374,13 +374,12 @@ input, textarea, .ProseMirror, .snip blockquote, .toast span { user-select:text;
 .rail { width:212px; flex:none; display:flex; flex-direction:column; gap:2px; padding:18px 10px 12px; background:var(--desk); border-inline-end:1px solid var(--rule); }
 .brand { display:flex; align-items:center; gap:10px; padding:0 8px 16px; }
 .rail-rule { border-top:1px solid var(--rule); margin:8px; }
-.nav, .nav-popover > .tool { position:relative; display:flex; flex:none; align-items:center; justify-content:flex-start; gap:11px; width:100%; height:34px; padding:0 10px; border-radius:6px; color:var(--muted); text-align:start; transition:background .18s, color .18s; }
-button.nav:hover, .nav-popover > .tool:hover, .nav-popover > .tool[aria-expanded='true'] { background:var(--hover); color:var(--ink); }
+.nav { position:relative; display:flex; flex:none; align-items:center; justify-content:flex-start; gap:11px; width:100%; height:34px; padding:0 10px; border-radius:6px; color:var(--muted); text-align:start; transition:background .18s, color .18s; }
+button.nav:hover { background:var(--hover); color:var(--ink); }
 .nav.strong { color:var(--accent); font-weight:600; }
 span.nav { cursor:default; }
 .nav.on { color:var(--ink); font-weight:600; background:var(--hover); }
 .nav.on::before, .row.active::before { content:''; position:absolute; inset-inline-start:0; top:8px; bottom:8px; width:3px; border-radius:3px; background:var(--accent); }
-.nav-popover .menu { width:100%; }
 .rail .update-anchor, .sidebar .update-anchor { display:flex; }
 .rail .update-popup, .sidebar .update-popup { top:auto; bottom:calc(100% + 8px); left:auto; right:auto; inset-inline-start:0; }
 .rail .update-anchor.waiting::before, .sidebar .update-anchor.waiting::before { top:13px; right:auto; inset-inline-end:10px; }
@@ -752,6 +751,9 @@ span.nav { cursor:default; }
 .project-fields { display:grid; gap:14px; margin-top:14px; }
 .dialog .project-fields label, .project-fields legend { font-weight:600; font-size:14px; }
 .dialog .project-fields label { display:flex; flex-direction:column; align-items:stretch; gap:6px; }
+.project-selects { display:flex; gap:12px; }
+.project-selects label { flex:1; min-width:0; }
+.project-selects select { text-overflow:ellipsis; }
 .project-fields input, .project-fields select { width:100%; min-width:0; background:var(--paper); color:var(--ink); padding:9px 12px; border:1px solid var(--rule); border-radius:7px; font-weight:400; }
 .project-fields :is(input,select):focus { outline:1px solid var(--accent); }
 .project-fields fieldset { border:none; min-width:0; padding:0; margin:0; }

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import type { ProjectDetails, ShelfProject } from '../lib/api'
+import type { ProjectGroup, ProjectDetails, ShelfProject } from '../lib/api'
 import { errorText, t } from '../lib/i18n'
 import { Dialog } from './Dialog'
 
@@ -8,10 +8,12 @@ const genres = ['Fantasy', 'Science fiction', 'Mystery', 'Thriller', 'Horror', '
 export const classification = (value: string) => types.includes(value) || genres.includes(value) ? t(value) : value
 const unique = (values: string[]) => [...new Set(values.filter(Boolean))]
 
-export function ProjectDialog({ project, projects, save, close }: {
-  project?: ShelfProject; projects: ShelfProject[]; save: (v: ProjectDetails) => Promise<void>; close: () => void
+export function ProjectDialog({ project, projects, folders, initialFolder, save, close }: {
+  folders: ProjectGroup[]; initialFolder?: string
+  project?: ShelfProject; projects: ShelfProject[]; save: (v: ProjectDetails & { groupId?: string }) => Promise<void>; close: () => void
 }) {
   const [title, setTitle] = useState(project?.title ?? '')
+  const [folder, setFolder] = useState(initialFolder ?? '')
   const [type, setType] = useState(project?.bookType ?? '')
   const [customType, setCustomType] = useState('')
   const [tags, setTags] = useState(project?.genres ?? [])
@@ -32,7 +34,7 @@ export function ProjectDialog({ project, projects, save, close }: {
     saving.current = true
     setBusy(true)
     try {
-      await save({ title: title.trim(), bookType: type === '__other' ? customType.trim() : type, genres: unique([...tags, ...added]) })
+      await save({ groupId: project ? undefined : folder || undefined, title: title.trim(), bookType: type === '__other' ? customType.trim() : type, genres: unique([...tags, ...added]) })
     } catch (err) {
       saving.current = false
       setBusy(false)
@@ -44,6 +46,7 @@ export function ProjectDialog({ project, projects, save, close }: {
       <label>{t('Project name')}
         <input required dir="auto" autoFocus placeholder={t('Enter a name')} value={title} onChange={e => setTitle(e.target.value)} />
       </label>
+      <div className="project-selects">
       <label>{t('Book type')}
         <select value={type} onChange={e => setType(e.target.value)}>
           <option value="">{t('Unspecified')}</option>
@@ -51,6 +54,13 @@ export function ProjectDialog({ project, projects, save, close }: {
           <option value="__other">{t('Custom type')}</option>
         </select>
       </label>
+      {!project && folders.length > 0 && <label>{t('Project folder')}
+        <select className="project-folder" value={folder} onChange={e => setFolder(e.target.value)}>
+          <option value="">{t('Outside folders')}</option>
+          {folders.map(g => <option key={g.id} value={g.id} dir="auto">{g.name}</option>)}
+        </select>
+      </label>}
+      </div>
       {type === '__other' && <input dir="auto" maxLength={48} aria-label={t('Custom type')} placeholder={t('Custom type')}
         value={customType} onChange={e => setCustomType(e.target.value)} />}
       <fieldset>

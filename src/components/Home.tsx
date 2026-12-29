@@ -24,7 +24,6 @@ export interface HomeActions {
   openProject(id: string): void
   editDetails(project: ShelfProject): void
   newProject(): void
-  newDocument(projectId: string): void
   rename(id: string, title: string): void
   chooseCover(id: string): void
   removeCover(id: string): void
@@ -127,14 +126,6 @@ export function Home({ page, view, data, actions, theme, sort, onSort, onTheme, 
       <nav className="rail" aria-label={t('Library')}>
         <div className="brand"><img className="mark" src="./mark.png" alt="" /><span className="wordmark">{t('Habka')}</span></div>
         <button type="button" className="nav strong" onClick={actions.newProject}><Icon name="plus" />{t('New project')}</button>
-        {!!projects.length && (
-          <Popover className="nav-popover" label={<><Icon name="page" />{t('New page')}</>} title={t('New document')}>
-            {(close) => <>
-              <p>{t('In which project?')}</p>
-              {projects.map((p) => <button type="button" dir="auto" key={p.id} onClick={() => { close(); actions.newDocument(p.id) }}>{p.title}</button>)}
-            </>}
-          </Popover>
-        )}
         <div className="rail-rule" />
         <button type="button" className={home ? 'nav on' : 'nav'} aria-current={home ? 'page' : undefined} onClick={() => navigate('home')}><Icon name="home" />{t('Home')}</button>
         <button type="button" className={!home ? 'nav on' : 'nav'} aria-current={!home ? 'page' : undefined} onClick={() => navigate('all')}><Icon name="library" />{t('All projects')}<small>{projects.length}</small></button>

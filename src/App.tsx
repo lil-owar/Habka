@@ -41,6 +41,8 @@ export function App() {
   const [projects, setProjects] = useState<Project[]>([])
   const [docs, setDocs] = useState<DocMeta[]>([])
   const [projectForm, setProjectForm] = useState<{ project?: ShelfProject } | null>(null)
+  // Keep folder choices available when the editor replaces Home.
+  const [folders, setFolders] = useState<HomeData['groups']>([])
   const [shelfPage, setShelfPage] = useState('home')
   const [home, setHome] = useState<HomeData | null>(null) // non-null while the Home screen is showing
   const [doc, setDoc] = useState<Doc | null>(null)
@@ -191,6 +193,7 @@ export function App() {
     const [data, list] = await Promise.all([store.home(uiRef.current.documentId), store.listProjects()])
     if (turn !== undefined && !canSwitch(turn)) return
     setProjects(list)
+    setFolders(data.groups)
     setHome(data)
     setTrash(null)
     setSearching(false)
@@ -382,11 +385,11 @@ export function App() {
 
   const offer: UpdateOffer = { status: update, dismissed: dismissedUpdate, onDismiss: setDismissedUpdate, onInstall: () => { installUpdate().catch(fail) } }
   const projectDialog = projectForm && <ProjectDialog project={projectForm.project} projects={home?.projects ?? []}
+    folders={folders} initialFolder={home?.groups.find(g => g.id === shelfPage)?.id}
     close={() => setProjectForm(null)} save={async details => {
       await requireSaved()
       const id = await store.saveProjectDetails({
         ...details, id: projectForm.project?.id, chapter: t('Chapter One'),
-        groupId: home?.groups.find(g => g.id === shelfPage)?.id,
       })
       setProjectForm(null)
       // Once committed, a failure to open the editor must not invite a duplicate save.
@@ -447,15 +450,6 @@ export function App() {
       openDocument: (projectId, documentId) => { openProject(projectId, documentId).catch(fail) },
       openProject: (id) => { openProject(id, uiRef.current.documentId).catch(fail) },
       newProject: () => setProjectForm({}),
-      newDocument: async (projectId) => {
-        try {
-          await requireSaved()
-          const created = await store.createDocument({ projectId, title: t('Untitled') })
-          await openProject(projectId, created.id)
-          setUi({ sidebar: true })
-          setRenaming(created.id)
-        } catch (e) { fail(e) }
-      },
       rename: (id, title) => { store.renameProject(id, title).then(reload).catch(fail) },
       chooseCover: async (id) => {
         const [file] = await pickImages()
