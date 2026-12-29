@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Editor } from '@tiptap/react'
-import { DEFAULT_UI, Doc, Board, BoardFull, Cast, DocMeta, Section, UpdateStatus, FONTS, HomeData, Project, TrashData, Ui, bridge, store } from './lib/api'
+import { DEFAULT_UI, Doc, Board, BoardFull, Cast, DocMeta, Section, UpdateStatus, HomeData, Project, TrashData, Ui, bridge, store } from './lib/api'
 import { createSaver } from './lib/saver.js'
 import { Actions, Sidebar } from './components/Sidebar'
 import { Page, insertAsset } from './components/Page'
@@ -22,7 +22,7 @@ import { DEFAULT_PAGE, paper } from './lib/pages'
 import { importImage, pickImages } from './lib/images'
 import { pickWord, readWord } from './lib/word'
 import type { FindRequest } from './components/FindBar'
-import { Popover, Select } from './components/ui'
+import { Popover } from './components/ui'
 import { Icon } from './components/icons'
 import { count, errorText, setLanguage, systemLanguage, t } from './lib/i18n'
 
@@ -674,10 +674,6 @@ export function App() {
   }
   const person = people?.view === 'profile' ? cast.characters.find((c) => c.id === people.id) : undefined
   const projectWords = docs.filter((d) => d.area === 'manuscript').reduce((n, d) => n + d.wordCount, 0)
-  const stepper = (label: string, key: 'fontSize' | 'lineHeight' | 'measure', min: number, max: number, step: number) => (
-    <label>{label}<input type="range" min={min} max={max} step={step} value={ui[key]} onChange={(e) => setUi({ [key]: Number(e.target.value) })} /><output>{ui[key]}</output></label>
-  )
-
   return (
     <div className={`app ${focus ? 'focus' : ''}`}
       style={{ '--page-font': `'${ui.font}', 'Amiri', serif`, '--page-size': `${ui.fontSize}px`, '--page-leading': ui.lineHeight, '--measure': `${ui.measure}ch` } as React.CSSProperties}>
@@ -694,18 +690,6 @@ export function App() {
           {!people && <>
           <button type="button" className="tool" title={t('Find and replace in this page (Ctrl/⌘ F)')} aria-label={t('Find in page')} disabled={!doc}
             onClick={() => setFind((f) => ({ replace: false, n: (f?.n ?? 0) + 1 }))}><Icon name="search" /></button>
-          <Popover label="Aa" title={t('Appearance')} align="right">
-            {() => <div className="form">
-              <label>{t('Page font')}<Select title={t('Page font')} value={ui.font} options={FONTS.map((f): [string, string] => [f, f])} onChange={(font) => setUi({ font })} /></label>
-              {stepper(t('Text size'), 'fontSize', 15, 26, 1)}
-              {stepper(t('Line height'), 'lineHeight', 1.3, 2.2, 0.1)}
-              {stepper(t('Column width'), 'measure', 50, 90, 2)}
-              <label>{t('Paragraphs')}<Select title={t('Paragraphs')} value={ui.paragraphStyle} options={[['spaced', t('Spaced')], ['indented', t('Indented, like a book')]]} onChange={(v) => setUi({ paragraphStyle: v as Ui['paragraphStyle'] })} /></label>
-              <label className="check"><input type="checkbox" checked={ui.spellcheck} onChange={(e) => setUi({ spellcheck: e.target.checked })} />{t('Check spelling')}</label>
-              <p>{languages.length ? t('Languages: {list}', { list: languages.join(', ') }) : t('Languages follow your system settings.')}</p>
-              <label className="check"><input type="checkbox" checked={ui.typewriter} onChange={(e) => setUi({ typewriter: e.target.checked })} />{t('Typewriter scrolling')}</label>
-            </div>}
-          </Popover>
           <button type="button" className="tool" title={t('Earlier versions of this page')} aria-label={t('Earlier versions')} disabled={!doc} onClick={() => { requireSaved().then(() => setHistoryOpen(true)).catch(fail) }}><Icon name="history" /></button>
           <button type="button" className="tool" title={t('Focus mode (Ctrl/⌘ Shift F)')} aria-label={t('Focus mode')} onClick={() => { setPeek(false); setFocus(true) }}><Icon name="focus" /></button>
           {canPeek && <button type="button" className={`tool ${peek ? 'on' : ''}`} title={t('Characters beside the page')} aria-label={t('Characters beside the page')} aria-pressed={peek} onClick={togglePeek}><Icon name="people" /></button>}
