@@ -16,6 +16,8 @@ import { fold } from '../lib/find.js'
 export interface HomeActions {
   navigate(page: string): void
   changeView(view: Ui['shelfView']): void
+  pinOrder: string[]
+  reorderPins(ids: string[]): void
   pin(id: string, pinned: boolean): void
   move(id: string, group: string | null): void
   saveGroup(id: string | null, name: string, members: string[]): Promise<void>
@@ -43,7 +45,18 @@ export function Home({ page, view, data, actions, theme, sort, onSort, onTheme, 
   const home = page === 'home'
   const group = groups.find(g => g.id === page)
   const groupNames = new Map(groups.map(g => [g.id, g.name]))
-  const pinned = projects.filter(p => p.pinned)
+  const ranks = new Map(actions.pinOrder.map((id, i) => [id, i]))
+  const pinned = projects.filter(p => p.pinned).sort((a, b) =>
+    (ranks.get(a.id) ?? ranks.size) - (ranks.get(b.id) ?? ranks.size))
+  const [drag, setDrag] = useState<{ id: string; over: string } | null>(null)
+  const from = pinned.findIndex(p => p.id === drag?.id)
+  function movePin(source: number, target: number) {
+    if (source < 0 || source === target || target < 0 || target >= pinned.length) return
+    const order = pinned.map(p => p.id)
+    const [id] = order.splice(source, 1)
+    order.splice(target, 0, id)
+    actions.reorderPins(order)
+  }
   useEffect(() => {
     if (page === 'pins' && !pinned.length) actions.navigate('all')
   }, [page, pinned.length, actions.navigate])
@@ -146,9 +159,38 @@ export function Home({ page, view, data, actions, theme, sort, onSort, onTheme, 
         {!!pinned.length && <>
           <div className="rail-rule" />
           <button type="button" className={page === 'pins' ? 'nav on' : 'nav'} onClick={() => navigate('pins')}><Icon name="pin" />{t('Pinned')}</button>
-          <div className="pin-list">
-            {pinned.map(p => <div className="pin-link" key={p.id}>
-              <button type="button" onClick={() => actions.openProject(p.id)} title={p.title}>
+          <div className="pin-list" onDragLeave={e => {
+            if (drag && !e.currentTarget.contains(e.relatedTarget as Node | null)) setDrag({ ...drag, over: '' })
+          }}>
+            {pinned.map((p, index) => <div className="pin-link" key={p.id}
+              data-drop={drag?.over === p.id && from !== index ? (from < index ? 'after' : 'before') : undefined}
+              onDragOver={e => {
+                if (!drag) return
+                e.preventDefault()
+                e.dataTransfer.dropEffect = 'move'
+                if (drag.over !== p.id) setDrag({ ...drag, over: p.id })
+              }}
+              onDrop={e => {
+                if (!drag) return
+                e.preventDefault()
+                setDrag(null)
+                movePin(from, index)
+              }}>
+              <button type="button" onClick={() => actions.openProject(p.id)} title={p.title}
+                draggable={pinned.length > 1} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+                onDragStart={e => {
+                  e.dataTransfer.effectAllowed = 'move'
+                  e.dataTransfer.setData('application/x-habka-pin', p.id)
+                  setDrag({ id: p.id, over: p.id })
+                }}
+                onDragEnd={() => setDrag(null)}
+                onKeyDown={e => {
+                  if (!e.altKey || !['ArrowUp', 'ArrowDown'].includes(e.key)) return
+                  e.preventDefault()
+                  const button = e.currentTarget
+                  movePin(index, index + (e.key === 'ArrowUp' ? -1 : 1))
+                  requestAnimationFrame(() => { button.focus(); button.scrollIntoView({ block: 'nearest' }) })
+                }}>
                 <span style={{ background: cloth(p)[2] }} /><bdi>{p.title}</bdi>
               </button>
               <button type="button" title={t('Unpin project')} aria-label={t('Unpin project')} onClick={() => actions.pin(p.id, false)}>×</button>

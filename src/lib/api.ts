@@ -146,6 +146,7 @@ export interface Ui {
   paragraphStyle: 'spaced' | 'indented'; typewriter: boolean; sidebar: boolean; sidebarWidth: number; panel: 'details' | 'notes' | 'references' | null
   projectId: string | null; documentId: string | null
   spellcheck: boolean; trashDays: number; backupFolder: string; backupEvery: 'off' | 'daily' | 'weekly'
+  pinOrder?: string[]
   shelfView?: 'grid' | 'list'
   language?: 'en' | 'ar'; shelfSort: 'edited' | 'title'; castView?: 'list' | 'cards' // language is unset until the first run picks one
   highlight: string; pages: Record<string, import('./pages').PageSetup>

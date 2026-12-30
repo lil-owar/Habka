@@ -439,6 +439,8 @@ export function App() {
     const homeActions: HomeActions = {
       navigate: setShelfPage,
       editDetails: project => setProjectForm({ project }),
+      pinOrder: ui.pinOrder ?? [],
+      reorderPins: pinOrder => setUi({ pinOrder }),
       changeView: (shelfView) => setUi({ shelfView }),
       pin: (id, pinned) => { store.pinProject(id, pinned).then(reload).catch(fail) },
       move: (id, group) => { store.groupProject(id, group).then(reload).catch(fail) },

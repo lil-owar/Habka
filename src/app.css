@@ -773,7 +773,11 @@ span.nav { cursor:default; }
 .rail footer .nav svg { width:18px; height:18px; }
 .rail footer .update-anchor.waiting::before { top:4px; inset-inline-end:3px; }
 .rail-rule,.brand { flex:none; }
-.pin-list { min-height:0; overflow:auto; flex:0 1 auto; }
+.pin-list { min-height:0; overflow-y:auto; overscroll-behavior:contain; flex:0 1 auto; }
+.pin-link [draggable=true] { cursor:grab; }
+.pin-link [draggable=true]:active { cursor:grabbing; }
+.pin-link[data-drop=before] { box-shadow:inset 0 2px var(--accent); }
+.pin-link[data-drop=after] { box-shadow:inset 0 -2px var(--accent); }
 .pin-link,.pin-link button:first-child { display:flex; align-items:center; min-width:0; gap:10px; }
 .pin-link { padding-inline:14px 4px; border-radius:6px; }
 .pin-link:hover,.pin-link:focus-within { background:var(--hover); }
