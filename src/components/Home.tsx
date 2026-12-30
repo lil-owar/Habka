@@ -96,8 +96,10 @@ export function Home({ page, view, data, actions, theme, sort, onSort, onTheme, 
             {renaming === p.id
               ? <RenameInput value={p.title} onDone={(title) => { setRenaming(null); if (title) actions.rename(p.id, title) }} />
               : <button type="button" className="book-title" dir="auto" title={p.title} onClick={() => actions.openProject(p.id)}>{p.title}</button>}
-            {categories && <div className="book-categories" title={categories} dir="auto">{categories}</div>}
-            <div className="book-meta">{count(p.pages, 'page')} · {count(p.words, 'word')}</div>
+            <div className="book-summary">
+              {categories && <><bdi className="book-categories" title={categories}>{categories}</bdi><span>·</span></>}
+              <span>{count(p.words, 'word')}</span>
+            </div>
             <div className="book-meta">{t('Edited {when}', { when: when(p.updatedAt) })}</div>
           </div>
           {!home && !group && p.groupId && <button type="button" className="group-tag" dir="auto" onClick={() => navigate(p.groupId!)}>{groupNames.get(p.groupId)}</button>}
@@ -138,7 +140,7 @@ export function Home({ page, view, data, actions, theme, sort, onSort, onTheme, 
         <button type="button" className="nav" onClick={actions.newProject}><Icon name="plus" />{t('New project')}</button>
         <div className="rail-rule" />
         <button type="button" className={home ? 'nav on' : 'nav'} aria-current={home ? 'page' : undefined} onClick={() => navigate('home')}><Icon name="home" />{t('Home')}</button>
-        <button type="button" className={!home && page !== 'pins' ? 'nav on' : 'nav'} aria-current={!home ? 'page' : undefined} onClick={() => navigate('all')}><Icon name="library" />{t('All projects')}<small>{projects.length}</small></button>
+        <button type="button" className={!home && page !== 'pins' ? 'nav on' : 'nav'} aria-current={!home ? 'page' : undefined} onClick={() => navigate('all')}><Icon name="library" />{t('All projects')}</button>
         <button type="button" className="nav" onClick={onSearch}><Icon name="search" />{t('Search')}</button>
         <button type="button" className="nav" onClick={onTrash}><Icon name="trash" />{t('Trash')}</button>
         {!!pinned.length && <>
@@ -207,12 +209,11 @@ export function Home({ page, view, data, actions, theme, sort, onSort, onTheme, 
             </div> : <>
               <header className="greeting library-title">
                 <h1>{t('All projects')}</h1>
-                <span dir="ltr">{(folderMode && !needle) || shown.length === projects.length ? projects.length : shown.length + ' / ' + projects.length}</span>
                 <input dir="auto" type="search" value={filter} placeholder={t('Filter projects')} aria-label={t('Filter projects')}
                   onChange={e => setFilter(e.target.value)} />
               </header>
               {page === 'all' && !filtering && (!needle || folders.length > 0) && (
-                <ProjectFolders groups={folders} projects={projects} open={navigate} list={view === 'list'} create={() => setEdit({})} />
+                <ProjectFolders groups={folders} projects={projects} open={navigate} create={() => setEdit({})} />
               )}
               <div className="shelf-head">
                 {group ? (

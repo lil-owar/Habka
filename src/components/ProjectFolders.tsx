@@ -4,8 +4,8 @@ import { count, t } from '../lib/i18n'
 import { Icon } from './icons'
 import { BookCover } from './BookCover'
 
-export function ProjectFolders({ groups, projects, open, list, create }: {
-  groups: ProjectGroup[]; projects: ShelfProject[]; open: (id: string) => void; list: boolean; create: () => void
+export function ProjectFolders({ groups, projects, open, create }: {
+  groups: ProjectGroup[]; projects: ShelfProject[]; open: (id: string) => void; create: () => void
 }) {
   const [expanded, setExpanded] = useState(false)
   const wheelTime = useRef(-Infinity)
@@ -18,15 +18,15 @@ export function ProjectFolders({ groups, projects, open, list, create }: {
   useEffect(() => {
     const el = row.current!
     const resize = new ResizeObserver(([entry]) => {
-      setColumns(list ? 5 : Math.max(1, Math.min(5, Math.floor((entry.contentRect.width + 20) / 158))))
+      setColumns(Math.max(1, Math.min(5, Math.floor((entry.contentRect.width + 20) / 158))))
     })
     resize.observe(el)
     return () => resize.disconnect()
-  }, [list])
+  }, [])
   const groupIds = groups.map(g => g.id).join(',')
-  useEffect(() => { setStart(0); setExpanded(false) }, [groupIds, list])
+  useEffect(() => { setStart(0); setExpanded(false) }, [groupIds])
   useEffect(() => {
-    if (expanded || !limit || list) return
+    if (expanded || !limit) return
     const el = row.current!
     const wheel = (event: WheelEvent) => {
       if (event.ctrlKey) return
@@ -43,7 +43,7 @@ export function ProjectFolders({ groups, projects, open, list, create }: {
     }
     el.addEventListener('wheel', wheel, { passive: false })
     return () => el.removeEventListener('wheel', wheel)
-  }, [expanded, limit, list, offset])
+  }, [expanded, limit, offset])
   const contents = new Map<string, ShelfProject[]>()
   for (const project of projects) {
     if (!project.groupId) continue
@@ -53,7 +53,7 @@ export function ProjectFolders({ groups, projects, open, list, create }: {
   }
   return <section className="project-folders">
     <div className="folder-heading">
-      {!!groups.length && <h2>{t('Folders')} <small>{groups.length}</small></h2>}
+      {!!groups.length && <h2>{t('Folders')}</h2>}
       {!!limit && <button type="button" className="text-action" aria-expanded={expanded}
         onClick={() => setExpanded(!expanded)}>{expanded ? t('Show fewer folders') : t('Show all folders')}</button>}
       {!!limit && !expanded && <div className="folder-arrows">
@@ -64,7 +64,7 @@ export function ProjectFolders({ groups, projects, open, list, create }: {
       </div>}
       <button type="button" className="text-action new-group" onClick={create}><Icon name="plus" />{t('New folder')}</button>
     </div>
-    <div ref={row} className={list ? 'folders compact' : 'folders'} style={list ? undefined : { gridTemplateColumns: 'repeat(' + columns + ',minmax(0,1fr))' }}>
+    <div ref={row} className="folders" style={{ gridTemplateColumns: 'repeat(' + columns + ',minmax(0,1fr))' }}>
       {visible.map(group => {
         const books = contents.get(group.id) ?? []
         return <button type="button" className="folder" data-tone={parseInt(group.id.slice(0, 4), 16) % 5} key={group.id} title={group.name} onClick={() => open(group.id)}>

@@ -643,14 +643,19 @@ span.nav { cursor:default; }
 .draft-item p { margin:6px 0; line-height:1.7; white-space:pre-wrap; max-height:32vh; overflow:auto; }
 
 /* Home keeps one row of books. Only the full library changes layout. */
-.rail .nav small { margin-inline-start:auto; font-size:var(--ui-small); color:var(--muted); }
 .shelf.latest { grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(12px,1.8vw,24px); }
 .shelf .book-title { display:block; width:100%; text-align:start; font:500 var(--ui-body)/1.7 var(--ui); }
 .shelf .book-title:hover { color:var(--accent); }
 .shelf .book-meta { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .shelf:not(.shelf-list) .book-meta { white-space:normal; overflow-wrap:anywhere; }
 .shelf .book-line { flex-wrap:wrap; }
-.shelf .book-line > div:first-child { flex-basis:calc(100% - 36px); }
+.shelf:not(.shelf-list) .book-line { position:relative; }
+.shelf:not(.shelf-list) .book-line > div:first-child { flex-basis:100%; }
+.shelf:not(.shelf-list) .book-line > div:first-child > :first-child { max-width:calc(100% - 32px); }
+.shelf:not(.shelf-list) .book-line > .popover { position:absolute; inset-inline-end:0; top:7px; }
+.book-summary { display:flex; align-items:baseline; gap:5px; color:var(--muted); font-size:var(--ui-small); margin:2px 0; }
+.book-summary .book-categories { min-width:0; margin:0; }
+.book-summary span { flex:none; white-space:nowrap; }
 .shelf .book-line > .popover { margin-inline-start:auto; }
 .book .group-tag { order:3; max-width:100%; padding:2px 8px; border-radius:5px; background:var(--desk); color:var(--muted); font-size:var(--ui-small); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .book .group-tag:hover { color:var(--accent); }
@@ -721,17 +726,6 @@ span.nav { cursor:default; }
 .folder:is(:hover,:focus-visible) .folder-books { transform:translateY(-6px); }
 .folder:is(:hover,:focus-visible) { --face:color-mix(in srgb,var(--tone) 32%,var(--menu)); }
 .folder-books:empty::before { content:''; margin-top:22%; width:32%; height:3px; border-block:1px solid var(--rim); }
-.folders.compact { display:block; }
-.compact .folder { width:100%; flex-direction:row; align-items:center; gap:12px; padding:9px; border-bottom:1px solid var(--rule); }
-.compact .folder:hover { background:var(--hover); }
-.compact .folder-art { width:48px; height:38px; flex:none; }
-.compact .folder-back { inset:20% 0 0; border-radius:4px; }
-.compact .folder-books { bottom:0; }
-.compact .folder-art::after { content:''; position:absolute; inset:42% 0 0; background:var(--face); border:1px solid var(--rim); border-radius:4px; z-index:2; }
-.compact .folder-front { display:flex; min-width:0; padding:0; background:none; box-shadow:none; gap:10px; }
-.compact .folder-tab { display:none; }
-.compact .folder small { margin-inline-start:auto; flex:none; }
-.compact .folder-book .stamp { font-size:0; }
 @media (prefers-reduced-motion:reduce) { .folder-books { transition:none; } }
 [dir='rtl'] .folder-back-link svg { transform:scaleX(-1); }
 
@@ -761,7 +755,6 @@ span.nav { cursor:default; }
 .category-filters .select > .tool { height:var(--control); min-width:122px; justify-content:space-between; padding:0 12px; border-radius:var(--radius); border:1px solid var(--rule); background:var(--menu); color:var(--ink); max-width:185px; }
 .category-filters .select > .tool span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .category-filters .select > .tool svg { flex:none; }
-.shelf .book-categories { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow-wrap:anywhere; }
 .book-categories { color:var(--accent); font-size:var(--ui-small); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:1px 0 4px; }
 
 /* Shared reading hierarchy for the application chrome, independent of manuscript settings. */
@@ -796,7 +789,6 @@ span.nav { cursor:default; }
 .library :is(.shelf-head,.folder-heading) h2 { color:var(--ink); font:600 var(--ui-section)/1.5 'Literata','Amiri',serif; margin:0; gap:10px; }
 [dir=rtl] .library :is(.shelf-head,.folder-heading) h2 { font-family:'Amiri',serif; font-weight:700; }
 .library :is(.shelf-head,.folder-heading) h2::after { content:none; }
-.folder-heading small { font:var(--ui-label) var(--ui); color:var(--muted); }
 .folder-arrows,.all-projects { display:flex; align-items:center; gap:6px; }
 [dir=rtl] :is(.folder-arrows,.all-projects) svg { transform:scaleX(-1); }
 .category-filters .select > .tool:hover,.library-title input:focus { border-color:var(--accent); }
