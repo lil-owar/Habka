@@ -193,7 +193,6 @@ export function Home({ page, view, data, actions, theme, sort, onSort, onTheme, 
                 }}>
                 <span style={{ background: cloth(p)[2] }} /><bdi>{p.title}</bdi>
               </button>
-              <button type="button" title={t('Unpin project')} aria-label={t('Unpin project')} onClick={() => actions.pin(p.id, false)}>×</button>
             </div>)}
           </div>
         </>}

@@ -778,14 +778,12 @@ span.nav { cursor:default; }
 .pin-link [draggable=true]:active { cursor:grabbing; }
 .pin-link[data-drop=before] { box-shadow:inset 0 2px var(--accent); }
 .pin-link[data-drop=after] { box-shadow:inset 0 -2px var(--accent); }
-.pin-link,.pin-link button:first-child { display:flex; align-items:center; min-width:0; gap:10px; }
+.pin-link,.pin-link button { display:flex; align-items:center; min-width:0; gap:10px; }
 .pin-link { padding-inline:14px 4px; border-radius:6px; }
 .pin-link:hover,.pin-link:focus-within { background:var(--hover); }
-.pin-link button:first-child { flex:1; height:var(--control); text-align:start; }
+.pin-link button { flex:1; height:var(--control); text-align:start; }
 .pin-link bdi { text-overflow:ellipsis; white-space:nowrap; overflow:hidden; }
 .pin-link span { width:10px; height:15px; flex:none; border-radius:2px; }
-.pin-link button:last-child { width:24px; height:28px; color:var(--muted); opacity:0; }
-.pin-link:is(:hover,:focus-within) button:last-child { opacity:1; }
 .today,.library-title input,.sort-control { margin-inline-start:auto; }
 .greeting .today { font-size:var(--ui-body); }
 .library-title { align-items:center; }
