@@ -44,6 +44,9 @@ export function Home({ page, view, data, actions, theme, sort, onSort, onTheme, 
   const group = groups.find(g => g.id === page)
   const groupNames = new Map(groups.map(g => [g.id, g.name]))
   const pinned = projects.filter(p => p.pinned)
+  useEffect(() => {
+    if (page === 'pins' && !pinned.length) actions.navigate('all')
+  }, [page, pinned.length, actions.navigate])
   const needle = fold(filter.trim()).out
   const filtering = !home && Boolean(type || genre)
   const folderMode = page === 'all' && groups.length > 0 && !filtering
@@ -60,7 +63,7 @@ export function Home({ page, view, data, actions, theme, sort, onSort, onTheme, 
   const shown = home
     ? [...projects].sort((a, b) => (b.openedAt ?? '').localeCompare(a.openedAt ?? '')).slice(0, 5)
     : projects.filter(p => (!type || type === p.bookType) && (!genre || p.genres.includes(genre)) && (!needle || fold(p.title).out.includes(needle)) &&
-        (group ? p.groupId === group.id : (page === 'none' || (folderMode && !needle)) ? !p.groupId : page === 'pins' ? p.pinned : true))
+        (group ? p.groupId === group.id : folderMode && !needle ? !p.groupId : page === 'pins' ? p.pinned : true))
   if (!home && sort === 'title') shown.sort((a, b) => a.title.localeCompare(b.title, ['ar', 'en']))
   function navigate(to: string) {
     setFilter('')
@@ -68,6 +71,9 @@ export function Home({ page, view, data, actions, theme, sort, onSort, onTheme, 
     setGenre('')
     actions.navigate(to)
   }
+  const heading = page === 'pins' ? t('Pinned')
+    : needle || filtering ? t('Matching projects')
+    : groups.length ? t('Outside folders') : t('Projects')
   const now = new Date()
 
   // Right-click a book for the same options as its ⋯ button.
@@ -129,15 +135,27 @@ export function Home({ page, view, data, actions, theme, sort, onSort, onTheme, 
     <div className="library">
       <nav className="rail" aria-label={t('Library')}>
         <div className="brand"><img className="mark" src="./mark.png" alt="" /><span className="wordmark">{t('Habka')}</span></div>
-        <button type="button" className="nav strong" onClick={actions.newProject}><Icon name="plus" />{t('New project')}</button>
+        <button type="button" className="nav" onClick={actions.newProject}><Icon name="plus" />{t('New project')}</button>
         <div className="rail-rule" />
         <button type="button" className={home ? 'nav on' : 'nav'} aria-current={home ? 'page' : undefined} onClick={() => navigate('home')}><Icon name="home" />{t('Home')}</button>
-        <button type="button" className={!home ? 'nav on' : 'nav'} aria-current={!home ? 'page' : undefined} onClick={() => navigate('all')}><Icon name="library" />{t('All projects')}<small>{projects.length}</small></button>
+        <button type="button" className={!home && page !== 'pins' ? 'nav on' : 'nav'} aria-current={!home ? 'page' : undefined} onClick={() => navigate('all')}><Icon name="library" />{t('All projects')}<small>{projects.length}</small></button>
         <button type="button" className="nav" onClick={onSearch}><Icon name="search" />{t('Search')}</button>
         <button type="button" className="nav" onClick={onTrash}><Icon name="trash" />{t('Trash')}</button>
+        {!!pinned.length && <>
+          <div className="rail-rule" />
+          <button type="button" className={page === 'pins' ? 'nav on' : 'nav'} onClick={() => navigate('pins')}><Icon name="pin" />{t('Pinned')}</button>
+          <div className="pin-list">
+            {pinned.map(p => <div className="pin-link" key={p.id}>
+              <button type="button" onClick={() => actions.openProject(p.id)} title={p.title}>
+                <span style={{ background: cloth(p)[2] }} /><bdi>{p.title}</bdi>
+              </button>
+              <button type="button" title={t('Unpin project')} aria-label={t('Unpin project')} onClick={() => actions.pin(p.id, false)}>×</button>
+            </div>)}
+          </div>
+        </>}
         <span className="spacer" />
         <div className="rail-rule" />
-        <RailFoot theme={theme} full={full} offer={offer} onSettings={onSettings} onTheme={onTheme} onFullScreen={onFullScreen} />
+        <footer><RailFoot theme={theme} full={full} offer={offer} onSettings={onSettings} onTheme={onTheme} onFullScreen={onFullScreen} /></footer>
       </nav>
       {edit && <ProjectGroupDialog edit={edit} data={data} actions={actions} close={() => { setFilter(''); setEdit(null) }} />}
       {group && deleting && <Confirm onClose={() => setDeleting(false)} question={{
@@ -160,7 +178,7 @@ export function Home({ page, view, data, actions, theme, sort, onSort, onTheme, 
           {home && <>
           <header className="greeting">
             <h1>{t(now.getHours() < 12 ? 'Good morning' : 'Good evening')}</h1>
-            <span>{now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+            <span className="today">{now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })}</span>
           </header>
 
           {resume && (
@@ -181,50 +199,44 @@ export function Home({ page, view, data, actions, theme, sort, onSort, onTheme, 
             </section>
           )}
 
-          {!!pinned.length && <div className="pinned-row">
-            <button type="button" className="pinned-label" onClick={() => navigate('pins')}><Icon name="pin" />{t('Pinned')}</button>
-            <div>{pinned.map(p => <span key={p.id}>
-              <button type="button" dir="auto" title={p.title} onClick={() => actions.openProject(p.id)}>{p.title}</button>
-              <button type="button" title={t('Unpin project')} aria-label={t('Unpin project')} onClick={() => actions.pin(p.id, false)}>×</button>
-            </span>)}</div>
-          </div>}
           </>}
           <section aria-label={home ? t('Recent projects') : t('All projects')}>
             {home ? <div className="shelf-head">
               <h2>{t('Recent projects')}</h2>
-              <button type="button" className="text-action" onClick={() => navigate('all')}>{t('All projects')} ({projects.length})</button>
+              <button type="button" className="text-action all-projects" onClick={() => navigate('all')}>{t('All projects')} <Icon name="forward" /></button>
             </div> : <>
-              <header className="greeting">
-                <h1>{t('All projects')}</h1><span dir="ltr">{(folderMode && !needle) || shown.length === projects.length ? projects.length : shown.length + ' / ' + projects.length}</span>
-                <button type="button" className="text-action new-group" onClick={() => setEdit({})}><Icon name="plus" />{t('New folder')}</button>
-              </header>
-              <div className="shelf-head shelf-filters">
+              <header className="greeting library-title">
+                <h1>{t('All projects')}</h1>
+                <span dir="ltr">{(folderMode && !needle) || shown.length === projects.length ? projects.length : shown.length + ' / ' + projects.length}</span>
                 <input dir="auto" type="search" value={filter} placeholder={t('Filter projects')} aria-label={t('Filter projects')}
                   onChange={e => setFilter(e.target.value)} />
-                <Select title={t('Project folder')} value={page} options={[
-                  ['all', t('All projects')], ...(groups.length ? [['flat', t('All books without folders')] as [string, string]] : []), ['pins', t('Pinned')], ['none', t('Outside folders')],
-                  ...groups.map((g): [string, string] => [g.id, g.name])
-                ]} onChange={navigate} />
-                <Select title={t('Sort')} value={sort} align="right" options={[['edited', t('Last edited')], ['title', t('Title')]]} onChange={v => onSort(v as Ui['shelfSort'])} />
+              </header>
+              {page === 'all' && !filtering && (!needle || folders.length > 0) && (
+                <ProjectFolders groups={folders} projects={projects} open={navigate} list={view === 'list'} create={() => setEdit({})} />
+              )}
+              <div className="shelf-head">
+                {group ? (
+                  <div className="group-header">
+                    <button type="button" className="tool folder-back-link" title={t('Back to all projects')} aria-label={t('Back to all projects')} onClick={() => navigate('all')}><Icon name="back" /></button>
+                    <h2><bdi>{group.name}</bdi></h2>
+                    <button type="button" className="text-action" onClick={() => setEdit({ group })}>{t('Edit folder')}</button>
+                    <button type="button" className="tool" title={t('Delete folder')} aria-label={t('Delete folder')} onClick={() => setDeleting(true)}><Icon name="trash" /></button>
+                  </div>
+                ) : <h2>{heading}</h2>}
                 <div className="shelf-views">
                   {(['grid', 'list'] as const).map(mode => <button type="button" key={mode} className="tool" aria-pressed={view === mode}
                     title={mode === 'grid' ? t('Grid view') : t('List view')} aria-label={mode === 'grid' ? t('Grid view') : t('List view')}
                     onClick={() => actions.changeView(mode)}><Icon name={mode} /></button>)}
                 </div>
               </div>
-              {(bookTypes.length > 1 || genres.length > 1 || filtering) && <div className="category-filters">
+              <div className="category-filters">
                 {(bookTypes.length > 1 || type) && <Select title={t('Book type')} value={type} options={bookTypes} onChange={setType} />}
                 {(genres.length > 1 || genre) && <Select title={t('Genre')} value={genre} options={genres} onChange={setGenre} />}
                 {filtering && <button type="button" className="text-action quiet" onClick={() => { setType(''); setGenre('') }}>{t('Clear filters')}</button>}
-              </div>}
-              {!!folders.length && <ProjectFolders groups={folders} projects={projects} open={navigate} list={view === 'list'} />}
-              {folderMode && !!shown.length && <h2>{needle ? t('Matching projects') : t('Outside folders')}</h2>}
-              {group && <div className="group-header">
-                <button type="button" className="tool folder-back-link" title={t('Back to all projects')} aria-label={t('Back to all projects')} onClick={() => navigate('all')}><Icon name="back" /></button>
-                <h2><bdi>{group.name}</bdi></h2>
-                <button type="button" className="text-action" onClick={() => setEdit({ group })}>{t('Edit folder')}</button>
-                <button type="button" className="tool" title={t('Delete folder')} aria-label={t('Delete folder')} onClick={() => setDeleting(true)}><Icon name="trash" /></button>
-              </div>}
+                <div className="sort-control">
+                  <Select title={t('Sort')} value={sort} align="right" options={[['edited', t('Last edited')], ['title', t('Title')]]} onChange={v => onSort(v as Ui['shelfSort'])} />
+                </div>
+              </div>
             </>}
             {!projects.length ? <p className="hint">{t('The shelf is empty.')} <button type="button" className="text-action" onClick={actions.newProject}>{t('Start a project')}</button></p>
               : shown.length ? (

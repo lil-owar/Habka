@@ -30,7 +30,7 @@ export function PageSetupDialog({ value, onChange, onClose }: { value: PageSetup
         {margin(t('Top and bottom (mm)'), 'marginY')}
         {check(t('Page numbers in PDF and Word'), 'numbers')}
         {check(t('Show the paper while writing'), 'sheet')}
-        <p>{t('Applies to this project. Page breaks appear in the exported file.')}</p>
+        <p>{t('Page breaks appear on export.')}</p>
         <button type="button" className="text-action" onClick={onClose}>{t('Done')}</button>
       </div>
     </div>

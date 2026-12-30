@@ -31,7 +31,7 @@ export function Trash({ data, days, onBack, onRestoreProject, onRestoreDocument,
           <button type="button" className="text-action" onClick={onBack}>{t('← Library')}</button>
         </header>
         <h1 className="trash-title">{t('Trash')}</h1>
-        <p className="hint">{days > 0 ? t('Items are deleted permanently after {n}.', { n: count(days, 'day') }) : t('Deleted work stays here until you remove it.')}
+        <p className="hint">{days > 0 ? t('Items are deleted permanently after {n}.', { n: count(days, 'day') }) : t('No automatic deletion')}
           {' '}<button type="button" className="text-action" onClick={onSettings}>{t('Change')}</button>
           {total > 0 && <button type="button" className="text-action" onClick={() => setQuestion({ title: t('Empty the Trash?'), yes: t('Empty Trash'), run: onEmpty, body: t('{n}, with everything inside, will be gone for good. This cannot be undone.', { n: count(total, 'item') }) })}>{t('Empty Trash')}</button>}
         </p>

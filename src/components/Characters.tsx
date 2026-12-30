@@ -61,7 +61,7 @@ export function CastList({ cast, view, onView, actions }: { cast: Cast; view: 'l
           </div>
           <button type="button" className="text-action quiet" onClick={() => onView(view === 'list' ? 'cards' : 'list')}>{t(view === 'list' ? 'Show as cards' : 'Show as a list')}</button>
         </div>}
-        {!cast.characters.length && <p className="cast-empty">{t('No one here yet. Add a character when your story needs one.')}</p>}
+        {!cast.characters.length && <p className="cast-empty">{t('No characters yet.')}</p>}
         {cast.characters.length > 0 && !shown.length && <p className="cast-empty">{t('No matches')}</p>}
         <ul className={`cast-${view}`}>
           {shown.map((c) => (
@@ -236,7 +236,7 @@ export function CastPeek({ cast, onOpen, onClose }: { cast: Cast; onOpen: (id: s
           <li key={c.id}><button type="button" className={c.id === chosen ? 'on' : ''} onClick={() => setChosen(c.id)}><Face character={c} className="small" /><span dir="auto">{nameOf(c)}</span></button></li>
         ))}
       </ul>
-      {!cast.characters.length && <p className="hint">{t('No one here yet. Add a character when your story needs one.')}</p>}
+      {!cast.characters.length && <p className="hint">{t('No characters yet.')}</p>}
       {person && <div className="peek-card">
         <h3 dir="auto">{nameOf(person)}</h3>
         {(person.alias || person.role) && <p className="sub" dir="auto">{[person.alias, person.role].filter(Boolean).join(' · ')}</p>}

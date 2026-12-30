@@ -44,7 +44,7 @@ export function ProjectDialog({ project, projects, folders, initialFolder, save,
   return <Dialog title={project ? t('Project details') : t('New project')} onClose={() => !saving.current && close()}>
     <div className="project-fields">
       <label>{t('Project name')}
-        <input required dir="auto" autoFocus placeholder={t('Enter a name')} value={title} onChange={e => setTitle(e.target.value)} />
+        <input required dir="auto" autoFocus value={title} onChange={e => setTitle(e.target.value)} />
       </label>
       <div className="project-selects">
       <label>{t('Book type')}
@@ -64,7 +64,7 @@ export function ProjectDialog({ project, projects, folders, initialFolder, save,
       {type === '__other' && <input dir="auto" maxLength={48} aria-label={t('Custom type')} placeholder={t('Custom type')}
         value={customType} onChange={e => setCustomType(e.target.value)} />}
       <fieldset>
-        <legend>{t('Genre')} <small>{t('Choose one or more')}</small></legend>
+        <legend>{t('Genre')}</legend>
         <div className="genre-choices">
           {choices.map(tag => <button type="button" key={tag} aria-pressed={tags.includes(tag)}
             onClick={() => setTags(tags.includes(tag) ? tags.filter(g => g !== tag) : [...tags, tag])}>

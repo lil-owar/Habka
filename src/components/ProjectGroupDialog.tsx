@@ -34,7 +34,8 @@ export function ProjectGroupDialog({ data, edit, actions, close }: {
         onChange={e => setName(e.target.value)} />
       {duplicate && <p role="alert">{t('This folder name is already used.')}</p>}
       {data.projects.length > 0 && <>
-        <p>{t('Selected projects will move here from their current folders.')}</p>
+        {data.projects.some(p => selected.has(p.id) && p.groupId && p.groupId !== group?.id) &&
+          <p>{t('Selected projects will move here from their current folders.')}</p>}
         {data.projects.length > 5 && <input type="search" dir="auto" value={filter} placeholder={t('Filter projects')}
           aria-label={t('Filter projects')} onChange={e => setFilter(e.target.value)} />}
         <div className="group-members">

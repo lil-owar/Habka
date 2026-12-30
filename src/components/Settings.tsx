@@ -111,7 +111,6 @@ export function Settings({ beforeBackup, ui, setUi, languages, update, onInstall
             {tab === 'data' && <>
               <section>
                 <h3>{t('Backup')}</h3>
-                <p>{t('A full backup is a folder with all your writing and pictures. Keep one on another disk or a USB stick.')}</p>
                 <p>{t('Your library and backups are not encrypted. Use a private, encrypted drive for sensitive work.')}</p>
                 <div className="row-actions">
                   <button type="button" className="text-action" onClick={() => { backupNow().catch(report) }}>{t('Back up now…')}</button>

@@ -85,8 +85,8 @@ export function Panel({ docs, openPage, tab, setTab, doc, projectId, projectWord
           </dl>
           <PageLinks doc={doc} docs={docs} openPage={openPage} />
         </>
-      ) : <p className="hint">{t('Open a page to see its details.')}</p>)}
-      {tab === 'notes' && (doc && editor && !editor.isDestroyed ? <Notes key={doc.id} editor={editor} focus={noteFocus} /> : <p className="hint">{t('Open a page to see its notes.')}</p>)}
+      ) : <p className="hint">{t('No page selected.')}</p>)}
+      {tab === 'notes' && (doc && editor && !editor.isDestroyed ? <Notes key={doc.id} editor={editor} focus={noteFocus} /> : <p className="hint">{t('No page selected.')}</p>)}
       {tab === 'references' && (
         <div className="refs">
           <button type="button" className="add" onClick={async () => add(await pickImages())}>{t('Add images')}</button>
@@ -99,7 +99,7 @@ export function Panel({ docs, openPage, tab, setTab, doc, projectId, projectWord
               </div>
             </div>
           ))}
-          {!refs.length && !snippets.length && <p className="hint">{t('Keep faces, places, moods and passages beside your writing. Drop images here, or right-click in the page.')}</p>}
+          {!refs.length && !snippets.length && <p className="hint">{t('No references.')}</p>}
           {refs.map((r) => (
             <figure key={r.id}>
               <button type="button" className="thumb" onClick={() => setViewing(r)}><img src={assetUrl(r.id)} alt={r.caption || r.name} /></button>

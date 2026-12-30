@@ -24,7 +24,7 @@ export function History({ documentId, onClose, onRestore, onError }: {
 
   return (
     <Dialog title={t('Earlier versions')} onClose={onClose} wide>
-      {list && !list.length && <p>{t('No earlier versions yet. One is kept when you change a page, at most every ten minutes.')}</p>}
+      {list && !list.length && <p>{t('No earlier versions.')}</p>}
       {!!list?.length && (
         <div className="history">
           <ul>

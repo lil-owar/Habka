@@ -319,7 +319,7 @@ function Desk({ board, docs, theme, onChange, onOpenPage, onError }: Props) {
             <Background gap={24} size={1} />
             <Controls showInteractive={false} />
           </ReactFlow>
-          {!nodes.length && <p className="board-hint">{t('Double-click anywhere to write a card. Drag from a card\'s edge to draw an arrow.')}</p>}
+          {!nodes.length && <p className="board-hint">{t('Double-click to write')}</p>}
         </div>
         {labelling && <input className="edge-label" autoFocus dir="auto" style={{ left: labelling.x - 80, top: labelling.y - 16 }} value={labelling.text} placeholder={t('Label the arrow')}
           onChange={(e) => { const text = e.target.value; setLabelling({ ...labelling, text }); setEdges((all) => all.map((x) => x.id === labelling.id ? { ...x, label: text } : x)) }}

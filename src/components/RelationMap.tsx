@@ -133,7 +133,7 @@ function Surface({ cast, theme, actions }: { cast: Cast; theme: Ui['theme']; act
           <Background gap={24} size={1} />
           <Controls showInteractive={false} />
         </ReactFlow>
-        {!cast.characters.length && <p className="board-hint">{t('No one here yet. Add a character when your story needs one.')}</p>}
+        {!cast.characters.length && <p className="board-hint">{t('No characters yet.')}</p>}
         {link && <div className="map-card">
           <h3 dir="auto">{nameOf(person(link.fromId))} <span>{link.directed ? (document.documentElement.dir === 'rtl' ? '←' : '→') : '—'}</span> {nameOf(person(link.toId))}</h3>
           <p className="kind">{t(link.type)}</p>

@@ -49,7 +49,7 @@ function setupBackups({ ipcMain, store, dataRoot, preferences, getWindow, allowC
       message: say('Delete unused attachments?', 'حذف المرفقات غير المستخدمة؟'),
       detail: files.length + ' ' + say('files', 'ملفات') + ' (' + mb + ' MB)\n' +
         say('Files added in the past day and files used in the Trash, revisions or local snapshots are kept.',
-          'هنحتفظ بملفات آخر يوم وأي ملف مستخدم في السلة أو الإصدارات السابقة أو النسخ المحلية.'),
+          'تُستثنى ملفات آخر 24 ساعة والملفات المستخدمة في المحذوفات أو الإصدارات السابقة أو النسخ المحلية.'),
     })
     if (choice.response !== 1) return null
     return store.cleanUnused(files)

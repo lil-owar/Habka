@@ -26,7 +26,7 @@ export function Notes({ editor, focus }: { editor: Editor; focus: string | null 
   return (
     <div className="notes">
       <h3>{t('Notes on the text')}</h3>
-      {!data.notes.length && <p className="hint">{t('Select some words, then press the note button or Ctrl/⌘ Alt M.')}</p>}
+      {!data.notes.length && <p className="hint">{t('No notes.')}</p>}
       {data.notes.map((n) => (
         <div className="note" key={n.id}>
           <button type="button" className="quote" dir="auto" title={t('Go to this place')} onClick={() => jump(editor, n.from, n.to)}>{n.quote}</button>
@@ -35,7 +35,7 @@ export function Notes({ editor, focus }: { editor: Editor; focus: string | null 
         </div>
       ))}
       <h3>{t('Footnotes')}</h3>
-      {!data.feet.length && <p className="hint">{t('Place the cursor, then press the footnote button or Ctrl/⌘ Alt F.')}</p>}
+      {!data.feet.length && <p className="hint">{t('No footnotes.')}</p>}
       {data.feet.map((f, i) => (
         <div className="note" key={i}>
           <button type="button" className="quote" title={t('Go to this place')} onClick={() => jump(editor, f.pos, f.pos + 1)}>{t('Footnote {n}', { n: i + 1 })}</button>
