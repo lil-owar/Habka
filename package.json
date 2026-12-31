@@ -1,7 +1,7 @@
 {
   "name": "nibras",
   "productName": "Habka",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "description": "Habka is a local-first writing app for Arabic and English. From idea to final draft.",
   "main": "electron/main.cjs",
